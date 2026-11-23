@@ -178,6 +178,11 @@ export interface OpportunityDecision {
     economicQuality: number;
     clientRisk: 'LOW' | 'MEDIUM' | 'HIGH' | 'UNKNOWN';
     scopeClarity: 'LOW' | 'MEDIUM' | 'HIGH';
+    clientCredibility?: 'LOW' | 'MEDIUM' | 'HIGH' | 'UNKNOWN';
+    scopeComplexity?: 'LOW' | 'MEDIUM' | 'HIGH';
+    competitionIntensity?: 'LOW' | 'MEDIUM' | 'HIGH' | 'UNKNOWN';
+    deliveryRisk?: 'LOW' | 'MEDIUM' | 'HIGH';
+    evidenceQuality?: EvidenceSufficiency;
   };
   economics?: {
     status: 'OBSERVED' | 'ESTIMATED' | 'UNKNOWN';

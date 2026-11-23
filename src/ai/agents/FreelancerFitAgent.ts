@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { AgentExecutor } from '../agent';
 import { JobAnalysis, FitAnalysis, FreelancerProfile } from '../../domain/models';
 import { TaskType } from '../router';
+import { checkExcludedTechnologyViolation } from '../../lib/technologyMatcher';
 
 export const fitSchema = z.object({
   matchScore: z.number().min(0).max(100).describe('Score from 0 to 100 on how well the freelancer fits the role'),
@@ -15,26 +16,23 @@ export class FreelancerFitAgent {
 
   async analyze(jobAnalysis: JobAnalysis, profile: FreelancerProfile): Promise<FitAnalysis> {
     // 1. DETERMINISTIC RULE: Excluded Technologies are immediate dealbreakers
-    if (profile.excludedTechnologies && profile.excludedTechnologies.length > 0) {
-      for (const excluded of profile.excludedTechnologies) {
-        const clean = excluded.trim().toLowerCase();
-        if (!clean) continue;
-        
-        const inTech = jobAnalysis.technicalRequirements.some(t => t.toLowerCase().includes(clean));
-        const inProblem = jobAnalysis.actualProblem.toLowerCase().includes(clean);
-        const inHidden = jobAnalysis.hiddenRequirements?.some(h => h.toLowerCase().includes(clean));
+    // Boundary-aware matching with aliases to prevent false positives (e.g. C vs CSS, Go vs Django)
+    const violation = checkExcludedTechnologyViolation(
+      jobAnalysis.technicalRequirements,
+      jobAnalysis.actualProblem,
+      jobAnalysis.hiddenRequirements,
+      profile.excludedTechnologies || []
+    );
 
-        if (inTech || inProblem || inHidden) {
-          return {
-            matchScore: 0,
-            positiveMatches: [],
-            missingRequirements: [excluded],
-            redFlags: [`Deterministic Constraint: Job requires ${excluded}, which is on your excluded technologies list.`],
-            deterministicConstraintViolated: true,
-            violationReason: `Job requires excluded technology: ${excluded}`
-          };
-        }
-      }
+    if (violation) {
+      return {
+        matchScore: 0,
+        positiveMatches: [],
+        missingRequirements: [violation.technology],
+        redFlags: [`Deterministic Constraint: Job requires ${violation.technology} (${violation.matchedIn}), which is on your excluded technologies list.`],
+        deterministicConstraintViolated: true,
+        violationReason: `Job requires excluded technology: ${violation.technology}`
+      };
     }
 
     // 2. LLM REASONING: Semantic fit analysis

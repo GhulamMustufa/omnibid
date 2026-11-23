@@ -94,18 +94,32 @@ export class DecisionEngine {
     }
 
     // B. Confirmed Scam / Policy Violation Gate
-    const hasScamWarning = clientAnalysis.riskSignals.some(r => 
-      r.toLowerCase().includes('scam') || 
-      r.toLowerCase().includes('off-platform') || 
-      r.toLowerCase().includes('unpaid')
-    );
+    const isScamSignal = (r: string) => {
+      const lower = r.toLowerCase();
+      return lower.includes('scam') || 
+             lower.includes('off-platform') || 
+             lower.includes('telegram') ||
+             lower.includes('whatsapp') ||
+             lower.includes('unpaid') ||
+             lower.includes('check fraud') ||
+             lower.includes('check deposit') ||
+             lower.includes('cashier check') ||
+             lower.includes('verification fee') ||
+             lower.includes('registration fee') ||
+             lower.includes('credential') ||
+             lower.includes('security threat') ||
+             lower.includes('platform violation') ||
+             lower.includes('suspicious compensation anomaly');
+    };
+
+    const hasScamWarning = clientAnalysis.riskSignals.length > 0 && clientAnalysis.riskSignals.some(isScamSignal);
 
     if (hasScamWarning) {
       return {
         recommendation: 'SKIP',
         confidence: 0.98,
         summary: 'Auto-Reject: Job description contains verified risk or platform violation signals.',
-        reason: clientAnalysis.riskSignals[0] || 'High risk of payment default or scam.',
+        reason: clientAnalysis.riskSignals.find(isScamSignal) || clientAnalysis.riskSignals[0] || 'High risk of payment default or scam.',
         reasons: clientAnalysis.riskSignals,
         positiveEvidence: [],
         negativeEvidence: clientAnalysis.riskSignals,
@@ -230,15 +244,37 @@ export class DecisionEngine {
       missingDimensionsCount >= 2 ? 'INSUFFICIENT' :
       missingDimensionsCount === 1 ? 'PARTIAL' : 'SUFFICIENT';
 
-    // Calibrate recommendation & confidence under insufficient evidence
+    // Calibrate recommendation & confidence under insufficient evidence or contradictory signals
     let finalRecommendation = result.recommendation as 'APPLY' | 'MAYBE' | 'SKIP';
     let finalConfidence = result.confidence;
     let finalSummary = result.summary;
 
-    if (evidenceSufficiency === 'INSUFFICIENT' && finalRecommendation === 'APPLY') {
+    // 1. Severe technical mismatch override (cannot recommend APPLY if skills match is < 45%)
+    if (fitAnalysis.matchScore < 45 && finalRecommendation === 'APPLY') {
+      finalRecommendation = 'SKIP';
+      finalConfidence = Math.max(finalConfidence, 0.85);
+      finalSummary = `Calibrated to SKIP: Candidate skills match (${fitAnalysis.matchScore}%) is insufficient for this role.`;
+    } 
+    // 2. Moderate technical mismatch calibration
+    else if (fitAnalysis.matchScore < 60 && finalRecommendation === 'APPLY') {
+      finalRecommendation = 'MAYBE';
+      finalConfidence = Math.min(finalConfidence, 0.70);
+      finalSummary = `Calibrated to MAYBE: Candidate partially matches requirements (${fitAnalysis.matchScore}%), but key technical gaps exist.`;
+    }
+
+    // 3. Insufficient evidence calibration (missing 2+ core dimensions): confidence is capped at 0.65 and APPLY becomes MAYBE
+    if (evidenceSufficiency === 'INSUFFICIENT') {
+      finalConfidence = Math.min(finalConfidence, 0.65);
+      if (finalRecommendation === 'APPLY') {
+        finalRecommendation = 'MAYBE';
+        finalSummary = `Calibrated to MAYBE: Strong technical fit detected, but critical variables (${allUnknowns.slice(0, 2).join('; ')}) remain unconfirmed.`;
+      }
+    }
+    // 4. Low budget quality calibration
+    else if (economicAnalysis.budgetQuality === 'LOW' && finalRecommendation === 'APPLY') {
       finalRecommendation = 'MAYBE';
       finalConfidence = Math.min(finalConfidence, 0.65);
-      finalSummary = `Calibrated to MAYBE: Strong technical fit detected, but critical variables (${allUnknowns.slice(0, 2).join('; ')}) remain unconfirmed.`;
+      finalSummary = `Calibrated to MAYBE: Compensation is below market rates (${economicAnalysis.rationale}).`;
     }
 
     // Map scores
@@ -290,6 +326,11 @@ export class DecisionEngine {
         economicQuality,
         clientRisk: clientAnalysis.quality,
         scopeClarity,
+        clientCredibility: clientAnalysis.quality,
+        scopeComplexity: jobAnalysis.scopeComplexity,
+        competitionIntensity: competitionAnalysis.interviewIntensity,
+        deliveryRisk: economicAnalysis.effortRisk,
+        evidenceQuality: evidenceSufficiency,
       },
       economics: {
         status: economicAnalysis.status,

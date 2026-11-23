@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { AgentExecutor } from '../agent';
 import { ClientAnalysis } from '../../domain/models';
 import { TaskType } from '../router';
+import { ScamDetector } from '../../lib/scamDetector';
 
 export const clientIntelligenceSchema = z.object({
   quality: z.enum(['LOW', 'MEDIUM', 'HIGH', 'UNKNOWN']).describe('Overall quality of the client. MUST be UNKNOWN if no historical data is provided'),
@@ -16,7 +17,10 @@ export class ClientIntelligenceAgent {
   constructor(private executor: AgentExecutor) {}
 
   async analyze(clientProfile: any | undefined, jobDescription?: string): Promise<ClientAnalysis> {
-    // Check if clientProfile actually contains verifiable metrics
+    // 1. Comprehensive Deterministic Scam & Platform Violation Check
+    const scamResult = ScamDetector.analyze(jobDescription);
+
+    // 2. Check if clientProfile actually contains verifiable metrics
     const hasClientData = clientProfile && (
       (clientProfile.totalSpend !== undefined && clientProfile.totalSpend > 0) ||
       (clientProfile.feedbackScore !== undefined && clientProfile.feedbackScore > 0) ||
@@ -25,26 +29,14 @@ export class ClientIntelligenceAgent {
 
     // If no client profile data is provided, preserve UNKNOWN without false penalties
     if (!hasClientData) {
-      // Deterministic check for obvious scam keywords in JD if present
-      const riskSignals: string[] = [];
-      const text = (jobDescription || '').toLowerCase();
-      
-      if (text.includes('telegram') || text.includes('whatsapp') || text.includes('contact me outside')) {
-        riskSignals.push('Red Flag: Client requests off-platform communication (Telegram/WhatsApp).');
-      }
-      if (text.includes('cashier check') || text.includes('crypto payment upfront') || text.includes('pay fee')) {
-        riskSignals.push('Severe Scam Warning: Job mentions upfront payment fees or check deposits.');
-      }
-      if (text.includes('free trial') || text.includes('unpaid sample') || text.includes('test task without pay')) {
-        riskSignals.push('Exploitative Scope: Client asks for unpaid sample work prior to hiring.');
-      }
-
       return {
         quality: 'UNKNOWN',
         spendingBehavior: 'UNKNOWN — Historical spend data not provided',
         hiringHistory: 'UNKNOWN — Hire rate and review history unavailable',
-        feedbackSummary: 'Client historical profile not provided (evaluated from job text)',
-        riskSignals,
+        feedbackSummary: scamResult.isScam 
+          ? 'Job posting flagged for platform violations or scam patterns'
+          : 'Client historical profile not provided (evaluated from job text)',
+        riskSignals: scamResult.riskSignals,
         isVerified: false,
       };
     }
@@ -83,6 +75,21 @@ export class ClientIntelligenceAgent {
       complexity: 'LOW'
     });
 
-    return result as ClientAnalysis;
+    const parsedResult = result as ClientAnalysis;
+
+    // Merge deterministic scam signals with LLM risk signals
+    const mergedRiskSignals = Array.from(new Set([
+      ...scamResult.riskSignals,
+      ...(parsedResult.riskSignals || [])
+    ]));
+
+    // If critical scam violation was detected, force quality to LOW
+    const finalQuality = scamResult.hasCriticalViolation ? 'LOW' : parsedResult.quality;
+
+    return {
+      ...parsedResult,
+      quality: finalQuality,
+      riskSignals: mergedRiskSignals,
+    };
   }
 }

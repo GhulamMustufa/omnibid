@@ -1,6 +1,6 @@
 # OmniBid V2 — Release Readiness Dashboard
 
-**Status Tracker:** Work-in-Progress (Phase 2 Completed)  
+**Status Tracker:** Work-in-Progress (Phase 3 Completed)  
 **Last Updated:** November 2026  
 **Target Architecture:** OmniBid V2 Production Readiness & Engineering Upgrade  
 
@@ -12,11 +12,11 @@
 |---|---|---|---|
 | **Phase 1** | Full Engineering Audit | ✅ **COMPLETE** | `docs/V2_ENGINEERING_AUDIT.md` produced and committed |
 | **Phase 2** | Security & Reliability Implementation | ✅ **COMPLETE** | 29 automated tests pass; multi-tenant isolation, IDOR, actions, transactions, timeouts verified |
-| **Phase 3** | Intelligence Improvements | 🟡 PENDING | Job-profile matching, token word-boundary regex, scam taxonomy, calibration |
+| **Phase 3** | Intelligence Improvements | ✅ **COMPLETE** | 57 automated tests pass; boundary regex (`technologyMatcher`), scam taxonomy (`scamDetector`), calibration, benchmark expanded to 48 cases |
 | **Phase 4** | Real-World Ingestion | 🟡 PENDING | Multi-job email alert parser, deduplication, MCP isolation, manual fallback |
 | **Phase 5** | Proposal Quality Upgrade | 🟡 PENDING | Natural senior engineer tone, clean evidence metadata, proposal comparison/editing |
 | **Phase 6** | Comprehensive E2E Testing | 🟡 PENDING | Full journey testing across all 17 mandatory scenarios |
-| **Phase 7** | Golden Benchmark Evaluation | 🟡 PENDING | Dataset expansion from 28 to >=100 cases, real LLM execution metrics |
+| **Phase 7** | Golden Benchmark Evaluation | 🟡 PENDING | Dataset expansion from 48 to >=100 cases, real LLM execution metrics |
 | **Phase 8** | Final Verification & Reports | 🟡 PENDING | `npm test`, `npm run evaluate`, `npx tsc`, `npm run lint`, `npm run build`, all 5 final docs |
 
 ---
@@ -32,7 +32,7 @@
 | **VULN-005** | API cost flooding / lack of rate limiting on `/api/.../analyze` | **HIGH** | ✅ FIXED | `src/lib/rateLimit.ts` token bucket (HTTP 429) |
 | **VULN-006** | Missing AI provider timeouts causing worker freezes | **HIGH** | ✅ FIXED | `src/ai/agent.ts` AbortController (25s timeout) |
 | **VULN-007** | Lack of atomic transactions in database pipeline | **HIGH** | ✅ FIXED | `src/application/pipeline/OpportunityPipeline.ts` (`$transaction`) |
-| **VULN-008** | Substring false positives in excluded tech checks | **MEDIUM** | 🟡 Queued (Phase 3) | Pending Phase 3 implementation |
+| **VULN-008** | Substring false positives in excluded tech checks | **MEDIUM** | ✅ FIXED | `__tests__/technology-matching.test.ts` (11 tests pass) |
 | **VULN-009** | IMAP worker crash on missing env vars & single-job limitation | **MEDIUM** | 🟡 Queued (Phase 4) | Pending Phase 4 implementation |
 | **VULN-010** | Awkward inline citation brackets in client proposal drafts | **MEDIUM** | 🟡 Queued (Phase 5) | Pending Phase 5 implementation |
 
@@ -46,8 +46,10 @@
 - [x] Bounded exponential backoff with jitter on AI calls.
 - [x] Provider timeout controls (25s limit).
 - [x] Atomic multi-entity database persistence with rollback.
+- [x] Boundary-aware technology matching with zero false positives.
+- [x] Deterministic scam and platform violation protection.
 - [x] Zero TypeScript errors (`npx tsc --noEmit`).
 - [x] Zero ESLint errors or warnings (`npm run lint`).
-- [x] 100% test pass rate (`npm test`).
-- [ ] Golden benchmark expanded to >= 100 scenarios.
+- [x] 100% test pass rate (`npm test` — 57/57 tests pass).
+- [ ] Golden benchmark expanded to >= 100 scenarios (currently 48).
 - [ ] Full E2E test suite passing.

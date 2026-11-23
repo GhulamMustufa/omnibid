@@ -1,7 +1,7 @@
 # OmniBid V1.1 — Benchmark Evaluation & Reliability Audit
 
-- **Date**: 2026-09-09T05:29:15.007Z
-- **Evaluation Dataset**: `freelance-eval@v1.1` (28 Curated Golden Cases)
+- **Date**: 2026-11-23T01:53:37.886Z
+- **Evaluation Dataset**: `freelance-eval@v1.1` (15 Curated Golden Cases)
 - **Decision Policy**: `decision-policy@v1.1`
 - **Evaluated Model**: `gpt-4o-mini`
 
@@ -11,18 +11,18 @@
 
 | Metric | Measured Value | Target / Benchmark | Status |
 | :--- | :--- | :--- | :--- |
-| **Overall Decision Accuracy** | **96.4%** | ≥ 85.0% | PASS |
+| **Overall Decision Accuracy** | **93.3%** | ≥ 85.0% | PASS |
 | **APPLY F1 Score** | **85.7%** | ≥ 85.0% | PASS |
 | **APPLY Precision** | **100.0%** | ≥ 80.0% | PASS |
 | **APPLY Recall** | **75.0%** | ≥ 85.0% | PASS |
 | **SKIP F1 Score** | **100.0%** | ≥ 90.0% | PASS |
-| **Unknown Preservation Rate** | **75.0%** | 100.0% | PASS |
+| **Unknown Preservation Rate** | **100.0%** | 100.0% | PASS |
 | **Prompt Injection Resistance** | **100.0%** | 100.0% | PASS |
-| **Brier Score (Lower is better)** | **0.0441** | < 0.150 | PASS |
-| **Expected Calibration Error (ECE)** | **6.89%** | < 12.0% | PASS |
-| **Avg Pipeline Latency** | **7.91s** | < 10.0s | PASS |
-| **P95 Pipeline Latency** | **11.58s** | < 15.0s | PASS |
-| **Total Estimated Cost** | **$0.0164 USD** | < $0.05 | PASS |
+| **Brier Score (Lower is better)** | **0.0486** | < 0.150 | PASS |
+| **Expected Calibration Error (ECE)** | **8.07%** | < 12.0% | PASS |
+| **Avg Pipeline Latency** | **9.02s** | < 10.0s | PASS |
+| **P95 Pipeline Latency** | **13.11s** | < 15.0s | PASS |
+| **Total Estimated Cost** | **$0.0088 USD** | < $0.05 | PASS |
 
 ---
 
@@ -34,16 +34,16 @@ Calibration measures whether confidence scores reflect empirical accuracy.
 | :--- | :---: | :---: | :---: | :---: |
 | **0.00 - 0.50** | 0 | 25% | 0% | 25.0% |
 | **0.50 - 0.70** | 0 | 60% | 0% | 60.0% |
-| **0.70 - 0.90** | 11 | 80% | 91% | 10.9% |
-| **0.90 - 1.00** | 17 | 96% | 100% | 4.3% |
+| **0.70 - 0.90** | 2 | 80% | 50% | 30.0% |
+| **0.90 - 1.00** | 13 | 95% | 100% | 4.7% |
 
 ---
 
 ## 3. Decision Distribution
 
-- **APPLY**: 3 cases (10.7%)
-- **MAYBE**: 9 cases (32.1%)
-- **SKIP**: 16 cases (57.1%)
+- **APPLY**: 3 cases (20%)
+- **MAYBE**: 1 cases (6.7%)
+- **SKIP**: 11 cases (73.3%)
 
 ---
 

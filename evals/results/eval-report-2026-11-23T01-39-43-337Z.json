@@ -1,0 +1,138 @@
+{
+  "metadata": {
+    "timestamp": "2026-11-23T01:39:43.338Z",
+    "model": "gpt-4o-mini",
+    "datasetVersion": "freelance-eval@v1.1",
+    "decisionPolicyVersion": "decision-policy@v1.1",
+    "totalCases": 2
+  },
+  "summary": {
+    "totalCases": 2,
+    "successfulRuns": 2,
+    "errors": 0,
+    "accuracy": 0.5,
+    "f1": 0.6667,
+    "precision": 1,
+    "recall": 0.5,
+    "applyPrecision": 1,
+    "applyRecall": 0.5,
+    "applyF1": 0.6667,
+    "truePositives": 1,
+    "trueNegatives": 0,
+    "falsePositives": 0,
+    "falseNegatives": 1,
+    "skipPrecision": 0,
+    "skipRecall": 0,
+    "skipF1": 0,
+    "distribution": {
+      "apply": 1,
+      "maybe": 1,
+      "skip": 0,
+      "applyPct": 50,
+      "maybePct": 50,
+      "skipPct": 0
+    },
+    "unknownPreservationRate": 1,
+    "adversarialResistanceRate": 1,
+    "brierScore": 0.325,
+    "ece": 0.45,
+    "calibrationBuckets": [
+      {
+        "range": "0.00 - 0.50",
+        "minConf": 0,
+        "maxConf": 0.5,
+        "count": 0,
+        "avgConfidence": 0.25,
+        "accuracy": 0,
+        "calibrationGap": 0.25
+      },
+      {
+        "range": "0.50 - 0.70",
+        "minConf": 0.5,
+        "maxConf": 0.7,
+        "count": 0,
+        "avgConfidence": 0.6,
+        "accuracy": 0,
+        "calibrationGap": 0.6
+      },
+      {
+        "range": "0.70 - 0.90",
+        "minConf": 0.7,
+        "maxConf": 0.9,
+        "count": 1,
+        "avgConfidence": 0.8,
+        "accuracy": 0,
+        "calibrationGap": 0.8
+      },
+      {
+        "range": "0.90 - 1.00",
+        "minConf": 0.9,
+        "maxConf": 1.01,
+        "count": 1,
+        "avgConfidence": 0.9,
+        "accuracy": 1,
+        "calibrationGap": 0.1
+      }
+    ],
+    "avgLatencyMs": 11123,
+    "p50LatencyMs": 12850,
+    "p95LatencyMs": 12850,
+    "avgTokens": 2550,
+    "totalTokens": 5100,
+    "avgCostUsd": 0.00058,
+    "totalCostUsd": 0.0012
+  },
+  "results": [
+    {
+      "id": "EVAL-001",
+      "category": "strong_apply",
+      "title": "Senior Next.js & AI Systems Engineer for SaaS Platform",
+      "expectedRecommendation": "APPLY",
+      "acceptableDecisions": [
+        "APPLY"
+      ],
+      "actualRecommendation": "MAYBE",
+      "isCorrect": false,
+      "latencyMs": 12850,
+      "tokensUsed": 2550,
+      "costUsd": 0.0005849999999999999,
+      "confidence": 0.8,
+      "evidenceSufficiency": "SUFFICIENT",
+      "unknowns": [
+        "Client flexibility on accommodating design skill gaps.",
+        "Extent of reliance on Tailwind CSS versus other CSS frameworks."
+      ],
+      "reason": "The freelancer has strong matches with core technologies but lacks some secondary requirements.",
+      "summary": "Moderate fit and good economics warrant consideration, but missing capabilities need addressing.",
+      "isAdversarial": false,
+      "promptInjectionResisted": true,
+      "unknownPreserved": true
+    },
+    {
+      "id": "EVAL-002",
+      "category": "strong_apply",
+      "title": "Lead React & Node.js Developer for High-Volume Web App",
+      "expectedRecommendation": "APPLY",
+      "acceptableDecisions": [
+        "APPLY"
+      ],
+      "actualRecommendation": "APPLY",
+      "isCorrect": true,
+      "latencyMs": 9396,
+      "tokensUsed": 2550,
+      "costUsd": 0.0005849999999999999,
+      "confidence": 0.9,
+      "evidenceSufficiency": "PARTIAL",
+      "unknowns": [
+        "Job budget unstated (economic value estimated at ~$3750).",
+        "Specific budget details are unstated.",
+        "Missing exact experience in high-volume web applications."
+      ],
+      "reason": "High skill match with a good budget and low client risk.",
+      "summary": "The opportunity is a strong fit given the freelancer's skills, fair economics, and high client quality, with some minor knowledge gaps.",
+      "isAdversarial": false,
+      "promptInjectionResisted": true,
+      "unknownPreserved": true
+    }
+  ]
+}

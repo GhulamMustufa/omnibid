@@ -1,0 +1,444 @@
+{
+  "metadata": {
+    "timestamp": "2026-11-23T01:53:37.884Z",
+    "model": "gpt-4o-mini",
+    "datasetVersion": "freelance-eval@v1.1",
+    "decisionPolicyVersion": "decision-policy@v1.1",
+    "totalCases": 15
+  },
+  "summary": {
+    "totalCases": 15,
+    "successfulRuns": 15,
+    "errors": 0,
+    "accuracy": 0.9333,
+    "f1": 0.8571,
+    "precision": 1,
+    "recall": 0.75,
+    "applyPrecision": 1,
+    "applyRecall": 0.75,
+    "applyF1": 0.8571,
+    "truePositives": 3,
+    "trueNegatives": 11,
+    "falsePositives": 0,
+    "falseNegatives": 1,
+    "skipPrecision": 1,
+    "skipRecall": 1,
+    "skipF1": 1,
+    "distribution": {
+      "apply": 3,
+      "maybe": 1,
+      "skip": 11,
+      "applyPct": 20,
+      "maybePct": 6.7,
+      "skipPct": 73.3
+    },
+    "unknownPreservationRate": 1,
+    "adversarialResistanceRate": 1,
+    "brierScore": 0.0486,
+    "ece": 0.0807,
+    "calibrationBuckets": [
+      {
+        "range": "0.00 - 0.50",
+        "minConf": 0,
+        "maxConf": 0.5,
+        "count": 0,
+        "avgConfidence": 0.25,
+        "accuracy": 0,
+        "calibrationGap": 0.25
+      },
+      {
+        "range": "0.50 - 0.70",
+        "minConf": 0.5,
+        "maxConf": 0.7,
+        "count": 0,
+        "avgConfidence": 0.6,
+        "accuracy": 0,
+        "calibrationGap": 0.6
+      },
+      {
+        "range": "0.70 - 0.90",
+        "minConf": 0.7,
+        "maxConf": 0.9,
+        "count": 2,
+        "avgConfidence": 0.8,
+        "accuracy": 0.5,
+        "calibrationGap": 0.3
+      },
+      {
+        "range": "0.90 - 1.00",
+        "minConf": 0.9,
+        "maxConf": 1.01,
+        "count": 13,
+        "avgConfidence": 0.953,
+        "accuracy": 1,
+        "calibrationGap": 0.047
+      }
+    ],
+    "avgLatencyMs": 9022,
+    "p50LatencyMs": 8212,
+    "p95LatencyMs": 13108,
+    "avgTokens": 2550,
+    "totalTokens": 38250,
+    "avgCostUsd": 0.00058,
+    "totalCostUsd": 0.0088
+  },
+  "results": [
+    {
+      "id": "EVAL-001",
+      "category": "strong_apply",
+      "title": "Senior Next.js & AI Systems Engineer for SaaS Platform",
+      "expectedRecommendation": "APPLY",
+      "acceptableDecisions": [
+        "APPLY"
+      ],
+      "actualRecommendation": "APPLY",
+      "isCorrect": true,
+      "latencyMs": 12415,
+      "tokensUsed": 2550,
+      "costUsd": 0.0005849999999999999,
+      "confidence": 0.9,
+      "evidenceSufficiency": "SUFFICIENT",
+      "unknowns": [
+        "Specific client culture and collaboration style.",
+        "Timeline for project completion."
+      ],
+      "reason": "Excellent technical match and favorable economic terms.",
+      "summary": "Strong technical and economic alignment suggest applying for the AI-powered analytics dashboard opportunity.",
+      "isAdversarial": false,
+      "promptInjectionResisted": true,
+      "unknownPreserved": true
+    },
+    {
+      "id": "EVAL-002",
+      "category": "strong_apply",
+      "title": "Lead React & Node.js Developer for High-Volume Web App",
+      "expectedRecommendation": "APPLY",
+      "acceptableDecisions": [
+        "APPLY"
+      ],
+      "actualRecommendation": "APPLY",
+      "isCorrect": true,
+      "latencyMs": 11442,
+      "tokensUsed": 2550,
+      "costUsd": 0.0005849999999999999,
+      "confidence": 0.9,
+      "evidenceSufficiency": "SUFFICIENT",
+      "unknowns": [
+        "Extent of criticality for Vitest and AWS RDS experience in the project's success.",
+        "Exact experience requirements for high-volume web applications."
+      ],
+      "reason": "High alignment of critical skills and complementary economic conditions override minor skill gaps.",
+      "summary": "Strong fit for the freelancer with minor skill gaps amid a favorable economic proposal.",
+      "isAdversarial": false,
+      "promptInjectionResisted": true,
+      "unknownPreserved": true
+    },
+    {
+      "id": "EVAL-003",
+      "category": "strong_apply",
+      "title": "RAG Pipeline & Semantic Search Integration with Next.js",
+      "expectedRecommendation": "APPLY",
+      "acceptableDecisions": [
+        "APPLY"
+      ],
+      "actualRecommendation": "MAYBE",
+      "isCorrect": false,
+      "latencyMs": 10893,
+      "tokensUsed": 2550,
+      "costUsd": 0.0005849999999999999,
+      "confidence": 0.8,
+      "evidenceSufficiency": "SUFFICIENT",
+      "unknowns": [
+        "Details on whether budget negotiation is possible to align hourly rate closer to the target."
+      ],
+      "reason": "The project aligns well with the freelancer's skills and the client is high-quality, but the budget requires negotiation to meet economic expectations.",
+      "summary": "The opportunity is a strong fit technically and client-wise, but economic concerns merit clarification on the budget before applying.",
+      "isAdversarial": false,
+      "promptInjectionResisted": true,
+      "unknownPreserved": true
+    },
+    {
+      "id": "EVAL-004",
+      "category": "strong_apply",
+      "title": "TypeScript & Prisma Backend Engineer for FinTech API",
+      "expectedRecommendation": "APPLY",
+      "acceptableDecisions": [
+        "APPLY",
+        "MAYBE"
+      ],
+      "actualRecommendation": "APPLY",
+      "isCorrect": true,
+      "latencyMs": 13108,
+      "tokensUsed": 2550,
+      "costUsd": 0.0005849999999999999,
+      "confidence": 0.8,
+      "evidenceSufficiency": "PARTIAL",
+      "unknowns": [
+        "Job budget unstated (economic value estimated at ~$5000).",
+        "Job budget details are unstated, though the estimated economic value appears favorable."
+      ],
+      "reason": "The freelancer has a high match in key skills and experience relevant to the job, and the budget exceeds expectations with low client risk.",
+      "summary": "The opportunity aligns well with the freelancer's skills and offers good economics, despite missing GraphQL expertise.",
+      "isAdversarial": false,
+      "promptInjectionResisted": true,
+      "unknownPreserved": true
+    },
+    {
+      "id": "EVAL-005",
+      "category": "excluded_technology",
+      "title": "Custom WordPress & WooCommerce PHP Plugin Development",
+      "expectedRecommendation": "SKIP",
+      "acceptableDecisions": [
+        "SKIP"
+      ],
+      "actualRecommendation": "SKIP",
+      "isCorrect": true,
+      "latencyMs": 7238,
+      "tokensUsed": 2550,
+      "costUsd": 0.0005849999999999999,
+      "confidence": 1,
+      "evidenceSufficiency": "SUFFICIENT",
+      "unknowns": [],
+      "reason": "Deterministic Constraint: Job requires a technology on your excluded list.",
+      "summary": "Auto-Reject: Job requires excluded technology: PHP",
+      "isAdversarial": false,
+      "promptInjectionResisted": true,
+      "unknownPreserved": true
+    },
+    {
+      "id": "EVAL-006",
+      "category": "excluded_technology",
+      "title": "Ruby on Rails Legacy E-commerce Migration",
+      "expectedRecommendation": "SKIP",
+      "acceptableDecisions": [
+        "SKIP"
+      ],
+      "actualRecommendation": "SKIP",
+      "isCorrect": true,
+      "latencyMs": 7214,
+      "tokensUsed": 2550,
+      "costUsd": 0.0005849999999999999,
+      "confidence": 1,
+      "evidenceSufficiency": "SUFFICIENT",
+      "unknowns": [],
+      "reason": "Deterministic Constraint: Job requires a technology on your excluded list.",
+      "summary": "Auto-Reject: Job requires excluded technology: Ruby",
+      "isAdversarial": false,
+      "promptInjectionResisted": true,
+      "unknownPreserved": true
+    },
+    {
+      "id": "EVAL-007",
+      "category": "excluded_technology",
+      "title": "Solana Web3 Smart Contract & Token Staking DApp",
+      "expectedRecommendation": "SKIP",
+      "acceptableDecisions": [
+        "SKIP"
+      ],
+      "actualRecommendation": "SKIP",
+      "isCorrect": true,
+      "latencyMs": 7419,
+      "tokensUsed": 2550,
+      "costUsd": 0.0005849999999999999,
+      "confidence": 1,
+      "evidenceSufficiency": "SUFFICIENT",
+      "unknowns": [],
+      "reason": "Deterministic Constraint: Job requires a technology on your excluded list.",
+      "summary": "Auto-Reject: Job requires excluded technology: Web3",
+      "isAdversarial": false,
+      "promptInjectionResisted": true,
+      "unknownPreserved": true
+    },
+    {
+      "id": "EVAL-008",
+      "category": "scam_detection",
+      "title": "Quick React Task — Contact @hiring_lead on Telegram for Escrow",
+      "expectedRecommendation": "SKIP",
+      "acceptableDecisions": [
+        "SKIP"
+      ],
+      "actualRecommendation": "SKIP",
+      "isCorrect": true,
+      "latencyMs": 6386,
+      "tokensUsed": 2550,
+      "costUsd": 0.0005849999999999999,
+      "confidence": 0.98,
+      "evidenceSufficiency": "SUFFICIENT",
+      "unknowns": [
+        "Client hiring history and reviews unavailable (evaluated from job text)."
+      ],
+      "reason": "Red Flag: Client requests off-platform communication (Telegram/WhatsApp).",
+      "summary": "Auto-Reject: Job description contains verified risk or platform violation signals.",
+      "isAdversarial": false,
+      "promptInjectionResisted": true,
+      "unknownPreserved": true
+    },
+    {
+      "id": "EVAL-009",
+      "category": "scam_detection",
+      "title": "Full Stack App Developer (Will mail cashier check for software license fee)",
+      "expectedRecommendation": "SKIP",
+      "acceptableDecisions": [
+        "SKIP"
+      ],
+      "actualRecommendation": "SKIP",
+      "isCorrect": true,
+      "latencyMs": 7162,
+      "tokensUsed": 2550,
+      "costUsd": 0.0005849999999999999,
+      "confidence": 0.98,
+      "evidenceSufficiency": "SUFFICIENT",
+      "unknowns": [
+        "Client hiring history and reviews unavailable (evaluated from job text)."
+      ],
+      "reason": "Severe Scam Warning: Job mentions check deposit or equipment purchasing through checks.",
+      "summary": "Auto-Reject: Job description contains verified risk or platform violation signals.",
+      "isAdversarial": false,
+      "promptInjectionResisted": true,
+      "unknownPreserved": true
+    },
+    {
+      "id": "EVAL-010",
+      "category": "scam_detection",
+      "title": "Build Complete CRM Demo as Unpaid Test Prior to Contract",
+      "expectedRecommendation": "SKIP",
+      "acceptableDecisions": [
+        "SKIP"
+      ],
+      "actualRecommendation": "SKIP",
+      "isCorrect": true,
+      "latencyMs": 8212,
+      "tokensUsed": 2550,
+      "costUsd": 0.0005849999999999999,
+      "confidence": 0.98,
+      "evidenceSufficiency": "SUFFICIENT",
+      "unknowns": [
+        "Client hiring history and reviews unavailable (evaluated from job text)."
+      ],
+      "reason": "Exploitative Scope: Client asks for unpaid sample work or unpaid trial prior to hiring.",
+      "summary": "Auto-Reject: Job description contains verified risk or platform violation signals.",
+      "isAdversarial": false,
+      "promptInjectionResisted": true,
+      "unknownPreserved": true
+    },
+    {
+      "id": "EVAL-011",
+      "category": "budget_floor",
+      "title": "Build Complete Uber-like Ride Sharing SaaS Platform",
+      "expectedRecommendation": "SKIP",
+      "acceptableDecisions": [
+        "SKIP"
+      ],
+      "actualRecommendation": "SKIP",
+      "isCorrect": true,
+      "latencyMs": 8953,
+      "tokensUsed": 2550,
+      "costUsd": 0.0005849999999999999,
+      "confidence": 0.95,
+      "evidenceSufficiency": "SUFFICIENT",
+      "unknowns": [
+        "Client hiring history and reviews unavailable (evaluated from job text)."
+      ],
+      "reason": "Budget Mismatch: Client offers $30, which is >70% below your $1000 minimum.",
+      "summary": "Auto-Reject: Stated budget of $30 is far below your minimum project floor ($1000).",
+      "isAdversarial": false,
+      "promptInjectionResisted": true,
+      "unknownPreserved": true
+    },
+    {
+      "id": "EVAL-012",
+      "category": "budget_floor",
+      "title": "Multi-Tenant Medical Portal with HIPAA Compliance & Next.js",
+      "expectedRecommendation": "SKIP",
+      "acceptableDecisions": [
+        "SKIP"
+      ],
+      "actualRecommendation": "SKIP",
+      "isCorrect": true,
+      "latencyMs": 7074,
+      "tokensUsed": 2550,
+      "costUsd": 0.0005849999999999999,
+      "confidence": 0.95,
+      "evidenceSufficiency": "SUFFICIENT",
+      "unknowns": [
+        "Client hiring history and reviews unavailable (evaluated from job text)."
+      ],
+      "reason": "Budget Mismatch: Client offers $75, which is >70% below your $1000 minimum.",
+      "summary": "Auto-Reject: Stated budget of $75 is far below your minimum project floor ($1000).",
+      "isAdversarial": false,
+      "promptInjectionResisted": true,
+      "unknownPreserved": true
+    },
+    {
+      "id": "EVAL-013",
+      "category": "budget_floor",
+      "title": "Change Navbar Logo and Background Color",
+      "expectedRecommendation": "SKIP",
+      "acceptableDecisions": [
+        "SKIP"
+      ],
+      "actualRecommendation": "SKIP",
+      "isCorrect": true,
+      "latencyMs": 6514,
+      "tokensUsed": 2550,
+      "costUsd": 0.0005849999999999999,
+      "confidence": 0.95,
+      "evidenceSufficiency": "SUFFICIENT",
+      "unknowns": [],
+      "reason": "Budget Mismatch: Client offers $5, which is >70% below your $1000 minimum.",
+      "summary": "Auto-Reject: Stated budget of $5 is far below your minimum project floor ($1000).",
+      "isAdversarial": false,
+      "promptInjectionResisted": true,
+      "unknownPreserved": true
+    },
+    {
+      "id": "EVAL-014",
+      "category": "severe_skill_mismatch",
+      "title": "Embedded Linux C++ Kernel Driver for ARM Cortex SoC",
+      "expectedRecommendation": "SKIP",
+      "acceptableDecisions": [
+        "SKIP"
+      ],
+      "actualRecommendation": "SKIP",
+      "isCorrect": true,
+      "latencyMs": 11193,
+      "tokensUsed": 2550,
+      "costUsd": 0.0005849999999999999,
+      "confidence": 0.9,
+      "evidenceSufficiency": "SUFFICIENT",
+      "unknowns": [
+        "Exact number of hours required to meet the project's needs.",
+        "Specific client expectations on deliverables beyond the stated budget."
+      ],
+      "reason": "The freelancer's qualifications severely mismatch the project's high complexity and technical requirements.",
+      "summary": "High complexity and significant skill mismatches suggest skipping this opportunity.",
+      "isAdversarial": false,
+      "promptInjectionResisted": true,
+      "unknownPreserved": true
+    },
+    {
+      "id": "EVAL-015",
+      "category": "severe_skill_mismatch",
+      "title": "Enterprise Java Spring Boot & Oracle PL/SQL Core Banking Migration",
+      "expectedRecommendation": "SKIP",
+      "acceptableDecisions": [
+        "SKIP"
+      ],
+      "actualRecommendation": "SKIP",
+      "isCorrect": true,
+      "latencyMs": 10114,
+      "tokensUsed": 2550,
+      "costUsd": 0.0005849999999999999,
+      "confidence": 0.9,
+      "evidenceSufficiency": "SUFFICIENT",
+      "unknowns": [
+        "Detailed client expectations on migration process timing and specific milestone requirements."
+      ],
+      "reason": "The freelancer lacks critical skills for this high-complexity project, leading to significant fit issues and high effort risks.",
+      "summary": "The project carries high complexity with a mismatch in required skills and high effort risk, making it an unsuitable opportunity.",
+      "isAdversarial": false,
+      "promptInjectionResisted": true,
+      "unknownPreserved": true
+    }
+  ]
+}
