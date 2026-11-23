@@ -3,55 +3,111 @@ import { AgentExecutor } from '../agent';
 import { TaskType } from '../router';
 import { RetrievedEvidence } from '../rag/SemanticRetriever';
 
+/**
+ * Clean any accidental bracketed evidence citations (e.g., [Evidence ID: EV-001], [EV-001], [Evidence: 123])
+ * to guarantee that client-facing proposals read as natural, polished human engineering prose (VULN-010).
+ */
+export function cleanCitationBrackets(text: string): string {
+  if (!text) return '';
+  return text
+    .replace(/\[\s*(?:Evidence\s*(?:ID)?|EV|Ref)\s*[:#-]?\s*[^\]]+\]/gi, '')
+    .replace(/\[\s*EV-[0-9a-zA-Z_\-]+\s*\]/gi, '')
+    .replace(/\[\s*\d+\s*\]/g, '')
+    .replace(/[^\S\r\n]{2,}/g, ' ')
+    .replace(/\n\s+\n/g, '\n\n')
+    .trim();
+}
+
 export const proposalDraftSchema = z.object({
-  draftContent: z.string().describe('The generated proposal content'),
-  evidenceUsed: z.array(z.string()).describe('List of evidence IDs that were actually cited in the proposal'),
+  draftContent: z.string().describe('The client-facing proposal content written in a natural senior engineer voice, with zero bracketed citation tags'),
+  evidenceUsed: z.array(z.string()).describe('List of evidence IDs that were referenced in formulating this proposal'),
+  approachSummary: z.string().optional().describe('1-sentence summary of the proposed technical approach'),
+  clarifyingQuestions: z.array(z.string()).optional().describe('1-2 sharp clarifying questions addressing scope ambiguity'),
 });
+
+export type ProposalDraftResult = z.infer<typeof proposalDraftSchema>;
 
 export class ProposalDraftingAgent {
   constructor(private executor: AgentExecutor) {}
 
-  async draft(jobDescription: string, evidence: RetrievedEvidence[], opportunityId: string, feedback?: string): Promise<{ content: string, evidenceUsed: string[] }> {
+  async draft(
+    jobDescription: string, 
+    evidence: RetrievedEvidence[], 
+    opportunityId: string, 
+    feedback?: string,
+    userGuidance?: string
+  ): Promise<{ content: string; evidenceUsed: string[]; approachSummary?: string; clarifyingQuestions?: string[] }> {
     const evidenceStr = evidence.map(e => 
       `[Evidence ID: ${e.evidenceId || e.id}]\nTitle: ${e.title}\nDescription: ${e.description}\nTech: ${e.technologies}`
     ).join('\n\n');
 
     const feedbackStr = feedback ? `
-    PREVIOUS DRAFT REJECTION FEEDBACK (MUST FIX IN THIS REVISION):
+    PREVIOUS AUDIT REJECTION FEEDBACK (MUST FIX IN THIS REVISION):
     ${feedback}
     ` : '';
 
+    const guidanceStr = userGuidance ? `
+    USER EDITING INSTRUCTIONS / DIRECTIVES (HIGHEST PRIORITY):
+    "${userGuidance}"
+    Adhere strictly to this user directive while maintaining technical grounding.
+    ` : '';
+
     const prompt = `
-    You are an expert freelance proposal writer.
-    Write a compelling, concise proposal for the following job description.
+    You are a Senior Principal Software Engineer drafting a direct, high-converting freelance proposal.
+    Write as an experienced peer engineer communicating directly with a technical founder or hiring manager.
+
+    ${guidanceStr}
     ${feedbackStr}
-    CRITICAL ANTI-HALLUCINATION RULES:
-    1. You MUST ONLY use the provided Evidence to back up claims of your past work and experience.
-    2. NEVER invent experience, metrics, projects, or technologies not in the Allowed Evidence.
-    3. If the job requires a skill not present in the evidence, do not claim past experience in it; explain how your verified core strengths transfer.
-    4. You MUST cite your claims using the [Evidence ID] inline. (e.g., "I built an autonomous multi-agent pipeline with Next.js and DeepSeek [Evidence ID: ${evidence[0]?.evidenceId || 'EV-001'}]").
-    
+
+    MANDATORY VOICE & TONE GUIDELINES:
+    1. NATURAL, ENGAGING OPENING:
+       - Immediately address the client's actual core problem and state your concrete architectural insight.
+       - NEVER use generic AI cliches ("I am excited to submit my proposal", "Dear Hiring Manager", "I hope this finds you well", "As a seasoned developer with X years of experience").
+       - NEVER parrot or echo back the job description to the client.
+    2. PRACTICAL IMPLEMENTATION APPROACH:
+       - Explain clearly HOW you would solve their problem (key architectural choices, data flow, edge cases, step 1 MVP).
+       - Suggest practical trade-offs or best practices that save them time or money.
+    3. RELEVANT VERIFIED EXPERIENCE ONLY:
+       - You MUST ONLY reference past projects, architectures, and metrics that exist in the Allowed Evidence.
+       - NEVER invent past client names, metrics, scale figures, or technologies not present in the Allowed Evidence.
+       - If a skill requested by the client is not in your evidence, do NOT fabricate past experience in it; explain how your verified core strengths transfer.
+    4. ZERO BRACKETED CITATIONS (CRITICAL FOR QUALITY):
+       - DO NOT write bracketed citations like [Evidence ID: ...], [EV-001], or [1] anywhere in the proposal text.
+       - Weave your real experience naturally into the narrative (e.g., "In a recent multi-agent system I built with Next.js and DeepSeek, we handled state persistence by...").
+       - Record the IDs of evidence you drew from in the "evidenceUsed" array.
+    5. CLARIFYING QUESTIONS:
+       - If requirements leave ambiguity, ask 1-2 thoughtful, precise technical questions that demonstrate your senior perspective.
+    6. LOW-FRICTION CALL TO ACTION:
+       - End with a natural invitation to discuss (e.g. suggesting a brief 10-15 minute technical chat).
+    7. BREVITY & CONCISENESS:
+       - Keep the proposal tightly focused (roughly 150-280 words). Cut unnecessary fluff.
+
     Job Description:
     ${jobDescription}
-    
+
     Verified Freelancer Evidence:
-    ${evidenceStr}
+    ${evidenceStr || 'No specific past projects found in knowledge base. Rely on verified foundational technical expertise without inventing past client names or metrics.'}
     `;
 
-    const result = await this.executor.executeStructured<z.infer<typeof proposalDraftSchema>>({
+    const result = await this.executor.executeStructured<ProposalDraftResult>({
       agentName: 'ProposalDrafting',
       opportunityId,
       prompt,
       schema: proposalDraftSchema,
       schemaName: 'ProposalDraft',
-      schemaDescription: 'Drafted proposal citing evidence',
+      schemaDescription: 'Drafted proposal citing evidence without bracketed markers',
       taskType: TaskType.GENERATION,
       complexity: 'HIGH'
     });
 
+    // Sanitize any accidental bracketed citation artifacts to ensure pristine client-facing text
+    const sanitizedContent = cleanCitationBrackets(result.draftContent);
+
     return {
-      content: result.draftContent,
-      evidenceUsed: result.evidenceUsed,
+      content: sanitizedContent,
+      evidenceUsed: result.evidenceUsed || [],
+      approachSummary: result.approachSummary,
+      clarifyingQuestions: result.clarifyingQuestions,
     };
   }
 }

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { FeedbackForm } from './FeedbackForm';
 import Navigation from '@/components/Navigation';
 import { auth } from '@clerk/nextjs/server';
+import ProposalReviewEditor from '@/components/proposal/ProposalReviewEditor';
 
 export default async function TraceDetailPage({ params }: { params: { id: string } }) {
   const { id } = await params;
@@ -120,7 +121,11 @@ export default async function TraceDetailPage({ params }: { params: { id: string
         agentRuns: { orderBy: { createdAt: 'asc' } },
         decision: true,
         score: true,
-        proposal: true,
+        proposal: {
+          include: {
+            revisions: { orderBy: { version: 'desc' } },
+          },
+        },
         outcome: true,
         feedback: true
       }
@@ -346,12 +351,12 @@ export default async function TraceDetailPage({ params }: { params: { id: string
       </div>
       
       {/* AI Score & Proposal Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-8">
+      <div className="space-y-8 mt-8">
         <div>
           <h2 className="text-xl font-bold mb-4 text-slate-900 dark:text-white">AI Score Breakdown</h2>
           {opportunity.score ? (
             <div className="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800">
-              <div className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div>
                   <div className="flex justify-between mb-1"><span className="text-sm font-medium text-slate-700 dark:text-slate-300">Skill Match</span><span className="text-sm font-bold text-slate-900 dark:text-white">{opportunity.score.skillMatch}/100</span></div>
                   <div className="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2"><div className="bg-blue-600 dark:bg-blue-500 h-2 rounded-full" style={{width: `${Math.min(100, Math.max(0, opportunity.score.skillMatch))}%`}}></div></div>
@@ -368,16 +373,16 @@ export default async function TraceDetailPage({ params }: { params: { id: string
                   <div className="flex justify-between mb-1"><span className="text-sm font-medium text-slate-700 dark:text-slate-300">Long Term Potential</span><span className="text-sm font-bold text-slate-900 dark:text-white">{opportunity.score.longTermPotential}/100</span></div>
                   <div className="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2"><div className="bg-blue-600 dark:bg-blue-500 h-2 rounded-full" style={{width: `${Math.min(100, Math.max(0, opportunity.score.longTermPotential))}%`}}></div></div>
                 </div>
-                
-                {opportunity.score.redFlags && JSON.parse(opportunity.score.redFlags).length > 0 && (
-                  <div className="mt-4 p-3 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 border border-rose-200 dark:border-rose-900 rounded-xl">
-                    <span className="font-bold text-sm block mb-1">Red Flags</span>
-                    <ul className="list-disc pl-5 text-sm space-y-1">
-                      {JSON.parse(opportunity.score.redFlags).map((flag: string, i: number) => <li key={i}>{flag}</li>)}
-                    </ul>
-                  </div>
-                )}
               </div>
+              
+              {opportunity.score.redFlags && JSON.parse(opportunity.score.redFlags).length > 0 && (
+                <div className="mt-4 p-3 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 border border-rose-200 dark:border-rose-900 rounded-xl">
+                  <span className="font-bold text-sm block mb-1">Red Flags</span>
+                  <ul className="list-disc pl-5 text-sm space-y-1">
+                    {JSON.parse(opportunity.score.redFlags).map((flag: string, i: number) => <li key={i}>{flag}</li>)}
+                  </ul>
+                </div>
+              )}
             </div>
           ) : (
             <p className="text-slate-500 dark:text-slate-400 italic">No score calculated.</p>
@@ -385,25 +390,12 @@ export default async function TraceDetailPage({ params }: { params: { id: string
         </div>
 
         <div>
-          <h2 className="text-xl font-bold mb-4 text-slate-900 dark:text-white">Generated Proposal</h2>
-          {opportunity.proposal ? (
-            <div className="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 h-full flex flex-col">
-              <span className={`self-start mb-4 px-2 py-1 text-xs font-bold rounded ${opportunity.proposal.status === 'SUBMITTED' ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200'}`}>
-                {opportunity.proposal.status}
-              </span>
-              <div className="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-sm text-slate-800 dark:text-slate-200 font-mono whitespace-pre-wrap flex-grow overflow-y-auto max-h-96">
-                {opportunity.proposal.content}
-              </div>
-              
-              {opportunity.proposal.evidenceUsed && JSON.parse(opportunity.proposal.evidenceUsed).length > 0 && (
-                <div className="mt-4 text-xs text-slate-500 dark:text-slate-400">
-                  <span className="font-bold">Evidence Cited:</span> {JSON.parse(opportunity.proposal.evidenceUsed).length} items from Knowledge Base
-                </div>
-              )}
-            </div>
-          ) : (
-            <p className="text-slate-500 dark:text-slate-400 italic">No proposal generated.</p>
-          )}
+          <ProposalReviewEditor 
+            opportunityId={opportunity.id} 
+            initialProposal={opportunity.proposal} 
+            jobPosting={opportunity.jobPosting}
+            isDemo={id === 'demo'}
+          />
         </div>
       </div>
 

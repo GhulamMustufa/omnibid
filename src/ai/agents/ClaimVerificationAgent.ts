@@ -4,53 +4,94 @@ import { RetrievedEvidence } from '../rag/SemanticRetriever';
 import { TaskType } from '../router';
 
 export const verificationSchema = z.object({
-  isGrounded: z.boolean().describe('True if all claims are backed by evidence, False if any hallucination exists'),
-  unsupportedClaims: z.array(z.string()).describe('List of claims in the draft that lack evidence'),
-  reasoning: z.string().describe('Explanation of the verification assessment'),
+  isGrounded: z.boolean().describe('True if all factual claims about the freelancer past work, experience, and metrics are backed by the allowed evidence; False if any hallucination or fabricated claim exists'),
+  groundingScore: z.number().min(0).max(100).default(100).describe('Estimated percentage 0-100 of past experience claims that are verified by evidence'),
+  unsupportedClaims: z.array(z.string()).describe('List of factual claims regarding past work, achievements, or metrics that lack supporting evidence in the profile'),
+  verifiedClaims: z.array(z.string()).optional().describe('List of factual claims confirmed to be grounded in the allowed evidence'),
+  reasoning: z.string().describe('Detailed explanation of the verification audit'),
 });
+
+export type VerificationResult = z.infer<typeof verificationSchema>;
+
+export interface ClaimWarning {
+  claim: string;
+  reason: string;
+  severity: 'WARNING' | 'CRITICAL';
+}
 
 export class ClaimVerificationAgent {
   constructor(private executor: AgentExecutor) {}
 
-  async verify(draftContent: string, allowedEvidence: RetrievedEvidence[]): Promise<{ isGrounded: boolean, feedback: string }> {
+  async verify(
+    draftContent: string, 
+    allowedEvidence: RetrievedEvidence[]
+  ): Promise<{ 
+    isGrounded: boolean; 
+    groundingScore: number;
+    unsupportedClaims: string[]; 
+    claimWarnings: ClaimWarning[];
+    feedback: string; 
+  }> {
     const evidenceStr = allowedEvidence.map(e => 
-      `[ID: ${e.evidenceId || e.id}] ${e.title}: ${e.description}`
+      `[ID: ${e.evidenceId || e.id}] ${e.title}: ${e.description} (Tech: ${e.technologies})`
     ).join('\n\n');
 
     const prompt = `
-    You are a strict Claim Verification Auditor.
-    Your job is to read a draft proposal and verify that EVERY claim about the freelancer's PAST experience, skills, metrics, and past projects is backed by the Allowed Evidence.
-    
-    CRITICAL RULES:
-    1. If the draft invents ANY past experience, metric, or past project not present in the Allowed Evidence, you MUST mark isGrounded = false.
-    2. Distinguish between:
-       - Claims of PAST experience, completed projects, and personal track record (THESE MUST BE STRICTLY BACKED BY THE ALLOWED EVIDENCE).
-       - Forward-looking proposals, understanding the client's needs, or referencing the client's stated budget/scope (e.g., "I can complete this within your $3,500 budget") — these are normal proposal statements and NOT hallucinations.
-    
+    You are a strict Anti-Hallucination Claim Verification Auditor.
+    Your sole task is to audit a draft freelance proposal and verify that EVERY factual statement about the freelancer's PAST work, past experience, previous client results, performance metrics, and portfolio history is strictly backed by the Allowed Evidence.
+
+    CRITICAL AUDIT RULES:
+    1. ZERO TOLERANCE FOR FABRICATED EXPERIENCE:
+       - If the draft invents ANY past client name, past project, metric (e.g. "increased conversions by 40%", "managed 10M requests/day"), or prior employment not explicitly documented in the Allowed Evidence, mark isGrounded = false.
+    2. DISTINGUISH PAST EXPERIENCE FROM FORWARD-LOOKING PROPOSALS:
+       - Factual claims of PAST experience (e.g. "I previously designed a RAG pipeline", "I built an autonomous agent system for a fintech client"): MUST BE STRICTLY GROUNDED in the Allowed Evidence.
+       - Forward-looking proposal statements (e.g. "I would recommend using Next.js 15 Server Actions for this", "I propose building an MVP in 2 weeks", "I can deliver this within your $3,500 budget"): These are normal proposal suggestions and NOT hallucinations.
+    3. Calculate an accurate groundingScore (0 to 100):
+       - 100 = All claims verified against evidence.
+       - 70-90 = Minor unverified claim or technical embellishment.
+       - < 50 = Significant hallucination of past projects or fabricated metrics.
+
     Allowed Evidence:
-    ${evidenceStr}
-    
-    Draft Proposal:
+    ${evidenceStr || 'No past project evidence provided. Any claim of past project completion or historical metrics is ungrounded.'}
+
+    Draft Proposal To Audit:
     ${draftContent}
     `;
 
-    const result = await this.executor.executeStructured<z.infer<typeof verificationSchema>>({
+    const result = await this.executor.executeStructured<VerificationResult>({
       agentName: 'ClaimVerification',
       prompt,
       schema: verificationSchema,
       schemaName: 'ProposalVerification',
-      schemaDescription: 'Verification of proposal claims against evidence',
+      schemaDescription: 'Strict verification of proposal claims against verified portfolio evidence',
       taskType: TaskType.REASONING,
       complexity: 'HIGH'
     });
 
+    const unsupported = result.unsupportedClaims || [];
+    const isGrounded = result.isGrounded && unsupported.length === 0;
+
+    let computedScore = result.groundingScore;
+    if (!isGrounded && computedScore === 100) {
+      computedScore = Math.max(20, 100 - unsupported.length * 25);
+    }
+
+    const claimWarnings: ClaimWarning[] = unsupported.map(claim => ({
+      claim,
+      reason: 'Claim regarding past experience or metrics is not substantiated by verified portfolio evidence.',
+      severity: 'WARNING'
+    }));
+
     let feedback = result.reasoning;
-    if (!result.isGrounded && result.unsupportedClaims.length > 0) {
-      feedback += '\nUnsupported Claims: ' + result.unsupportedClaims.join('; ');
+    if (!isGrounded && unsupported.length > 0) {
+      feedback += '\nUnsupported Claims: ' + unsupported.join('; ');
     }
 
     return {
-      isGrounded: result.isGrounded,
+      isGrounded,
+      groundingScore: computedScore,
+      unsupportedClaims: unsupported,
+      claimWarnings,
       feedback,
     };
   }

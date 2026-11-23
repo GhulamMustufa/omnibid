@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { revalidatePath } from 'next/cache';
 import { auth } from '@clerk/nextjs/server';
 import { z } from 'zod';
+import { OpportunityPipeline } from '@/application/pipeline/OpportunityPipeline';
 import { FeedbackManager, OutcomeUpdate, FeedbackUpdate } from '@/application/analytics/FeedbackManager';
 
 const feedbackManager = new FeedbackManager();
@@ -62,10 +63,20 @@ export async function updateClientStatus(
 const proposalDraftSchema = z.object({
   jobId: z.string().min(1, 'Job ID is required'),
   content: z.string().max(50000, 'Proposal content cannot exceed 50,000 characters'),
-  status: z.string().max(50),
+  status: z.string().max(50).default('DRAFT'),
 });
 
-export async function updateProposalDraft(jobId: string, content: string, status: string) {
+const regenerateProposalSchema = z.object({
+  jobId: z.string().min(1, 'Job ID is required'),
+  userGuidance: z.string().max(2000, 'Instructions cannot exceed 2000 characters').optional(),
+});
+
+const restoreRevisionSchema = z.object({
+  jobId: z.string().min(1, 'Job ID is required'),
+  version: z.number().int().min(1, 'Version must be at least 1'),
+});
+
+export async function updateProposalDraft(jobId: string, content: string, status: string = 'DRAFT') {
   const { userId } = await auth();
   if (!userId) {
     throw new Error('Unauthorized: Authentication required');
@@ -83,31 +94,186 @@ export async function updateProposalDraft(jobId: string, content: string, status
       userId,
       archived: false,
     },
+    include: { proposal: true },
   });
 
   if (!opportunity) {
     throw new Error('Opportunity not found or access denied');
   }
 
-  const normalizedStatus = parsed.data.status.toUpperCase() === 'SUBMITTED' ? 'SUBMITTED' : 'DRAFT';
+  const rawStatus = parsed.data.status.toUpperCase();
+  const normalizedStatus = rawStatus === 'SUBMITTED' ? 'SUBMITTED' : rawStatus === 'APPROVED' ? 'APPROVED' : 'DRAFT';
 
-  await prisma.proposal.upsert({
-    where: { opportunityId: parsed.data.jobId },
-    update: {
-      content: parsed.data.content,
-      status: normalizedStatus,
-    },
-    create: {
-      opportunityId: parsed.data.jobId,
-      content: parsed.data.content,
-      status: normalizedStatus,
-    },
+  const result = await prisma.$transaction(async (tx) => {
+    const existingProposal = await tx.proposal.findUnique({
+      where: { opportunityId: parsed.data.jobId },
+    });
+
+    const nextVersion = (existingProposal?.activeVersion || 0) + 1;
+
+    const proposal = await tx.proposal.upsert({
+      where: { opportunityId: parsed.data.jobId },
+      update: {
+        content: parsed.data.content,
+        status: normalizedStatus,
+        activeVersion: nextVersion,
+      },
+      create: {
+        opportunityId: parsed.data.jobId,
+        content: parsed.data.content,
+        status: normalizedStatus,
+        activeVersion: 1,
+      },
+    });
+
+    await tx.proposalRevision.create({
+      data: {
+        proposalId: proposal.id,
+        version: nextVersion,
+        content: parsed.data.content,
+        source: 'USER_EDITED',
+        evidenceUsed: existingProposal?.evidenceUsed || null,
+        claimWarnings: existingProposal?.claimWarnings || null,
+        qualityScore: existingProposal?.qualityScore || null,
+      },
+    });
+
+    return { proposal, nextVersion };
   });
 
   revalidatePath('/');
   revalidatePath('/dashboard');
   revalidatePath('/history');
-  return { success: true };
+  revalidatePath(`/traces/${parsed.data.jobId}`);
+  return { success: true, version: result.nextVersion, status: normalizedStatus };
+}
+
+export async function regenerateProposalAction(jobId: string, userGuidance?: string) {
+  const { userId } = await auth();
+  if (!userId) {
+    throw new Error('Unauthorized: Authentication required');
+  }
+
+  const parsed = regenerateProposalSchema.safeParse({ jobId, userGuidance });
+  if (!parsed.success) {
+    throw new Error(`Validation failed: ${parsed.error.issues.map(i => i.message).join(', ')}`);
+  }
+
+  // Tenant isolation check
+  const opportunity = await prisma.opportunity.findFirst({
+    where: {
+      id: parsed.data.jobId,
+      userId,
+      archived: false,
+    },
+  });
+
+  if (!opportunity) {
+    throw new Error('Opportunity not found or access denied');
+  }
+
+  const pipeline = new OpportunityPipeline();
+  const regenerated = await pipeline.generateProposalForOpportunity(parsed.data.jobId, {
+    userGuidance: parsed.data.userGuidance,
+  });
+
+  revalidatePath('/');
+  revalidatePath('/dashboard');
+  revalidatePath('/history');
+  revalidatePath(`/traces/${parsed.data.jobId}`);
+
+  return { success: true, proposal: regenerated };
+}
+
+export async function restoreProposalRevision(jobId: string, version: number) {
+  const { userId } = await auth();
+  if (!userId) {
+    throw new Error('Unauthorized: Authentication required');
+  }
+
+  const parsed = restoreRevisionSchema.safeParse({ jobId, version });
+  if (!parsed.success) {
+    throw new Error(`Validation failed: ${parsed.error.issues.map(i => i.message).join(', ')}`);
+  }
+
+  // Tenant isolation check
+  const opportunity = await prisma.opportunity.findFirst({
+    where: {
+      id: parsed.data.jobId,
+      userId,
+      archived: false,
+    },
+    include: { proposal: true },
+  });
+
+  if (!opportunity || !opportunity.proposal) {
+    throw new Error('Opportunity or proposal not found or access denied');
+  }
+
+  const targetRevision = await prisma.proposalRevision.findFirst({
+    where: {
+      proposalId: opportunity.proposal.id,
+      version: parsed.data.version,
+    },
+  });
+
+  if (!targetRevision) {
+    throw new Error(`Revision v${parsed.data.version} not found`);
+  }
+
+  await prisma.$transaction(async (tx) => {
+    await tx.proposal.update({
+      where: { id: opportunity.proposal!.id },
+      data: {
+        content: targetRevision.content,
+        evidenceUsed: targetRevision.evidenceUsed,
+        claimWarnings: targetRevision.claimWarnings,
+        qualityScore: targetRevision.qualityScore,
+        activeVersion: targetRevision.version,
+      },
+    });
+  });
+
+  revalidatePath('/');
+  revalidatePath('/dashboard');
+  revalidatePath('/history');
+  revalidatePath(`/traces/${parsed.data.jobId}`);
+
+  return { success: true, activeVersion: targetRevision.version, content: targetRevision.content };
+}
+
+export async function getProposalWithRevisions(jobId: string) {
+  const { userId } = await auth();
+  if (!userId) {
+    throw new Error('Unauthorized: Authentication required');
+  }
+
+  const opportunity = await prisma.opportunity.findFirst({
+    where: {
+      id: jobId,
+      userId,
+      archived: false,
+    },
+    include: {
+      jobPosting: true,
+      proposal: {
+        include: {
+          revisions: {
+            orderBy: { version: 'desc' },
+          },
+        },
+      },
+    },
+  });
+
+  if (!opportunity) {
+    throw new Error('Opportunity not found or access denied');
+  }
+
+  return {
+    jobPosting: opportunity.jobPosting,
+    proposal: opportunity.proposal,
+  };
 }
 
 const outcomeSchema = z.object({

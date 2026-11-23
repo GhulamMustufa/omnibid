@@ -840,17 +840,20 @@ export default function ManualJobAnalyzer() {
                       {result.proposal.content}
                     </div>
 
-                    {/* Evidence Citations */}
-                    {result.proposal.evidenceUsed && (
-                      <div className="p-4 bg-slate-50 dark:bg-slate-950/60 rounded-xl border border-slate-200 dark:border-slate-800/80 space-y-2">
-                        <div className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                          Portfolio Evidence Cited in this Draft:
-                        </div>
-                        <div className="text-xs text-slate-600 dark:text-slate-400">
-                          {result.proposal.evidenceUsed}
-                        </div>
+                    {/* Evidence & Human Approval Link */}
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-slate-50 dark:bg-slate-950/60 rounded-xl border border-slate-200 dark:border-slate-800/80 text-xs">
+                      <div className="text-slate-600 dark:text-slate-400">
+                        <span className="font-bold text-slate-800 dark:text-slate-200">Human-in-the-Loop:</span> OmniBid never automatically sends proposals. You have full control to edit and approve.
                       </div>
-                    )}
+                      {result.opportunityId && result.opportunityId !== 'demo' && (
+                        <Link
+                          href={`/traces/${result.opportunityId}`}
+                          className="px-3.5 py-1.5 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-900 dark:text-white font-bold rounded-lg transition-all self-start sm:self-auto shrink-0 flex items-center gap-1"
+                        >
+                          Review, Edit & Compare Revisions ›
+                        </Link>
+                      )}
+                    </div>
                   </div>
                 )}
 

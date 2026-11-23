@@ -182,16 +182,39 @@ model FreelancerProfile {
 }
 
 model Proposal {
-  id             String      @id @default(uuid())
-  opportunityId  String      @unique
-  opportunity    Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  id             String             @id @default(uuid())
+  opportunityId  String             @unique
+  opportunity    Opportunity        @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
   
   content        String
-  evidenceUsed   String?     // JSON array of FreelancerEvidence IDs used
-  status         String      @default("DRAFT") // DRAFT, SUBMITTED
+  evidenceUsed   String?            // JSON array of FreelancerEvidence IDs used
+  claimWarnings  String?            // JSON array of flagged claim warnings
+  qualityScore   Float?             // 0-100 quality/grounding metric
+  status         String             @default("DRAFT") // DRAFT, APPROVED, SUBMITTED
+  activeVersion  Int                @default(1)
   
-  createdAt      DateTime    @default(now())
-  updatedAt      DateTime    @updatedAt
+  revisions      ProposalRevision[]
+  
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+}
+
+model ProposalRevision {
+  id              String   @id @default(uuid())
+  proposalId      String
+  proposal        Proposal @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+  
+  version         Int
+  content         String
+  evidenceUsed    String?  // JSON array
+  claimWarnings   String?  // JSON array of flagged claims
+  qualityScore    Float?
+  source          String   @default("AI_GENERATED") // AI_GENERATED, USER_EDITED, REGENERATED
+  userGuidance    String?  // Instructions provided by user for this revision
+  
+  createdAt       DateTime @default(now())
+
+  @@index([proposalId, version])
 }
 
 model FreelancerEvidence {

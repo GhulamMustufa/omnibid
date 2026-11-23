@@ -589,11 +589,12 @@ export class OpportunityPipeline {
     }
   }
 
-  private async generateProposal(
+  async generateProposal(
     opportunityId: string, 
     job: NormalizedOpportunity, 
     jobAnalysis: JobAnalysis,
-    profile: FreelancerProfile
+    profile: FreelancerProfile,
+    options?: { userGuidance?: string; source?: 'AI_GENERATED' | 'REGENERATED' }
   ) {
     await this.logRun(opportunityId, PipelineStage.PROPOSAL, PipelineStatus.PROCESSING);
     
@@ -608,15 +609,26 @@ export class OpportunityPipeline {
       // 3. Draft -> Verify Loop (Anti-Hallucination, max 3 attempts)
       let finalContent = '';
       let usedEvidence: string[] = [];
+      let claimWarnings: any[] = [];
+      let finalGroundingScore = 100;
       let attempts = 0;
       let isGrounded = false;
       let lastFeedback: string | undefined = undefined;
 
       while (!isGrounded && attempts < 3) {
         attempts++;
-        const draft = await this.proposalDrafter.draft(job.description, rankedEvidence, opportunityId, lastFeedback);
+        const draft = await this.proposalDrafter.draft(
+          job.description, 
+          rankedEvidence, 
+          opportunityId, 
+          lastFeedback,
+          options?.userGuidance
+        );
         const verification = await this.claimVerifier.verify(draft.content, rankedEvidence);
         
+        finalGroundingScore = verification.groundingScore;
+        claimWarnings = verification.claimWarnings;
+
         if (verification.isGrounded) {
           isGrounded = true;
           finalContent = draft.content;
@@ -625,25 +637,53 @@ export class OpportunityPipeline {
           lastFeedback = verification.feedback;
           console.warn(`[Pipeline] Hallucination detected on attempt ${attempts}:`, verification.feedback);
           if (attempts === 3) {
-            // Keep the best draft but note the verification status
+            // Keep the best draft but note the verification status and warnings
             finalContent = draft.content;
             usedEvidence = draft.evidenceUsed;
           }
         }
       }
 
-      // 4. Save Proposal and log completion in an atomic transaction
+      // 4. Save Proposal and ProposalRevision in an atomic transaction
       await prisma.$transaction(async (tx) => {
-        await tx.proposal.upsert({
+        const existing = await tx.proposal.findUnique({
+          where: { opportunityId },
+          include: { revisions: { orderBy: { version: 'desc' }, take: 1 } }
+        });
+
+        const nextVersion = existing ? existing.activeVersion + 1 : 1;
+        const source = options?.source || (nextVersion === 1 ? 'AI_GENERATED' : 'REGENERATED');
+
+        const proposal = await tx.proposal.upsert({
           where: { opportunityId },
           update: {
             content: finalContent,
             evidenceUsed: JSON.stringify(usedEvidence),
+            claimWarnings: JSON.stringify(claimWarnings),
+            qualityScore: finalGroundingScore,
+            activeVersion: nextVersion,
           },
           create: {
             opportunityId,
             content: finalContent,
             evidenceUsed: JSON.stringify(usedEvidence),
+            claimWarnings: JSON.stringify(claimWarnings),
+            qualityScore: finalGroundingScore,
+            activeVersion: 1,
+            status: 'DRAFT',
+          }
+        });
+
+        await tx.proposalRevision.create({
+          data: {
+            proposalId: proposal.id,
+            version: nextVersion,
+            content: finalContent,
+            evidenceUsed: JSON.stringify(usedEvidence),
+            claimWarnings: JSON.stringify(claimWarnings),
+            qualityScore: finalGroundingScore,
+            source,
+            userGuidance: options?.userGuidance || null,
           }
         });
 
@@ -652,15 +692,115 @@ export class OpportunityPipeline {
             opportunityId,
             stage: PipelineStage.PROPOSAL,
             status: PipelineStatus.COMPLETED,
-            metadata: JSON.stringify({ attempts, isGrounded }),
+            metadata: JSON.stringify({ 
+              attempts, 
+              isGrounded, 
+              version: nextVersion,
+              source,
+              groundingScore: finalGroundingScore,
+              warningsCount: claimWarnings.length 
+            }),
             completedAt: new Date(),
           }
         });
       });
+
+      return {
+        content: finalContent,
+        evidenceUsed: usedEvidence,
+        claimWarnings,
+        qualityScore: finalGroundingScore,
+      };
     } catch (error: any) {
       console.error(`Error generating proposal for ${opportunityId}:`, error);
       await this.logRun(opportunityId, PipelineStage.PROPOSAL, PipelineStatus.FAILED, error.message, { stack: error.stack });
+      throw error;
     }
+  }
+
+  async generateProposalForOpportunity(opportunityId: string, options?: { userGuidance?: string }) {
+    const opp = await prisma.opportunity.findUnique({
+      where: { id: opportunityId },
+      include: {
+        jobPosting: true,
+        proposal: true,
+        decision: true,
+      }
+    });
+
+    if (!opp || !opp.jobPosting) {
+      throw new Error(`Opportunity ${opportunityId} or JobPosting not found`);
+    }
+
+    let activeProfile: FreelancerProfile | undefined = undefined;
+    if (opp.profileSnapshotJson) {
+      try {
+        activeProfile = JSON.parse(opp.profileSnapshotJson);
+      } catch {}
+    }
+
+    if (!activeProfile) {
+      let dbProfile = null;
+      if (opp.userId) {
+        dbProfile = await prisma.freelancerProfile.findFirst({
+          where: { userId: opp.userId }
+        });
+      }
+      if (!dbProfile) {
+        dbProfile = await prisma.freelancerProfile.findFirst({
+          where: { isDefault: true }
+        });
+      }
+
+      if (dbProfile) {
+        activeProfile = {
+          id: dbProfile.id,
+          name: dbProfile.name,
+          headline: dbProfile.headline,
+          bio: dbProfile.bio,
+          experienceYears: dbProfile.experienceYears,
+          skills: dbProfile.skills ? dbProfile.skills.split(',').map(s => s.trim()).filter(Boolean) : [],
+          primarySkills: dbProfile.primarySkills ? dbProfile.primarySkills.split(',').map(s => s.trim()).filter(Boolean) : [],
+          preferredTechnologies: dbProfile.preferredTechnologies ? dbProfile.preferredTechnologies.split(',').map(s => s.trim()).filter(Boolean) : [],
+          excludedTechnologies: dbProfile.excludedTechnologies ? dbProfile.excludedTechnologies.split(',').map(s => s.trim()).filter(Boolean) : [],
+          targetHourlyRate: dbProfile.targetHourlyRate ?? 75,
+          minProjectBudget: dbProfile.minProjectBudget ?? 1000,
+          version: dbProfile.version || 1,
+        };
+      } else {
+        activeProfile = {
+          id: 'default-profile',
+          name: 'Senior Full-Stack AI Engineer',
+          headline: 'Senior Full-Stack & AI Systems Engineer (Next.js, TypeScript, LLMs)',
+          bio: 'Senior Engineer with 8 years of experience building web platforms and multi-agent AI pipelines.',
+          experienceYears: 8,
+          skills: ['Next.js', 'React', 'TypeScript', 'Node.js', 'PostgreSQL', 'Prisma', 'OpenAI', 'DeepSeek', 'Multi-Agent Systems', 'RAG'],
+          preferredTechnologies: ['Next.js', 'TypeScript', 'PostgreSQL', 'OpenAI', 'DeepSeek'],
+          excludedTechnologies: ['PHP', 'WordPress', 'Ruby', 'Web3'],
+          targetHourlyRate: 75,
+          minProjectBudget: 1000,
+          version: 1,
+        };
+      }
+    }
+
+    const jobAnalysis = await this.jobAgent.analyze(opp.jobPosting.title, opp.jobPosting.description);
+
+    const payload: NormalizedOpportunity = {
+      platform: (opp.platform as Platform) || Platform.UPWORK,
+      platformId: opp.platformId,
+      title: opp.jobPosting.title,
+      description: opp.jobPosting.description,
+      skills: opp.jobPosting.skills.split(',').map(s => s.trim()).filter(Boolean),
+      budget: opp.jobPosting.budget ?? undefined,
+      hourlyMin: opp.jobPosting.hourlyMin ?? undefined,
+      hourlyMax: opp.jobPosting.hourlyMax ?? undefined,
+    };
+
+    return await this.generateProposal(opportunityId, payload, jobAnalysis, activeProfile, {
+      userGuidance: options?.userGuidance,
+      source: 'REGENERATED',
+    });
   }
 
   private async logRun(opportunityId: string, stage: PipelineStage, status: PipelineStatus, error?: string, metadata?: Record<string, any>) {
