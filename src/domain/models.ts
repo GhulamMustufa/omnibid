@@ -8,8 +8,10 @@ export enum Platform {
 export enum OpportunityStatus {
   PENDING = 'PENDING',
   EVALUATING = 'EVALUATING',
+  DECIDED = 'DECIDED',
   APPLIED = 'APPLIED',
-  REJECTED = 'REJECTED'
+  REJECTED = 'REJECTED',
+  FAILED = 'FAILED'
 }
 
 export enum PipelineStage {

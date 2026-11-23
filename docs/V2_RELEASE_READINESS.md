@@ -1,6 +1,6 @@
 # OmniBid V2 — Release Readiness Dashboard
 
-**Status Tracker:** Work-in-Progress (Phase 3 Completed)  
+**Status Tracker:** Work-in-Progress (Phase 4 Completed)  
 **Last Updated:** November 2026  
 **Target Architecture:** OmniBid V2 Production Readiness & Engineering Upgrade  
 
@@ -13,7 +13,7 @@
 | **Phase 1** | Full Engineering Audit | ✅ **COMPLETE** | `docs/V2_ENGINEERING_AUDIT.md` produced and committed |
 | **Phase 2** | Security & Reliability Implementation | ✅ **COMPLETE** | 29 automated tests pass; multi-tenant isolation, IDOR, actions, transactions, timeouts verified |
 | **Phase 3** | Intelligence Improvements | ✅ **COMPLETE** | 57 automated tests pass; boundary regex (`technologyMatcher`), scam taxonomy (`scamDetector`), calibration, benchmark expanded to 48 cases |
-| **Phase 4** | Real-World Ingestion | 🟡 PENDING | Multi-job email alert parser, deduplication, MCP isolation, manual fallback |
+| **Phase 4** | Real-World Ingestion | ✅ **COMPLETE** | 78 automated tests pass; multi-job email digest parser, MCP subprocess isolation, deduplication short-circuit, resumeJob recovery |
 | **Phase 5** | Proposal Quality Upgrade | 🟡 PENDING | Natural senior engineer tone, clean evidence metadata, proposal comparison/editing |
 | **Phase 6** | Comprehensive E2E Testing | 🟡 PENDING | Full journey testing across all 17 mandatory scenarios |
 | **Phase 7** | Golden Benchmark Evaluation | 🟡 PENDING | Dataset expansion from 48 to >=100 cases, real LLM execution metrics |
@@ -33,7 +33,7 @@
 | **VULN-006** | Missing AI provider timeouts causing worker freezes | **HIGH** | ✅ FIXED | `src/ai/agent.ts` AbortController (25s timeout) |
 | **VULN-007** | Lack of atomic transactions in database pipeline | **HIGH** | ✅ FIXED | `src/application/pipeline/OpportunityPipeline.ts` (`$transaction`) |
 | **VULN-008** | Substring false positives in excluded tech checks | **MEDIUM** | ✅ FIXED | `__tests__/technology-matching.test.ts` (11 tests pass) |
-| **VULN-009** | IMAP worker crash on missing env vars & single-job limitation | **MEDIUM** | 🟡 Queued (Phase 4) | Pending Phase 4 implementation |
+| **VULN-009** | IMAP worker crash on missing env vars & single-job limitation | **MEDIUM** | ✅ FIXED | `__tests__/email-ingestion.test.ts` (8 tests pass) |
 | **VULN-010** | Awkward inline citation brackets in client proposal drafts | **MEDIUM** | 🟡 Queued (Phase 5) | Pending Phase 5 implementation |
 
 ---
@@ -48,8 +48,13 @@
 - [x] Atomic multi-entity database persistence with rollback.
 - [x] Boundary-aware technology matching with zero false positives.
 - [x] Deterministic scam and platform violation protection.
+- [x] Graceful idle standby on missing email credentials (zero crashes).
+- [x] Multi-job alert digest parsing with per-job fault isolation.
+- [x] Subprocess-isolated MCP execution with wall-clock timeout and kill signals.
+- [x] Deterministic opportunity deduplication and redundant AI evaluation avoidance.
+- [x] Interrupted job recovery from PENDING state (profile snapshot restoration).
 - [x] Zero TypeScript errors (`npx tsc --noEmit`).
 - [x] Zero ESLint errors or warnings (`npm run lint`).
-- [x] 100% test pass rate (`npm test` — 57/57 tests pass).
+- [x] 100% test pass rate (`npm test` — 78/78 tests pass).
 - [ ] Golden benchmark expanded to >= 100 scenarios (currently 48).
 - [ ] Full E2E test suite passing.

@@ -19,6 +19,8 @@ import { SemanticRetriever } from '../../ai/rag/SemanticRetriever';
 import { EvidenceRankingAgent } from '../../ai/agents/EvidenceRankingAgent';
 import { ProposalDraftingAgent } from '../../ai/agents/ProposalDraftingAgent';
 import { ClaimVerificationAgent } from '../../ai/agents/ClaimVerificationAgent';
+import { generateOpportunityFingerprint } from '../../lib/fingerprint';
+import { UpworkMCPClient } from '../../integrations/upwork/mcpClient';
 
 export class OpportunityPipeline {
   private executor: AgentExecutor;
@@ -113,6 +115,24 @@ export class OpportunityPipeline {
     // 2. Ingest with profile snapshot (atomic transaction)
     const opp = await this.ingest(payload, activeProfile, options?.userId);
 
+    // Short-circuit deduplication: If opportunity is already DECIDED, return existing evaluation immediately
+    if (opp.status === OpportunityStatus.DECIDED) {
+      console.log(`[Pipeline] Opportunity "${opp.platformId}" is already DECIDED. Skipping duplicate AI evaluation.`);
+      const completedOpp = await prisma.opportunity.findUnique({
+        where: { id: opp.id },
+        include: {
+          jobPosting: true,
+          decision: true,
+          score: true,
+          proposal: true,
+          client: { include: { profile: true } },
+          pipelineRuns: { orderBy: { createdAt: 'asc' } },
+          agentRuns: { orderBy: { createdAt: 'asc' } },
+        }
+      });
+      return completedOpp;
+    }
+
     try {
       // 3. Enrich Client if data present (atomic transaction)
       await this.enrich(opp.id, payload);
@@ -166,36 +186,126 @@ export class OpportunityPipeline {
 
   async resumeJob(opportunityId: string, payload: NormalizedOpportunity) {
     try {
+      const opp = await prisma.opportunity.findUnique({
+        where: { id: opportunityId },
+        include: { jobPosting: true, decision: true }
+      });
+
+      if (!opp) {
+        console.warn(`[Pipeline] Opportunity ${opportunityId} not found to resume.`);
+        return;
+      }
+
+      if (opp.status === OpportunityStatus.DECIDED) {
+        console.log(`[Pipeline] Opportunity ${opportunityId} is already DECIDED. Nothing to resume.`);
+        return;
+      }
+
+      // 1. Restore Profile snapshot if present, otherwise look up user or default profile
+      let activeProfile: FreelancerProfile | undefined = undefined;
+      if (opp.profileSnapshotJson) {
+        try {
+          activeProfile = JSON.parse(opp.profileSnapshotJson);
+        } catch (e) {
+          console.warn(`[Pipeline] Failed to parse profileSnapshotJson for ${opportunityId}:`, e);
+        }
+      }
+
+      if (!activeProfile) {
+        let dbProfile = null;
+        if (opp.userId) {
+          dbProfile = await prisma.freelancerProfile.findFirst({
+            where: { userId: opp.userId }
+          });
+        }
+        if (!dbProfile) {
+          dbProfile = await prisma.freelancerProfile.findFirst({
+            where: { isDefault: true }
+          });
+        }
+
+        if (dbProfile) {
+          activeProfile = {
+            id: dbProfile.id,
+            name: dbProfile.name,
+            headline: dbProfile.headline,
+            bio: dbProfile.bio,
+            experienceYears: dbProfile.experienceYears,
+            skills: dbProfile.skills ? dbProfile.skills.split(',').map(s => s.trim()).filter(Boolean) : [],
+            primarySkills: dbProfile.primarySkills ? dbProfile.primarySkills.split(',').map(s => s.trim()).filter(Boolean) : [],
+            preferredTechnologies: dbProfile.preferredTechnologies ? dbProfile.preferredTechnologies.split(',').map(s => s.trim()).filter(Boolean) : [],
+            excludedTechnologies: dbProfile.excludedTechnologies ? dbProfile.excludedTechnologies.split(',').map(s => s.trim()).filter(Boolean) : [],
+            preferredProjectTypes: dbProfile.preferredProjectTypes ? dbProfile.preferredProjectTypes.split(',').map(s => s.trim()).filter(Boolean) : [],
+            preferredIndustries: dbProfile.preferredIndustries ? dbProfile.preferredIndustries.split(',').map(s => s.trim()).filter(Boolean) : [],
+            location: dbProfile.location || '',
+            availability: dbProfile.availability || '',
+            targetHourlyRate: dbProfile.targetHourlyRate ?? 75,
+            minProjectBudget: dbProfile.minProjectBudget ?? 1000,
+            version: dbProfile.version || 1,
+          };
+        } else {
+          activeProfile = {
+            id: 'default-profile',
+            name: 'Senior Full-Stack AI Engineer',
+            headline: 'Senior Full-Stack & AI Systems Engineer (Next.js, TypeScript, LLMs)',
+            bio: 'Senior Engineer with 8 years of experience building web platforms and multi-agent AI pipelines.',
+            experienceYears: 8,
+            skills: ['Next.js', 'React', 'TypeScript', 'Node.js', 'PostgreSQL', 'Prisma', 'OpenAI', 'DeepSeek', 'Multi-Agent Systems', 'RAG'],
+            primarySkills: ['Next.js', 'TypeScript', 'Node.js', 'AI Systems'],
+            preferredTechnologies: ['Next.js', 'TypeScript', 'PostgreSQL', 'OpenAI', 'DeepSeek'],
+            excludedTechnologies: ['PHP', 'WordPress', 'Ruby', 'Web3'],
+            preferredProjectTypes: ['Full-stack web applications', 'AI pipelines', 'API backends'],
+            preferredIndustries: ['SaaS', 'Fintech', 'Enterprise Tools'],
+            location: 'Remote',
+            availability: 'Immediate',
+            targetHourlyRate: 75,
+            minProjectBudget: 1000,
+            version: 1,
+          };
+        }
+      }
+
       await this.enrich(opportunityId, payload);
-      const dbProfile = await prisma.freelancerProfile.findFirst({ where: { isDefault: true } });
-      const fallbackProfile: FreelancerProfile = {
-        id: dbProfile?.id || 'default-profile',
-        name: dbProfile?.name || 'Senior Full-Stack AI Engineer',
-        headline: dbProfile?.headline || '',
-        bio: dbProfile?.bio || '',
-        experienceYears: dbProfile?.experienceYears || 8,
-        skills: dbProfile ? (dbProfile.skills || '').split(',').filter(Boolean) : ['TypeScript', 'Next.js'],
-        preferredTechnologies: dbProfile ? (dbProfile.preferredTechnologies || '').split(',').filter(Boolean) : ['TypeScript', 'Next.js'],
-        excludedTechnologies: dbProfile ? (dbProfile.excludedTechnologies || '').split(',').filter(Boolean) : [],
-        targetHourlyRate: dbProfile?.targetHourlyRate ?? 75,
-        minProjectBudget: dbProfile?.minProjectBudget ?? 1000,
-      };
-      await this.analyzeAndScore(opportunityId, fallbackProfile);
-    } catch (error) {
+      const { jobAnalysis, decision } = await this.analyzeAndScore(opportunityId, activeProfile);
+      if (decision?.recommendation === 'APPLY') {
+        await this.generateProposal(opportunityId, payload, jobAnalysis, activeProfile);
+      }
+    } catch (error: any) {
       console.error(`Pipeline failed to resume for ${opportunityId}:`, error);
-      await this.logRun(opportunityId, PipelineStage.ENRICH, PipelineStatus.FAILED, String(error));
+      await prisma.$transaction(async (tx) => {
+        await tx.opportunity.update({
+          where: { id: opportunityId },
+          data: { status: 'FAILED' }
+        }).catch(() => {});
+
+        await tx.pipelineRun.create({
+          data: {
+            opportunityId,
+            stage: PipelineStage.INGEST,
+            status: PipelineStatus.FAILED,
+            error: String(error?.message || error),
+            completedAt: new Date(),
+          }
+        });
+      }).catch(console.error);
     }
   }
 
   private async ingest(payload: NormalizedOpportunity, profile?: FreelancerProfile, userId?: string) {
-    const platformId = payload.platformId || `man-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
+    const { fingerprint } = generateOpportunityFingerprint(payload);
+    const platformId = payload.platformId || fingerprint;
     const platform = (payload.platform as Platform) || Platform.MANUAL;
 
     // Use Prisma transaction for atomic opportunity creation and initial telemetry logging
     const opp = await prisma.$transaction(async (tx) => {
-      const existing = await tx.opportunity.findUnique({
-        where: { platformId },
-        include: { jobPosting: true }
+      const existing = await tx.opportunity.findFirst({
+        where: {
+          OR: [
+            { platformId },
+            { platformId: fingerprint },
+          ]
+        },
+        include: { jobPosting: true, decision: true }
       });
 
       if (existing) {
@@ -248,14 +358,37 @@ export class OpportunityPipeline {
   private async enrich(opportunityId: string, payload: NormalizedOpportunity) {
     await this.logRun(opportunityId, PipelineStage.ENRICH, PipelineStatus.PROCESSING);
     
-    // In MVP, integrations are optional. Only save client profile if provided in payload.
-    if (payload.client && (payload.client.name || payload.client.location || payload.client.totalSpend !== undefined)) {
-      const clientId = payload.client.platformId || `client-${opportunityId}`;
-      const totalSpend = payload.client.totalSpend ?? 0;
-      const avgHourlyRate = payload.client.avgHourlyRate ?? 0;
-      const feedbackScore = payload.client.feedbackScore ?? 0;
-      const totalContracts = payload.client.hires ?? 0;
-      const location = payload.client.location;
+    let clientInfo = payload.client;
+
+    // Safely check MCP enrichment if client details are missing
+    if (!clientInfo || (clientInfo.totalSpend === undefined && clientInfo.feedbackScore === undefined)) {
+      try {
+        const mcpClient = new UpworkMCPClient();
+        const mcpMetrics = await mcpClient.getClientMetrics(payload.platformId || '');
+        if (mcpMetrics) {
+          clientInfo = {
+            ...clientInfo,
+            platformId: clientInfo?.platformId || `client-${opportunityId}`,
+            name: mcpMetrics.name || clientInfo?.name,
+            location: mcpMetrics.location || clientInfo?.location,
+            totalSpend: mcpMetrics.totalSpend ?? clientInfo?.totalSpend,
+            avgHourlyRate: mcpMetrics.avgHourlyRate ?? clientInfo?.avgHourlyRate,
+            feedbackScore: mcpMetrics.feedbackScore ?? clientInfo?.feedbackScore,
+            hires: mcpMetrics.hires ?? clientInfo?.hires,
+          };
+        }
+      } catch (err: any) {
+        console.warn(`[Pipeline] MCP client enrichment fallback for ${opportunityId}:`, err.message);
+      }
+    }
+
+    if (clientInfo && (clientInfo.name || clientInfo.location || clientInfo.totalSpend !== undefined)) {
+      const clientId = clientInfo.platformId || `client-${opportunityId}`;
+      const totalSpend = clientInfo.totalSpend ?? 0;
+      const avgHourlyRate = clientInfo.avgHourlyRate ?? 0;
+      const feedbackScore = clientInfo.feedbackScore ?? 0;
+      const totalContracts = clientInfo.hires ?? 0;
+      const location = clientInfo.location;
 
       await prisma.$transaction(async (tx) => {
         const client = await tx.client.upsert({
@@ -270,7 +403,7 @@ export class OpportunityPipeline {
           },
           create: {
             platformId: clientId,
-            name: payload.client?.name,
+            name: clientInfo?.name,
             platform: payload.platform || Platform.MANUAL,
             profile: {
               create: { totalSpend, avgHourlyRate, feedbackScore, totalContracts, location }
