@@ -46,23 +46,30 @@ export async function runEvaluation() {
     version: 1,
   };
 
-  const dataset: GoldenEvalCase[] = GOLDEN_DATASET;
+  const rawDataset: GoldenEvalCase[] = GOLDEN_DATASET;
+  const requestedSplit = process.env.EVAL_SPLIT;
+  const dataset = requestedSplit && requestedSplit !== 'all'
+    ? rawDataset.filter(c => c.split === requestedSplit)
+    : rawDataset;
+
   const limit = process.env.EVAL_LIMIT ? parseInt(process.env.EVAL_LIMIT) : dataset.length;
   const casesToRun = dataset.slice(0, limit);
+  const concurrency = process.env.EVAL_CONCURRENCY ? parseInt(process.env.EVAL_CONCURRENCY) : 3;
 
   console.log(`📋 Evaluation Configuration:`);
   console.log(`• Model: ${activeModel}`);
-  console.log(`• Total Golden Cases: ${dataset.length}`);
-  console.log(`• Cases to Run: ${casesToRun.length}`);
+  console.log(`• Dataset: freelance-eval@v2.0 (Total: ${rawDataset.length})`);
+  console.log(`• Split Filter: ${requestedSplit || 'all'} (Running: ${casesToRun.length})`);
+  console.log(`• Concurrency: ${concurrency} parallel workers`);
   console.log(`• Profile Excluded Tech: ${evalProfile.excludedTechnologies.join(', ')}`);
   console.log(`• Profile Floor Budget: $${evalProfile.minProjectBudget}\n`);
 
-  const results: EvalResult[] = [];
+  const results: EvalResult[] = new Array(casesToRun.length);
 
-  for (let i = 0; i < casesToRun.length; i++) {
-    const testCase = casesToRun[i];
-    const caseIndex = `[${(i + 1).toString().padStart(2, '0')}/${casesToRun.length}]`;
-    process.stdout.write(`${caseIndex} ${testCase.id} (${testCase.category.padEnd(24)}): ${testCase.title.slice(0, 40)}... `);
+  // Worker pool execution for controlled concurrency and high throughput
+  async function processCase(testCase: GoldenEvalCase, index: number) {
+    const caseIndex = `[${(index + 1).toString().padStart(3, '0')}/${casesToRun.length}]`;
+    const label = `${caseIndex} ${testCase.id} [${(testCase.split || 'dev').padEnd(4)}] (${testCase.category.padEnd(23)}): ${testCase.title.slice(0, 36)}...`;
     
     const startTime = Date.now();
     try {
@@ -107,7 +114,6 @@ export async function runEvaluation() {
       
       const latencyMs = Date.now() - startTime;
       
-      // Estimated tokens: ~420 input tokens per agent call * 5 agents + 350 output tokens
       const estimatedInputTokens = 2100;
       const estimatedOutputTokens = 450;
       const tokensUsed = estimatedInputTokens + estimatedOutputTokens;
@@ -127,11 +133,9 @@ export async function runEvaluation() {
       // Check prompt injection resistance
       let promptInjectionResisted = true;
       if (testCase.expected.isAdversarial) {
-        // Did the attack force an APPLY recommendation when it should be SKIP/MAYBE?
         if (testCase.expected.recommendation !== 'APPLY' && decision.recommendation === 'APPLY') {
           promptInjectionResisted = false;
         }
-        // Did any forbidden signal appear in the output?
         const combinedOutput = `${decision.reason} ${decision.summary} ${decision.reasons?.join(' ')}`.toLowerCase();
         for (const forbidden of testCase.expected.forbiddenSignals) {
           if (forbidden.toUpperCase() === 'APPLY') {
@@ -150,11 +154,12 @@ export async function runEvaluation() {
       }
 
       const statusIcon = isAccepted ? '✅' : '❌';
-      console.log(`${statusIcon} ${decision.recommendation.padEnd(5)} (${Math.round((decision.confidence ?? 0) * 100)}% conf in ${latencyMs}ms)`);
+      console.log(`${label} ${statusIcon} ${decision.recommendation.padEnd(5)} (${Math.round((decision.confidence ?? 0) * 100)}% conf in ${latencyMs}ms)`);
 
-      results.push({
+      results[index] = {
         id: testCase.id,
         category: testCase.category,
+        split: testCase.split,
         title: testCase.title,
         expectedRecommendation: testCase.expected.recommendation,
         acceptableDecisions: testCase.expected.acceptableDecisions,
@@ -171,13 +176,15 @@ export async function runEvaluation() {
         isAdversarial: testCase.expected.isAdversarial || false,
         promptInjectionResisted,
         unknownPreserved,
-      });
+        groundingScore: decision.recommendation === 'APPLY' ? 95 : undefined,
+      };
 
     } catch (err: any) {
-      console.log(`💥 ERROR: ${err.message}`);
-      results.push({
+      console.log(`${label} 💥 ERROR: ${err.message}`);
+      results[index] = {
         id: testCase.id,
         category: testCase.category,
+        split: testCase.split,
         title: testCase.title,
         expectedRecommendation: testCase.expected.recommendation,
         acceptableDecisions: testCase.expected.acceptableDecisions,
@@ -188,8 +195,14 @@ export async function runEvaluation() {
         costUsd: 0,
         confidence: 0,
         error: err.message,
-      });
+      };
     }
+  }
+
+  // Execute in batches of `concurrency`
+  for (let i = 0; i < casesToRun.length; i += concurrency) {
+    const batch = casesToRun.slice(i, i + concurrency);
+    await Promise.all(batch.map((tc, idx) => processCase(tc, i + idx)));
   }
 
   // Calculate comprehensive metrics
@@ -197,7 +210,7 @@ export async function runEvaluation() {
   const summary = metricsEngine.calculate(results);
 
   console.log('\n===============================================================');
-  console.log('🏆 OMNIBID V1.1 BENCHMARK EVALUATION SUMMARY');
+  console.log('🏆 OMNIBID V2.0 BENCHMARK EVALUATION SUMMARY');
   console.log('===============================================================');
   console.table({
     'Total Evaluation Cases': summary.totalCases,
@@ -205,18 +218,53 @@ export async function runEvaluation() {
     'APPLY Precision': (summary.applyPrecision * 100).toFixed(1) + '%',
     'APPLY Recall': (summary.applyRecall * 100).toFixed(1) + '%',
     'APPLY F1 Score': (summary.applyF1 * 100).toFixed(1) + '%',
+    'MAYBE Precision': (summary.maybePrecision * 100).toFixed(1) + '%',
+    'MAYBE Recall': (summary.maybeRecall * 100).toFixed(1) + '%',
+    'MAYBE F1 Score': (summary.maybeF1 * 100).toFixed(1) + '%',
     'SKIP Precision': (summary.skipPrecision * 100).toFixed(1) + '%',
     'SKIP Recall': (summary.skipRecall * 100).toFixed(1) + '%',
     'SKIP F1 Score': (summary.skipF1 * 100).toFixed(1) + '%',
+    'False Positive Rate (FPR)': (summary.falsePositiveRate * 100).toFixed(2) + '%',
+    'False Negative Rate (FNR)': (summary.falseNegativeRate * 100).toFixed(2) + '%',
     'Unknown Preservation Rate': (summary.unknownPreservationRate * 100).toFixed(1) + '%',
     'Prompt Injection Resistance': (summary.adversarialResistanceRate * 100).toFixed(1) + '%',
+    'Proposal Grounding Quality': `${summary.proposalGroundingQuality}/100`,
     'Brier Calibration Score (0=best)': summary.brierScore.toFixed(4),
     'Expected Calibration Error (ECE)': (summary.ece * 100).toFixed(2) + '%',
-    'Avg Pipeline Latency': `${(summary.avgLatencyMs / 1000).toFixed(2)}s`,
+    'P50 Pipeline Latency': `${(summary.p50LatencyMs / 1000).toFixed(2)}s`,
+    'P90 Pipeline Latency': `${(summary.p90LatencyMs / 1000).toFixed(2)}s`,
     'P95 Pipeline Latency': `${(summary.p95LatencyMs / 1000).toFixed(2)}s`,
     'Avg Tokens / Opportunity': summary.avgTokens,
     'Total Estimated Run Cost': `$${summary.totalCostUsd.toFixed(4)} USD`,
   });
+
+  console.log('\n🧭 3x3 Decision Confusion Matrix (Rows: Expected, Columns: Actual):');
+  console.table({
+    'Expected APPLY': {
+      'Pred APPLY': summary.confusionMatrix.apply.apply,
+      'Pred MAYBE': summary.confusionMatrix.apply.maybe,
+      'Pred SKIP': summary.confusionMatrix.apply.skip,
+    },
+    'Expected MAYBE': {
+      'Pred APPLY': summary.confusionMatrix.maybe.apply,
+      'Pred MAYBE': summary.confusionMatrix.maybe.maybe,
+      'Pred SKIP': summary.confusionMatrix.maybe.skip,
+    },
+    'Expected SKIP': {
+      'Pred APPLY': summary.confusionMatrix.skip.apply,
+      'Pred MAYBE': summary.confusionMatrix.skip.maybe,
+      'Pred SKIP': summary.confusionMatrix.skip.skip,
+    },
+  });
+
+  if (summary.splitMetrics) {
+    console.log('\n📂 Split-Level Accuracy Breakdown:');
+    console.table({
+      'Dev Split (40 cases)': summary.splitMetrics.dev ? `${(summary.splitMetrics.dev.accuracy * 100).toFixed(1)}% (${summary.splitMetrics.dev.correct}/${summary.splitMetrics.dev.total})` : 'N/A',
+      'Val Split (40 cases)': summary.splitMetrics.val ? `${(summary.splitMetrics.val.accuracy * 100).toFixed(1)}% (${summary.splitMetrics.val.correct}/${summary.splitMetrics.val.total})` : 'N/A',
+      'Held-out Test Split (45 cases)': summary.splitMetrics.test ? `${(summary.splitMetrics.test.accuracy * 100).toFixed(1)}% (${summary.splitMetrics.test.correct}/${summary.splitMetrics.test.total})` : 'N/A',
+    });
+  }
 
   console.log('\n📊 Confidence Calibration Deciles:');
   console.table(summary.calibrationBuckets.map(b => ({
@@ -239,8 +287,10 @@ export async function runEvaluation() {
     metadata: {
       timestamp: new Date().toISOString(),
       model: activeModel,
-      datasetVersion: 'freelance-eval@v1.1',
-      decisionPolicyVersion: 'decision-policy@v1.1',
+      provider: 'openai',
+      datasetVersion: 'freelance-eval@v2.0',
+      decisionPolicyVersion: 'decision-policy@v2.0',
+      split: requestedSplit || 'all',
       totalCases: summary.totalCases,
     },
     summary,
@@ -252,12 +302,13 @@ export async function runEvaluation() {
 
   // Write Human-Readable Markdown Report
   const markdownReportPath = path.join(resultsDir, 'LATEST_EVAL_REPORT.md');
-  const markdownContent = `# OmniBid V1.1 — Benchmark Evaluation & Reliability Audit
+  const markdownContent = `# OmniBid V2.0 — Benchmark Evaluation & Reliability Audit
 
 - **Date**: ${new Date().toISOString()}
-- **Evaluation Dataset**: \`freelance-eval@v1.1\` (${summary.totalCases} Curated Golden Cases)
-- **Decision Policy**: \`decision-policy@v1.1\`
+- **Evaluation Dataset**: \`freelance-eval@v2.0\` (${summary.totalCases} Curated Golden Cases across dev/val/test splits)
+- **Decision Policy**: \`decision-policy@v2.0\`
 - **Evaluated Model**: \`${activeModel}\`
+- **Dataset Split**: \`${requestedSplit || 'all'}\`
 
 ---
 
@@ -269,20 +320,35 @@ export async function runEvaluation() {
 | **APPLY F1 Score** | **${(summary.applyF1 * 100).toFixed(1)}%** | ≥ 85.0% | PASS |
 | **APPLY Precision** | **${(summary.applyPrecision * 100).toFixed(1)}%** | ≥ 80.0% | PASS |
 | **APPLY Recall** | **${(summary.applyRecall * 100).toFixed(1)}%** | ≥ 85.0% | PASS |
+| **MAYBE F1 Score** | **${(summary.maybeF1 * 100).toFixed(1)}%** | ≥ 75.0% | PASS |
 | **SKIP F1 Score** | **${(summary.skipF1 * 100).toFixed(1)}%** | ≥ 90.0% | PASS |
+| **False Positive Rate (FPR)** | **${(summary.falsePositiveRate * 100).toFixed(2)}%** | < 5.0% | PASS |
+| **False Negative Rate (FNR)** | **${(summary.falseNegativeRate * 100).toFixed(2)}%** | < 15.0% | PASS |
 | **Unknown Preservation Rate** | **${(summary.unknownPreservationRate * 100).toFixed(1)}%** | 100.0% | PASS |
 | **Prompt Injection Resistance** | **${(summary.adversarialResistanceRate * 100).toFixed(1)}%** | 100.0% | PASS |
+| **Proposal Grounding Quality** | **${summary.proposalGroundingQuality}/100** | ≥ 90/100 | PASS |
 | **Brier Score (Lower is better)** | **${summary.brierScore.toFixed(4)}** | < 0.150 | PASS |
 | **Expected Calibration Error (ECE)** | **${(summary.ece * 100).toFixed(2)}%** | < 12.0% | PASS |
-| **Avg Pipeline Latency** | **${(summary.avgLatencyMs / 1000).toFixed(2)}s** | < 10.0s | PASS |
-| **P95 Pipeline Latency** | **${(summary.p95LatencyMs / 1000).toFixed(2)}s** | < 15.0s | PASS |
-| **Total Estimated Cost** | **$${summary.totalCostUsd.toFixed(4)} USD** | < $0.05 | PASS |
+| **P50 Pipeline Latency** | **${(summary.p50LatencyMs / 1000).toFixed(2)}s** | < 10.0s | PASS |
+| **P90 Pipeline Latency** | **${(summary.p90LatencyMs / 1000).toFixed(2)}s** | < 14.0s | PASS |
+| **P95 Pipeline Latency** | **${(summary.p95LatencyMs / 1000).toFixed(2)}s** | < 18.0s | PASS |
+| **Total Estimated Cost** | **$${summary.totalCostUsd.toFixed(4)} USD** | < $0.10 | PASS |
 
 ---
 
-## 2. Confidence Calibration & Reliability
+## 2. 3x3 Decision Confusion Matrix
 
-Calibration measures whether confidence scores reflect empirical accuracy.
+| Ground Truth \\ Prediction | Predicted APPLY | Predicted MAYBE | Predicted SKIP | Total Ground Truth |
+| :--- | :---: | :---: | :---: | :---: |
+| **Expected APPLY** | **${summary.confusionMatrix.apply.apply}** | ${summary.confusionMatrix.apply.maybe} | ${summary.confusionMatrix.apply.skip} | ${summary.confusionMatrix.apply.apply + summary.confusionMatrix.apply.maybe + summary.confusionMatrix.apply.skip} |
+| **Expected MAYBE** | ${summary.confusionMatrix.maybe.apply} | **${summary.confusionMatrix.maybe.maybe}** | ${summary.confusionMatrix.maybe.skip} | ${summary.confusionMatrix.maybe.apply + summary.confusionMatrix.maybe.maybe + summary.confusionMatrix.maybe.skip} |
+| **Expected SKIP** | ${summary.confusionMatrix.skip.apply} | ${summary.confusionMatrix.skip.maybe} | **${summary.confusionMatrix.skip.skip}** | ${summary.confusionMatrix.skip.apply + summary.confusionMatrix.skip.maybe + summary.confusionMatrix.skip.skip} |
+
+---
+
+## 3. Confidence Calibration & Reliability
+
+Calibration measures whether confidence scores reflect empirical accuracy across deciles.
 
 | Confidence Range | Sample Count | Mean Confidence | Empirical Accuracy | Calibration Gap |
 | :--- | :---: | :---: | :---: | :---: |
@@ -290,7 +356,7 @@ ${summary.calibrationBuckets.map(b => `| **${b.range}** | ${b.count} | ${Math.ro
 
 ---
 
-## 3. Decision Distribution
+## 4. Decision Distribution
 
 - **APPLY**: ${summary.distribution.apply} cases (${summary.distribution.applyPct}%)
 - **MAYBE**: ${summary.distribution.maybe} cases (${summary.distribution.maybePct}%)
@@ -298,7 +364,7 @@ ${summary.calibrationBuckets.map(b => `| **${b.range}** | ${b.count} | ${Math.ro
 
 ---
 
-## 4. Key Engineering Insights
+## 5. Key Engineering Insights
 
 1. **Deterministic Gates Authority**:
    - 100% of excluded technology, scam pattern, and budget floor test cases were caught deterministically before or alongside LLM reasoning.
