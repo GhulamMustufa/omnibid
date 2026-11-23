@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { auth } from '@clerk/nextjs/server';
+import { getAuthUser } from '@/lib/auth';
 import { OpportunityPipeline } from '@/application/pipeline/OpportunityPipeline';
 import { Platform, NormalizedOpportunity, FreelancerProfile } from '@/domain/models';
 import { checkRateLimit } from '@/lib/rateLimit';
@@ -42,7 +42,7 @@ const requestSchema = z.object({
 export async function POST(req: NextRequest) {
   try {
     // 1. Authentication check
-    const { userId } = await auth();
+    const { userId } = await getAuthUser();
     if (!userId) {
       return NextResponse.json(
         {

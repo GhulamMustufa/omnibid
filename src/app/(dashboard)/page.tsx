@@ -1,10 +1,10 @@
 import { prisma } from '../../lib/prisma';
 import Link from 'next/link';
 import Navigation from '@/components/Navigation';
-import { auth } from '@clerk/nextjs/server';
+import { getAuthUser } from '@/lib/auth';
 
 export default async function DashboardOverview() {
-  const { userId } = await auth();
+  const { userId } = await getAuthUser();
 
   // Strict tenant data isolation: unauthenticated visitors cannot view any user opportunities
   if (!userId) {

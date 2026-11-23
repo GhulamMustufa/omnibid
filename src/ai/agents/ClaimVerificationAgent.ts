@@ -5,9 +5,9 @@ import { TaskType } from '../router';
 
 export const verificationSchema = z.object({
   isGrounded: z.boolean().describe('True if all factual claims about the freelancer past work, experience, and metrics are backed by the allowed evidence; False if any hallucination or fabricated claim exists'),
-  groundingScore: z.number().min(0).max(100).default(100).describe('Estimated percentage 0-100 of past experience claims that are verified by evidence'),
+  groundingScore: z.number().describe('Estimated percentage 0-100 of past experience claims that are verified by evidence'),
   unsupportedClaims: z.array(z.string()).describe('List of factual claims regarding past work, achievements, or metrics that lack supporting evidence in the profile'),
-  verifiedClaims: z.array(z.string()).optional().describe('List of factual claims confirmed to be grounded in the allowed evidence'),
+  verifiedClaims: z.array(z.string()).describe('List of factual claims confirmed to be grounded in the allowed evidence'),
   reasoning: z.string().describe('Detailed explanation of the verification audit'),
 });
 

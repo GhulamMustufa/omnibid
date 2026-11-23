@@ -112,18 +112,19 @@ export class DecisionEngine {
              lower.includes('suspicious compensation anomaly');
     };
 
-    const hasScamWarning = clientAnalysis.riskSignals.length > 0 && clientAnalysis.riskSignals.some(isScamSignal);
+    const clientSignals = clientAnalysis.riskSignals || (clientAnalysis as any).riskFactors || [];
+    const hasScamWarning = clientSignals.length > 0 && clientSignals.some(isScamSignal);
 
     if (hasScamWarning) {
       return {
         recommendation: 'SKIP',
         confidence: 0.98,
         summary: 'Auto-Reject: Job description contains verified risk or platform violation signals.',
-        reason: clientAnalysis.riskSignals.find(isScamSignal) || clientAnalysis.riskSignals[0] || 'High risk of payment default or scam.',
-        reasons: clientAnalysis.riskSignals,
+        reason: clientSignals.find(isScamSignal) || clientSignals[0] || 'High risk of payment default or scam.',
+        reasons: clientSignals,
         positiveEvidence: [],
-        negativeEvidence: clientAnalysis.riskSignals,
-        risks: clientAnalysis.riskSignals,
+        negativeEvidence: clientSignals,
+        risks: clientSignals,
         unknowns: deterministicUnknowns,
         scores: {
           technicalFit: fitAnalysis.matchScore,
@@ -213,7 +214,7 @@ export class DecisionEngine {
     
     Client & Risk Analysis:
     - Quality: ${clientAnalysis.quality}
-    - Risk Signals: ${clientAnalysis.riskSignals.length > 0 ? clientAnalysis.riskSignals.join('; ') : 'None'}
+    - Risk Signals: ${clientSignals.length > 0 ? clientSignals.join('; ') : 'None'}
     
     Deterministic Unknowns to incorporate:
     ${deterministicUnknowns.map(u => `• ${u}`).join('\n')}

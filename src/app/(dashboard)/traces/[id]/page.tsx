@@ -3,14 +3,15 @@ import Link from 'next/link';
 import { FeedbackForm } from './FeedbackForm';
 import Navigation from '@/components/Navigation';
 import { auth } from '@clerk/nextjs/server';
+import { getAuthUser } from '@/lib/auth';
 import ProposalReviewEditor from '@/components/proposal/ProposalReviewEditor';
 
 export default async function TraceDetailPage({ params }: { params: { id: string } }) {
   const { id } = await params;
-  const { userId } = await auth();
+  const { userId } = await getAuthUser();
   
-  if (id !== 'demo') {
-    await auth.protect();
+  if (id !== 'demo' && !userId) {
+    await (auth as any).protect();
   }
 
   let opportunity: any = null;

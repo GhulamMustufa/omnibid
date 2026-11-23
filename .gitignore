@@ -55,3 +55,7 @@ next-env.d.ts
 .claude/
 .agents/
 .windsurf/
+
+# playwright
+/playwright-report/
+/test-results/

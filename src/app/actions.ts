@@ -2,7 +2,7 @@
 
 import { prisma } from '@/lib/prisma';
 import { revalidatePath } from 'next/cache';
-import { auth } from '@clerk/nextjs/server';
+import { getAuthUser } from '@/lib/auth';
 import { z } from 'zod';
 import { OpportunityPipeline } from '@/application/pipeline/OpportunityPipeline';
 import { FeedbackManager, OutcomeUpdate, FeedbackUpdate } from '@/application/analytics/FeedbackManager';
@@ -20,7 +20,7 @@ export async function updateClientStatus(
   status: 'NEUTRAL' | 'FAVORITE' | 'BLACKLISTED',
   notes: string = ''
 ) {
-  const { userId } = await auth();
+  const { userId } = await getAuthUser();
   if (!userId) {
     throw new Error('Unauthorized: Authentication required');
   }
@@ -77,7 +77,7 @@ const restoreRevisionSchema = z.object({
 });
 
 export async function updateProposalDraft(jobId: string, content: string, status: string = 'DRAFT') {
-  const { userId } = await auth();
+  const { userId } = await getAuthUser();
   if (!userId) {
     throw new Error('Unauthorized: Authentication required');
   }
@@ -149,7 +149,7 @@ export async function updateProposalDraft(jobId: string, content: string, status
 }
 
 export async function regenerateProposalAction(jobId: string, userGuidance?: string) {
-  const { userId } = await auth();
+  const { userId } = await getAuthUser();
   if (!userId) {
     throw new Error('Unauthorized: Authentication required');
   }
@@ -186,7 +186,7 @@ export async function regenerateProposalAction(jobId: string, userGuidance?: str
 }
 
 export async function restoreProposalRevision(jobId: string, version: number) {
-  const { userId } = await auth();
+  const { userId } = await getAuthUser();
   if (!userId) {
     throw new Error('Unauthorized: Authentication required');
   }
@@ -243,7 +243,7 @@ export async function restoreProposalRevision(jobId: string, version: number) {
 }
 
 export async function getProposalWithRevisions(jobId: string) {
-  const { userId } = await auth();
+  const { userId } = await getAuthUser();
   if (!userId) {
     throw new Error('Unauthorized: Authentication required');
   }
@@ -299,7 +299,7 @@ export async function logOpportunityFeedback(
   outcome: OutcomeUpdate,
   feedback: FeedbackUpdate
 ) {
-  const { userId } = await auth();
+  const { userId } = await getAuthUser();
   if (!userId) {
     throw new Error('Unauthorized: Authentication required');
   }

@@ -1,9 +1,9 @@
-import { auth } from '@clerk/nextjs/server';
+import { getAuthUser } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import HistoryClient from './HistoryClient';
 
 export default async function HistoryPage() {
-  const { userId } = await auth();
+  const { userId } = await getAuthUser();
   if (!userId) {
     return <div>Unauthorized</div>;
   }

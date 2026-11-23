@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { auth } from '@clerk/nextjs/server';
+import { getAuthUser } from '@/lib/auth';
 
 export async function GET() {
   try {
-    const { userId } = await auth();
+    const { userId } = await getAuthUser();
     
     // If authenticated, look for their profile. Otherwise, fallback to the default global profile.
     const profileQuery = userId 
@@ -87,7 +87,7 @@ export async function PUT(req: NextRequest) {
 
 async function handleSaveProfile(req: NextRequest) {
   try {
-    const { userId } = await auth();
+    const { userId } = await getAuthUser();
     if (!userId) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }
