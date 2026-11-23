@@ -3,40 +3,83 @@ import { z } from 'zod';
 import { auth } from '@clerk/nextjs/server';
 import { OpportunityPipeline } from '@/application/pipeline/OpportunityPipeline';
 import { Platform, NormalizedOpportunity, FreelancerProfile } from '@/domain/models';
+import { checkRateLimit } from '@/lib/rateLimit';
 
 const requestSchema = z.object({
-  title: z.string().optional(),
-  description: z.string().min(10, 'Job description must be at least 10 characters'),
+  title: z.string().max(300, 'Title cannot exceed 300 characters').optional(),
+  description: z.string().min(10, 'Job description must be at least 10 characters').max(50000, 'Job description cannot exceed 50,000 characters'),
   platform: z.enum(['UPWORK', 'LINKEDIN', 'MANUAL']).default('MANUAL'),
-  skills: z.union([z.string(), z.array(z.string())]).optional(),
-  budget: z.number().nullable().optional(),
-  hourlyMin: z.number().nullable().optional(),
-  hourlyMax: z.number().nullable().optional(),
+  skills: z.union([
+    z.string().max(2000, 'Skills string cannot exceed 2000 characters'),
+    z.array(z.string().max(100, 'Skill name cannot exceed 100 characters')).max(50, 'Cannot exceed 50 skills')
+  ]).optional(),
+  budget: z.number().min(0, 'Budget cannot be negative').max(10000000, 'Budget exceeds allowed limit').nullable().optional(),
+  hourlyMin: z.number().min(0, 'Hourly rate cannot be negative').max(10000, 'Hourly rate exceeds allowed limit').nullable().optional(),
+  hourlyMax: z.number().min(0, 'Hourly rate cannot be negative').max(10000, 'Hourly rate exceeds allowed limit').nullable().optional(),
   client: z.object({
-    name: z.string().optional(),
-    location: z.string().optional(),
-    totalSpend: z.number().optional(),
-    avgHourlyRate: z.number().optional(),
-    hires: z.number().optional(),
-    feedbackScore: z.number().optional(),
+    name: z.string().max(200).optional(),
+    location: z.string().max(200).optional(),
+    totalSpend: z.number().min(0).max(100000000).optional(),
+    avgHourlyRate: z.number().min(0).max(10000).optional(),
+    hires: z.number().min(0).max(100000).optional(),
+    feedbackScore: z.number().min(0).max(5).optional(),
   }).optional(),
   profile: z.object({
-    id: z.string().optional(),
-    name: z.string().optional(),
-    headline: z.string().optional(),
-    bio: z.string().optional(),
-    experienceYears: z.number().optional(),
-    skills: z.array(z.string()).optional(),
-    preferredTechnologies: z.array(z.string()).optional(),
-    excludedTechnologies: z.array(z.string()).optional(),
-    targetHourlyRate: z.number().optional(),
-    minProjectBudget: z.number().optional(),
+    id: z.string().max(100).optional(),
+    name: z.string().max(150).optional(),
+    headline: z.string().max(250).optional(),
+    bio: z.string().max(5000).optional(),
+    experienceYears: z.number().min(0).max(100).optional(),
+    skills: z.array(z.string().max(100)).max(100).optional(),
+    preferredTechnologies: z.array(z.string().max(100)).max(100).optional(),
+    excludedTechnologies: z.array(z.string().max(100)).max(100).optional(),
+    targetHourlyRate: z.number().min(0).max(10000).optional(),
+    minProjectBudget: z.number().min(0).max(10000000).optional(),
   }).optional(),
   forceProposal: z.boolean().default(false),
 });
 
 export async function POST(req: NextRequest) {
   try {
+    // 1. Authentication check
+    const { userId } = await auth();
+    if (!userId) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Unauthorized: Authentication required to analyze opportunities.',
+        },
+        { status: 401 }
+      );
+    }
+
+    // 2. Multi-instance safe rate limiting (10 requests per 60 seconds per user)
+    const rateLimit = checkRateLimit({
+      key: `analyze:${userId}`,
+      limit: parseInt(process.env.RATE_LIMIT_MAX_REQUESTS || '10', 10),
+      windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS || '60000', 10),
+    });
+
+    if (!rateLimit.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Rate limit exceeded: Too many analysis requests. Please wait before analyzing more opportunities.',
+          retryAfterSeconds: rateLimit.retryAfterSeconds,
+        },
+        {
+          status: 429,
+          headers: {
+            'Retry-After': String(rateLimit.retryAfterSeconds || 60),
+            'X-RateLimit-Limit': String(rateLimit.limit),
+            'X-RateLimit-Remaining': String(rateLimit.remaining),
+            'X-RateLimit-Reset': String(rateLimit.resetAt),
+          },
+        }
+      );
+    }
+
+    // 3. Request parsing & schema validation
     const json = await req.json();
     const parsed = requestSchema.safeParse(json);
 
@@ -53,7 +96,7 @@ export async function POST(req: NextRequest) {
 
     const data = parsed.data;
 
-    // 1. Derive title if only description is provided
+    // 4. Derive title if only description is provided
     let title = data.title?.trim();
     if (!title) {
       const firstLine = data.description.split('\n')[0].replace(/^[#*\-•\s]+/, '').trim();
@@ -62,7 +105,7 @@ export async function POST(req: NextRequest) {
         : `Job Opportunity (${data.platform || 'MANUAL'})`;
     }
 
-    // 2. Parse skills
+    // 5. Parse skills safely
     let skillsList: string[] = [];
     if (Array.isArray(data.skills)) {
       skillsList = data.skills.map(s => s.trim()).filter(Boolean);
@@ -109,13 +152,11 @@ export async function POST(req: NextRequest) {
       };
     }
 
-    const { userId } = await auth();
-
     const pipeline = new OpportunityPipeline();
     const result = await pipeline.processJob(payload, { 
       profile: customProfile,
       forceProposal: data.forceProposal,
-      userId: userId || undefined
+      userId: userId
     });
 
     // Parse structured JSON fields for clean client consumption
@@ -150,6 +191,12 @@ export async function POST(req: NextRequest) {
       negativeEvidence: parsedNegative,
       proposal: result?.proposal,
       opportunity: result,
+    }, {
+      headers: {
+        'X-RateLimit-Limit': String(rateLimit.limit),
+        'X-RateLimit-Remaining': String(rateLimit.remaining),
+        'X-RateLimit-Reset': String(rateLimit.resetAt),
+      }
     });
   } catch (error: any) {
     console.error('[API /api/opportunities/analyze] Error:', error);

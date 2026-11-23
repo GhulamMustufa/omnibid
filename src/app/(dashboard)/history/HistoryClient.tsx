@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import toast from 'react-hot-toast';
 import Navigation from '@/components/Navigation';
 import Link from 'next/link';
@@ -30,8 +30,8 @@ interface Opportunity {
 
 export default function HistoryClient({ initialData }: { initialData: Opportunity[] }) {
   const [opportunities, setOpportunities] = useState<Opportunity[]>(initialData);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [isLoading] = useState(false);
+  const [error] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [isArchiving, setIsArchiving] = useState<string | null>(null);
 

@@ -53,12 +53,21 @@ export class OpportunityPipeline {
     payload: NormalizedOpportunity, 
     options?: { profile?: FreelancerProfile; forceProposal?: boolean; userId?: string }
   ) {
-    // 1. Resolve Profile
+    // 1. Resolve Profile: Prefer explicit profile -> Authenticated user's profile -> Default global profile
     let activeProfile = options?.profile;
     if (!activeProfile) {
-      const dbProfile = await prisma.freelancerProfile.findFirst({
-        where: { isDefault: true }
-      });
+      let dbProfile = null;
+      if (options?.userId) {
+        dbProfile = await prisma.freelancerProfile.findFirst({
+          where: { userId: options.userId }
+        });
+      }
+      if (!dbProfile) {
+        dbProfile = await prisma.freelancerProfile.findFirst({
+          where: { isDefault: true }
+        });
+      }
+
       if (dbProfile) {
         activeProfile = {
           id: dbProfile.id,
@@ -101,17 +110,17 @@ export class OpportunityPipeline {
       }
     }
 
-    // 2. Ingest with profile snapshot
+    // 2. Ingest with profile snapshot (atomic transaction)
     const opp = await this.ingest(payload, activeProfile, options?.userId);
 
     try {
-      // 3. Enrich Client if data present
+      // 3. Enrich Client if data present (atomic transaction)
       await this.enrich(opp.id, payload);
 
-      // 4. Multi-Agent Reasoning & Decision
+      // 4. Multi-Agent Reasoning & Decision (atomic transaction for persistence)
       const { jobAnalysis, decision } = await this.analyzeAndScore(opp.id, activeProfile);
       
-      // 5. Downstream Proposal Generation (for APPLY or forced)
+      // 5. Downstream Proposal Generation (for APPLY or forced, atomic transaction)
       if (decision?.recommendation === 'APPLY' || options?.forceProposal) {
         await this.generateProposal(opp.id, payload, jobAnalysis, activeProfile);
       }
@@ -133,7 +142,24 @@ export class OpportunityPipeline {
       return completedOpp;
     } catch (error) {
       console.error(`Pipeline failed for ${opp.id}:`, error);
-      await this.logRun(opp.id, PipelineStage.INGEST, PipelineStatus.FAILED, String(error));
+      // Mark as FAILED so pipeline never leaves opportunities permanently stuck in PENDING
+      await prisma.$transaction(async (tx) => {
+        await tx.opportunity.update({
+          where: { id: opp.id },
+          data: { status: 'FAILED' }
+        }).catch(() => {});
+
+        await tx.pipelineRun.create({
+          data: {
+            opportunityId: opp.id,
+            stage: PipelineStage.INGEST,
+            status: PipelineStatus.FAILED,
+            error: String(error),
+            completedAt: new Date(),
+          }
+        });
+      }).catch(console.error);
+
       throw error;
     }
   }
@@ -165,41 +191,57 @@ export class OpportunityPipeline {
     const platformId = payload.platformId || `man-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
     const platform = (payload.platform as Platform) || Platform.MANUAL;
 
-    let opp = await prisma.opportunity.findUnique({
-      where: { platformId }
-    });
+    // Use Prisma transaction for atomic opportunity creation and initial telemetry logging
+    const opp = await prisma.$transaction(async (tx) => {
+      const existing = await tx.opportunity.findUnique({
+        where: { platformId },
+        include: { jobPosting: true }
+      });
 
-    if (opp) {
-      return opp;
-    }
-
-    opp = await prisma.opportunity.create({
-      data: {
-        platformId,
-        platform,
-        profileId: profile?.id,
-        profileVersion: profile?.version || 1,
-        profileSnapshotJson: profile ? JSON.stringify(profile) : null,
-        userId: userId,
-        status: OpportunityStatus.PENDING,
-        jobPosting: {
-          create: {
-            title: payload.title,
-            description: payload.description,
-            skills: payload.skills.join(','),
-            budget: payload.budget,
-            hourlyMin: payload.hourlyMin,
-            hourlyMax: payload.hourlyMax,
-            postedAt: payload.postedAt || new Date(),
-            jobInvitesSent: payload.rawMetrics?.invites_sent,
-            jobInterviewing: payload.rawMetrics?.interviewing,
-            jobAvgBid: payload.rawMetrics?.avg_bid,
-          }
-        }
+      if (existing) {
+        return existing;
       }
+
+      const created = await tx.opportunity.create({
+        data: {
+          platformId,
+          platform,
+          profileId: profile?.id,
+          profileVersion: profile?.version || 1,
+          profileSnapshotJson: profile ? JSON.stringify(profile) : null,
+          userId: userId,
+          status: OpportunityStatus.PENDING,
+          jobPosting: {
+            create: {
+              title: payload.title,
+              description: payload.description,
+              skills: payload.skills.join(','),
+              budget: payload.budget,
+              hourlyMin: payload.hourlyMin,
+              hourlyMax: payload.hourlyMax,
+              postedAt: payload.postedAt || new Date(),
+              jobInvitesSent: payload.rawMetrics?.invites_sent,
+              jobInterviewing: payload.rawMetrics?.interviewing,
+              jobAvgBid: payload.rawMetrics?.avg_bid,
+            }
+          }
+        },
+        include: { jobPosting: true }
+      });
+
+      await tx.pipelineRun.create({
+        data: {
+          opportunityId: created.id,
+          stage: PipelineStage.INGEST,
+          status: PipelineStatus.COMPLETED,
+          startedAt: new Date(),
+          completedAt: new Date(),
+        }
+      });
+
+      return created;
     });
 
-    await this.logRun(opp.id, PipelineStage.INGEST, PipelineStatus.COMPLETED);
     return opp;
   }
 
@@ -215,34 +257,46 @@ export class OpportunityPipeline {
       const totalContracts = payload.client.hires ?? 0;
       const location = payload.client.location;
 
-      const client = await prisma.client.upsert({
-        where: { platformId: clientId },
-        update: {
-          profile: {
-            upsert: {
-              create: { totalSpend, avgHourlyRate, feedbackScore, totalContracts, location },
-              update: { totalSpend, avgHourlyRate, feedbackScore, totalContracts, location }
+      await prisma.$transaction(async (tx) => {
+        const client = await tx.client.upsert({
+          where: { platformId: clientId },
+          update: {
+            profile: {
+              upsert: {
+                create: { totalSpend, avgHourlyRate, feedbackScore, totalContracts, location },
+                update: { totalSpend, avgHourlyRate, feedbackScore, totalContracts, location }
+              }
             }
-          }
-        },
-        create: {
-          platformId: clientId,
-          name: payload.client.name,
-          platform: payload.platform || Platform.MANUAL,
-          profile: {
-            create: { totalSpend, avgHourlyRate, feedbackScore, totalContracts, location }
-          }
-        },
-        include: { profile: true }
-      });
+          },
+          create: {
+            platformId: clientId,
+            name: payload.client?.name,
+            platform: payload.platform || Platform.MANUAL,
+            profile: {
+              create: { totalSpend, avgHourlyRate, feedbackScore, totalContracts, location }
+            }
+          },
+          include: { profile: true }
+        });
 
-      await prisma.opportunity.update({
-        where: { id: opportunityId },
-        data: { clientId: client.id }
+        await tx.opportunity.update({
+          where: { id: opportunityId },
+          data: { clientId: client.id }
+        });
+
+        await tx.pipelineRun.create({
+          data: {
+            opportunityId,
+            stage: PipelineStage.ENRICH,
+            status: PipelineStatus.COMPLETED,
+            startedAt: new Date(),
+            completedAt: new Date(),
+          }
+        });
       });
+    } else {
+      await this.logRun(opportunityId, PipelineStage.ENRICH, PipelineStatus.COMPLETED);
     }
-
-    await this.logRun(opportunityId, PipelineStage.ENRICH, PipelineStatus.COMPLETED);
   }
 
   async analyzeAndScore(id: string, profile: FreelancerProfile): Promise<{ jobAnalysis: JobAnalysis, decision: any }> {
@@ -256,7 +310,6 @@ export class OpportunityPipeline {
     }
 
     await this.logRun(id, PipelineStage.SCORE, PipelineStatus.PROCESSING);
-
     this.executor.setOpportunityContext(id);
 
     try {
@@ -298,79 +351,107 @@ export class OpportunityPipeline {
         opp.jobPosting.budget ?? undefined
       );
 
-      // 4. Save Score & Decision with enriched details
-      await prisma.opportunityScore.upsert({
-        where: { opportunityId: id },
-        update: {
-          skillMatch: fitAnalysis.matchScore,
-          portfolioFit: fitAnalysis.positiveMatches.length * 20,
-          projectQuality: economicAnalysis.budgetQuality === 'GOOD' || economicAnalysis.budgetQuality === 'EXCELLENT' ? 85 : 50,
-          longTermPotential: jobAnalysis.projectMaturity === 'PRODUCTION' || jobAnalysis.projectMaturity === 'MVP' ? 75 : 40,
-          redFlags: JSON.stringify(fitAnalysis.redFlags),
-          missingRequirements: JSON.stringify(fitAnalysis.missingRequirements)
-        },
-        create: {
-          opportunityId: id,
-          skillMatch: fitAnalysis.matchScore,
-          portfolioFit: fitAnalysis.positiveMatches.length * 20,
-          projectQuality: economicAnalysis.budgetQuality === 'GOOD' || economicAnalysis.budgetQuality === 'EXCELLENT' ? 85 : 50,
-          longTermPotential: jobAnalysis.projectMaturity === 'PRODUCTION' || jobAnalysis.projectMaturity === 'MVP' ? 75 : 40,
-          redFlags: JSON.stringify(fitAnalysis.redFlags),
-          missingRequirements: JSON.stringify(fitAnalysis.missingRequirements)
-        }
-      });
+      // 4. Save Score & Decision with enriched details in an ATOMIC PRISMA TRANSACTION
+      await prisma.$transaction(async (tx) => {
+        await tx.opportunityScore.upsert({
+          where: { opportunityId: id },
+          update: {
+            skillMatch: fitAnalysis.matchScore,
+            portfolioFit: fitAnalysis.positiveMatches.length * 20,
+            projectQuality: economicAnalysis.budgetQuality === 'GOOD' || economicAnalysis.budgetQuality === 'EXCELLENT' ? 85 : 50,
+            longTermPotential: jobAnalysis.projectMaturity === 'PRODUCTION' || jobAnalysis.projectMaturity === 'MVP' ? 75 : 40,
+            redFlags: JSON.stringify(fitAnalysis.redFlags),
+            missingRequirements: JSON.stringify(fitAnalysis.missingRequirements)
+          },
+          create: {
+            opportunityId: id,
+            skillMatch: fitAnalysis.matchScore,
+            portfolioFit: fitAnalysis.positiveMatches.length * 20,
+            projectQuality: economicAnalysis.budgetQuality === 'GOOD' || economicAnalysis.budgetQuality === 'EXCELLENT' ? 85 : 50,
+            longTermPotential: jobAnalysis.projectMaturity === 'PRODUCTION' || jobAnalysis.projectMaturity === 'MVP' ? 75 : 40,
+            redFlags: JSON.stringify(fitAnalysis.redFlags),
+            missingRequirements: JSON.stringify(fitAnalysis.missingRequirements)
+          }
+        });
 
-      await prisma.opportunityDecision.upsert({
-        where: { opportunityId: id },
-        update: {
-          recommendation: decision.recommendation,
-          reason: decision.reason,
-          confidence: decision.confidence,
-          summary: decision.summary,
-          positiveEvidence: decision.positiveEvidence ? JSON.stringify(decision.positiveEvidence) : null,
-          negativeEvidence: decision.negativeEvidence ? JSON.stringify(decision.negativeEvidence) : null,
-          missingInformation: decision.unknowns ? JSON.stringify(decision.unknowns) : null,
-          unknowns: decision.unknowns ? JSON.stringify(decision.unknowns) : null,
-          risks: decision.risks ? JSON.stringify(decision.risks) : null,
-          scoresJson: decision.scores ? JSON.stringify(decision.scores) : null,
-          economicDetails: decision.economics ? JSON.stringify(decision.economics) : null,
-          evidenceSufficiency: decision.evidenceSufficiency || null,
-          policyVersion: decision.policyVersion || null,
-          evidenceTaxonomyJson: decision.evidenceTaxonomy ? JSON.stringify(decision.evidenceTaxonomy) : null,
-        },
-        create: {
-          opportunityId: id,
-          recommendation: decision.recommendation,
-          reason: decision.reason,
-          confidence: decision.confidence,
-          summary: decision.summary,
-          positiveEvidence: decision.positiveEvidence ? JSON.stringify(decision.positiveEvidence) : null,
-          negativeEvidence: decision.negativeEvidence ? JSON.stringify(decision.negativeEvidence) : null,
-          missingInformation: decision.unknowns ? JSON.stringify(decision.unknowns) : null,
-          unknowns: decision.unknowns ? JSON.stringify(decision.unknowns) : null,
-          risks: decision.risks ? JSON.stringify(decision.risks) : null,
-          scoresJson: decision.scores ? JSON.stringify(decision.scores) : null,
-          economicDetails: decision.economics ? JSON.stringify(decision.economics) : null,
-          evidenceSufficiency: decision.evidenceSufficiency || null,
-          policyVersion: decision.policyVersion || null,
-          evidenceTaxonomyJson: decision.evidenceTaxonomy ? JSON.stringify(decision.evidenceTaxonomy) : null,
-        }
-      });
+        await tx.opportunityDecision.upsert({
+          where: { opportunityId: id },
+          update: {
+            recommendation: decision.recommendation,
+            reason: decision.reason,
+            confidence: decision.confidence,
+            summary: decision.summary,
+            positiveEvidence: decision.positiveEvidence ? JSON.stringify(decision.positiveEvidence) : null,
+            negativeEvidence: decision.negativeEvidence ? JSON.stringify(decision.negativeEvidence) : null,
+            missingInformation: decision.unknowns ? JSON.stringify(decision.unknowns) : null,
+            unknowns: decision.unknowns ? JSON.stringify(decision.unknowns) : null,
+            risks: decision.risks ? JSON.stringify(decision.risks) : null,
+            scoresJson: decision.scores ? JSON.stringify(decision.scores) : null,
+            economicDetails: decision.economics ? JSON.stringify(decision.economics) : null,
+            evidenceSufficiency: decision.evidenceSufficiency || null,
+            policyVersion: decision.policyVersion || null,
+            evidenceTaxonomyJson: decision.evidenceTaxonomy ? JSON.stringify(decision.evidenceTaxonomy) : null,
+          },
+          create: {
+            opportunityId: id,
+            recommendation: decision.recommendation,
+            reason: decision.reason,
+            confidence: decision.confidence,
+            summary: decision.summary,
+            positiveEvidence: decision.positiveEvidence ? JSON.stringify(decision.positiveEvidence) : null,
+            negativeEvidence: decision.negativeEvidence ? JSON.stringify(decision.negativeEvidence) : null,
+            missingInformation: decision.unknowns ? JSON.stringify(decision.unknowns) : null,
+            unknowns: decision.unknowns ? JSON.stringify(decision.unknowns) : null,
+            risks: decision.risks ? JSON.stringify(decision.risks) : null,
+            scoresJson: decision.scores ? JSON.stringify(decision.scores) : null,
+            economicDetails: decision.economics ? JSON.stringify(decision.economics) : null,
+            evidenceSufficiency: decision.evidenceSufficiency || null,
+            policyVersion: decision.policyVersion || null,
+            evidenceTaxonomyJson: decision.evidenceTaxonomy ? JSON.stringify(decision.evidenceTaxonomy) : null,
+          }
+        });
 
-      await this.logRun(id, PipelineStage.DECIDE, PipelineStatus.COMPLETED, undefined, { 
-        recommendation: decision.recommendation, 
-        confidence: decision.confidence 
-      });
+        await tx.pipelineRun.create({
+          data: {
+            opportunityId: id,
+            stage: PipelineStage.DECIDE,
+            status: PipelineStatus.COMPLETED,
+            metadata: JSON.stringify({ 
+              recommendation: decision.recommendation, 
+              confidence: decision.confidence 
+            }),
+            completedAt: new Date(),
+          }
+        });
 
-      await prisma.opportunity.update({
-        where: { id },
-        data: { status: 'DECIDED' }
+        await tx.opportunity.update({
+          where: { id },
+          data: { status: 'DECIDED' }
+        });
       });
 
       return { jobAnalysis, decision };
     } catch (error: any) {
       console.error(`Error analyzing opportunity ${id}:`, error);
-      await this.logRun(id, PipelineStage.SCORE, PipelineStatus.FAILED, error.message, { stack: error.stack });
+      // Mark as FAILED atomically
+      await prisma.$transaction(async (tx) => {
+        await tx.opportunity.update({
+          where: { id },
+          data: { status: 'FAILED' }
+        }).catch(() => {});
+
+        await tx.pipelineRun.create({
+          data: {
+            opportunityId: id,
+            stage: PipelineStage.SCORE,
+            status: PipelineStatus.FAILED,
+            error: error.message,
+            metadata: JSON.stringify({ stack: error.stack }),
+            completedAt: new Date(),
+          }
+        });
+      }).catch(console.error);
+
       throw error;
     }
   }
@@ -418,20 +499,31 @@ export class OpportunityPipeline {
         }
       }
 
-      await prisma.proposal.upsert({
-        where: { opportunityId },
-        update: {
-          content: finalContent,
-          evidenceUsed: JSON.stringify(usedEvidence),
-        },
-        create: {
-          opportunityId,
-          content: finalContent,
-          evidenceUsed: JSON.stringify(usedEvidence),
-        }
-      });
+      // 4. Save Proposal and log completion in an atomic transaction
+      await prisma.$transaction(async (tx) => {
+        await tx.proposal.upsert({
+          where: { opportunityId },
+          update: {
+            content: finalContent,
+            evidenceUsed: JSON.stringify(usedEvidence),
+          },
+          create: {
+            opportunityId,
+            content: finalContent,
+            evidenceUsed: JSON.stringify(usedEvidence),
+          }
+        });
 
-      await this.logRun(opportunityId, PipelineStage.PROPOSAL, PipelineStatus.COMPLETED, undefined, { attempts, isGrounded });
+        await tx.pipelineRun.create({
+          data: {
+            opportunityId,
+            stage: PipelineStage.PROPOSAL,
+            status: PipelineStatus.COMPLETED,
+            metadata: JSON.stringify({ attempts, isGrounded }),
+            completedAt: new Date(),
+          }
+        });
+      });
     } catch (error: any) {
       console.error(`Error generating proposal for ${opportunityId}:`, error);
       await this.logRun(opportunityId, PipelineStage.PROPOSAL, PipelineStatus.FAILED, error.message, { stack: error.stack });

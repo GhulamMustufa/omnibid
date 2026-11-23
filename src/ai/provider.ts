@@ -26,7 +26,8 @@ export class AIProvider {
     config: AIProviderConfig,
     prompt: string,
     schema: z.ZodSchema<T>,
-    system?: string
+    system?: string,
+    abortSignal?: AbortSignal
   ): Promise<{ result: T; usage: any }> {
     const model = this.getModel(config);
     
@@ -34,7 +35,8 @@ export class AIProvider {
       model,
       schema,
       prompt,
-      system
+      system,
+      abortSignal,
     });
     
     return { result: object, usage };
@@ -43,27 +45,28 @@ export class AIProvider {
   static async chat(
     config: AIProviderConfig,
     messages: any[],
-    system?: string
+    system?: string,
+    abortSignal?: AbortSignal
   ) {
     const model = this.getModel(config);
     
     const { text, usage } = await generateText({
       model,
       messages,
-      system
+      system,
+      abortSignal,
     });
     
     return { text, usage };
   }
 
-  static async generateEmbedding(text: string): Promise<number[]> {
-    // We will hardcode OpenAI text-embedding-3-small for simplicity in Phase 3
-    // but this can be abstracted later if needed.
+  static async generateEmbedding(text: string, abortSignal?: AbortSignal): Promise<number[]> {
     const { embed } = await import('ai');
     
     const { embedding } = await embed({
       model: openai.embedding('text-embedding-3-small'),
       value: text,
+      abortSignal,
     });
     
     return embedding;

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useUser, SignInButton } from '@clerk/nextjs';
 import { Save, Loader2, CheckCircle2, UserCircle } from 'lucide-react';
 import Navigation from '@/components/Navigation';

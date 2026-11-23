@@ -51,6 +51,9 @@ export default function Navigation() {
                 Benchmarks
               </Link>
               <Show when="signed-in">
+                <Link href="/dashboard" className={navItemClass(pathname.startsWith('/dashboard'))}>
+                  Dashboard
+                </Link>
                 <Link href="/history" className={navItemClass(pathname.startsWith('/history'))}>
                   History
                 </Link>
@@ -118,6 +121,9 @@ export default function Navigation() {
               Benchmarks
             </Link>
             <Show when="signed-in">
+              <Link href="/dashboard" onClick={() => setMenuOpen(false)} className={mobileNavItemClass(pathname.startsWith('/dashboard'))}>
+                Dashboard
+              </Link>
               <Link href="/history" onClick={() => setMenuOpen(false)} className={mobileNavItemClass(pathname.startsWith('/history'))}>
                 History
               </Link>

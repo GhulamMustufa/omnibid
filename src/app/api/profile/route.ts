@@ -94,12 +94,13 @@ async function handleSaveProfile(req: NextRequest) {
 
     const data = await req.json();
 
-    // Check if the user already has a profile
+    // Check if the user already has a profile - strictly scoped to this authenticated user
     const existing = await prisma.freelancerProfile.findFirst({
       where: { userId }
     });
     
-    const targetId = existing?.id || data.id || undefined;
+    // Security fix: never trust data.id from client payload to prevent IDOR cross-tenant profile overwrite
+    const targetId = existing?.id;
 
     const nextVersion = existing ? (existing.version || 1) + 1 : 1;
 

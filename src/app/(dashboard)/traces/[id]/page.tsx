@@ -6,6 +6,7 @@ import { auth } from '@clerk/nextjs/server';
 
 export default async function TraceDetailPage({ params }: { params: { id: string } }) {
   const { id } = await params;
+  const { userId } = await auth();
   
   if (id !== 'demo') {
     await auth.protect();
@@ -106,8 +107,13 @@ export default async function TraceDetailPage({ params }: { params: { id: string
       feedback: null
     };
   } else {
-    opportunity = await prisma.opportunity.findUnique({
-      where: { id },
+    // Strict data isolation: only the owner of the opportunity can access its trace
+    opportunity = await prisma.opportunity.findFirst({
+      where: {
+        id,
+        userId: userId ?? undefined,
+        archived: false,
+      },
       include: {
         jobPosting: true,
         pipelineRuns: { orderBy: { createdAt: 'asc' } },
@@ -125,7 +131,17 @@ export default async function TraceDetailPage({ params }: { params: { id: string
     return (
       <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
         <Navigation />
-        <div className="p-8 max-w-6xl mx-auto text-slate-600 dark:text-slate-400">Trace not found.</div>
+        <div className="p-8 max-w-6xl mx-auto text-center py-20 space-y-3">
+          <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200">Trace Not Found</h2>
+          <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+            The requested opportunity trace does not exist, has been archived, or you do not have permission to view it.
+          </p>
+          <div className="pt-2">
+            <Link href="/history" className="text-sm text-warning hover:underline font-semibold">
+              ← Return to Opportunity History
+            </Link>
+          </div>
+        </div>
       </div>
     );
   }

@@ -4,6 +4,87 @@ import { z } from 'zod';
 import { calculateCost } from './pricing';
 import { ModelRouter, TaskType } from './router';
 
+export enum AIErrorKind {
+  RATE_LIMIT = 'RATE_LIMIT',
+  TRANSIENT_SERVER = 'TRANSIENT_SERVER',
+  MALFORMED_OUTPUT = 'MALFORMED_OUTPUT',
+  FATAL_CLIENT = 'FATAL_CLIENT',
+}
+
+export interface ClassifiedAIError {
+  kind: AIErrorKind;
+  retryable: boolean;
+  message: string;
+  statusCode?: number;
+}
+
+export function classifyAIError(error: unknown): ClassifiedAIError {
+  const errStr = String(error);
+  const status = (error as any)?.status || (error as any)?.statusCode;
+  const isTimeout = (error as any)?.name === 'AbortError' ||
+    errStr.toLowerCase().includes('timeout') ||
+    errStr.toLowerCase().includes('aborted');
+
+  if (
+    status === 429 ||
+    errStr.includes('429') ||
+    errStr.toLowerCase().includes('rate limit') ||
+    errStr.toLowerCase().includes('quota') ||
+    errStr.toLowerCase().includes('resource_exhausted')
+  ) {
+    return { kind: AIErrorKind.RATE_LIMIT, retryable: true, message: errStr, statusCode: 429 };
+  }
+
+  if (
+    isTimeout ||
+    status === 500 ||
+    status === 502 ||
+    status === 503 ||
+    status === 504 ||
+    errStr.includes('ECONNRESET') ||
+    errStr.includes('ETIMEDOUT') ||
+    errStr.toLowerCase().includes('server error') ||
+    errStr.toLowerCase().includes('overloaded')
+  ) {
+    return {
+      kind: AIErrorKind.TRANSIENT_SERVER,
+      retryable: true,
+      message: isTimeout ? 'AI Provider request timed out' : errStr,
+      statusCode: status || (isTimeout ? 504 : 500)
+    };
+  }
+
+  if (
+    errStr.toLowerCase().includes('validation') ||
+    errStr.toLowerCase().includes('parse') ||
+    errStr.toLowerCase().includes('zod') ||
+    errStr.toLowerCase().includes('schema') ||
+    errStr.toLowerCase().includes('type_validation_error')
+  ) {
+    return { kind: AIErrorKind.MALFORMED_OUTPUT, retryable: true, message: errStr };
+  }
+
+  if (
+    status === 400 ||
+    status === 401 ||
+    status === 403 ||
+    errStr.toLowerCase().includes('unauthorized') ||
+    errStr.toLowerCase().includes('invalid api key') ||
+    errStr.toLowerCase().includes('forbidden')
+  ) {
+    return { kind: AIErrorKind.FATAL_CLIENT, retryable: false, message: errStr, statusCode: status };
+  }
+
+  return { kind: AIErrorKind.TRANSIENT_SERVER, retryable: true, message: errStr };
+}
+
+export function calculateBackoffDelay(attempt: number, kind: AIErrorKind, baseMs = 500, maxMs = 5000): number {
+  const multiplier = kind === AIErrorKind.RATE_LIMIT ? 2.0 : 1.5;
+  const exponential = Math.min(maxMs, baseMs * Math.pow(multiplier, attempt));
+  const jitter = Math.floor(Math.random() * 300); // 0-300ms random jitter
+  return Math.round(exponential + jitter);
+}
+
 export interface ExecuteOptions<T> {
   agentName: string;
   opportunityId?: string | null;
@@ -13,7 +94,8 @@ export interface ExecuteOptions<T> {
   schemaName?: string;
   schemaDescription?: string;
   promptVersion?: string;
-  
+  timeoutMs?: number;
+
   // Routing hints
   taskType?: TaskType;
   complexity?: 'LOW' | 'HIGH';
@@ -22,83 +104,130 @@ export interface ExecuteOptions<T> {
 
 export class AgentExecutor {
   private contextOpportunityId: string | null = null;
+  private readonly defaultTimeoutMs: number;
 
-  // If not injected per-execution, fallback to this
-  constructor(private defaultConfig: AIProviderConfig = { provider: 'openai', model: 'gpt-4o-mini' }) {}
+  constructor(
+    private defaultConfig: AIProviderConfig = { provider: 'openai', model: 'gpt-4o-mini' },
+    timeoutMs?: number
+  ) {
+    this.defaultTimeoutMs = timeoutMs || parseInt(process.env.AI_TIMEOUT_MS || '25000', 10);
+  }
 
   setOpportunityContext(id: string) {
     this.contextOpportunityId = id;
   }
 
   async executeStructured<T>(options: ExecuteOptions<T>): Promise<T> {
-    const { agentName, prompt, schema, systemPrompt, schemaName, promptVersion = "1.0" } = options;
+    const {
+      agentName,
+      prompt,
+      schema,
+      systemPrompt,
+      schemaName,
+      promptVersion = '1.0',
+      timeoutMs = this.defaultTimeoutMs
+    } = options;
+
     const opportunityId = options.opportunityId || this.contextOpportunityId;
     const startTime = Date.now();
     let result: T | null = null;
     let errorStr: string | null = null;
     let usage: any = null;
     let retries = 0;
-    
+
     // Resolve routing
-    const routeDecision = options.taskType ? ModelRouter.route({
-      type: options.taskType,
-      complexity: options.complexity,
-      costPreference: options.costPreference
-    }) : { primary: this.defaultConfig, fallbacks: [] };
-    
+    const routeDecision = options.taskType
+      ? ModelRouter.route({
+          type: options.taskType,
+          complexity: options.complexity,
+          costPreference: options.costPreference
+        })
+      : { primary: this.defaultConfig, fallbacks: [] };
+
     const configsToTry = [routeDecision.primary, ...routeDecision.fallbacks];
     let activeConfig = configsToTry[0];
 
-    for (let i = 0; i < configsToTry.length; i++) {
-      activeConfig = configsToTry[i];
-      try {
-        const response = await AIProvider.generateStructuredData<T>(
-          activeConfig,
-          prompt,
-          schema,
-          systemPrompt
-        );
-        result = response.result;
-        usage = response.usage;
-        break; // Success! Break out of retry loop.
-      } catch (error) {
-        retries++;
-        errorStr = String(error);
-        console.warn(`[AgentExecutor] ${agentName} failed with ${activeConfig.model}. Error: ${errorStr}`);
-        
-        if (i === configsToTry.length - 1) {
-          // Final fallback failed
-          break; 
+    for (let configIndex = 0; configIndex < configsToTry.length; configIndex++) {
+      activeConfig = configsToTry[configIndex];
+      const maxAttemptsPerConfig = 2; // Try up to twice per config before fallback
+
+      for (let attempt = 0; attempt < maxAttemptsPerConfig; attempt++) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+        try {
+          const response = await AIProvider.generateStructuredData<T>(
+            activeConfig,
+            prompt,
+            schema,
+            systemPrompt,
+            controller.signal
+          );
+          result = response.result;
+          usage = response.usage;
+          clearTimeout(timer);
+          break; // Success with current config
+        } catch (error) {
+          clearTimeout(timer);
+          retries++;
+          const classified = classifyAIError(error);
+          errorStr = `[${classified.kind}] ${classified.message}`;
+
+          console.warn(
+            `[AgentExecutor] ${agentName} attempt ${attempt + 1} failed on ${activeConfig.provider}:${activeConfig.model}. Error kind: ${classified.kind}. Message: ${classified.message.slice(0, 150)}`
+          );
+
+          // Fatal client error (e.g. invalid credentials): do not retry same config
+          if (!classified.retryable || classified.kind === AIErrorKind.FATAL_CLIENT) {
+            break; // Skip directly to next fallback config
+          }
+
+          // If retryable and have attempts left on this config, back off with jitter
+          if (attempt < maxAttemptsPerConfig - 1) {
+            const delay = calculateBackoffDelay(attempt, classified.kind);
+            await new Promise(resolve => setTimeout(resolve, delay));
+          }
         }
-        console.log(`[AgentExecutor] Falling back to next config...`);
+      }
+
+      if (result) {
+        break; // Successfully obtained result from activeConfig
+      }
+
+      if (configIndex < configsToTry.length - 1) {
+        console.log(`[AgentExecutor] Falling back to next provider config for ${agentName}...`);
       }
     }
 
     const durationMs = Date.now() - startTime;
     const estimatedCost = calculateCost(activeConfig.model, usage?.promptTokens, usage?.completionTokens);
-    
-    // Fire and forget telemetry
-    prisma.agentRun.create({
-      data: {
-        opportunityId,
-        agentName,
-        provider: activeConfig.provider,
-        model: activeConfig.model,
-        schemaVersion: schemaName ?? '1.0',
-        promptVersion,
-        retries,
-        promptTokens: usage?.promptTokens,
-        completionTokens: usage?.completionTokens,
-        durationMs,
-        estimatedCost,
-        inputPayload: JSON.stringify({ prompt, systemPrompt }),
-        outputPayload: result ? JSON.stringify(result) : null,
-        error: !result ? errorStr : null // only log error if we ultimately failed
-      }
-    }).catch(console.error);
+
+    // Resilient, awaited telemetry logging
+    try {
+      await prisma.agentRun.create({
+        data: {
+          opportunityId,
+          agentName,
+          provider: activeConfig.provider,
+          model: activeConfig.model,
+          schemaVersion: schemaName ?? '1.0',
+          promptVersion,
+          retries,
+          promptTokens: usage?.promptTokens,
+          completionTokens: usage?.completionTokens,
+          durationMs,
+          estimatedCost,
+          inputPayload: JSON.stringify({ prompt: prompt.slice(0, 20000), systemPrompt }),
+          outputPayload: result ? JSON.stringify(result) : null,
+          error: !result ? errorStr : null
+        }
+      });
+    } catch (telemetryErr) {
+      console.error(`[AgentExecutor] Failed to record telemetry run for ${agentName}:`, telemetryErr);
+    }
 
     if (!result) {
-      throw new Error(`Agent ${agentName} failed after ${retries} attempts. Final error: ${errorStr}`);
+      throw new Error(`Agent ${agentName} failed after ${retries} attempts across ${configsToTry.length} provider configurations. Final error: ${errorStr}`);
     }
 
     return result;

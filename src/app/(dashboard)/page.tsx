@@ -1,9 +1,43 @@
 import { prisma } from '../../lib/prisma';
 import Link from 'next/link';
 import Navigation from '@/components/Navigation';
+import { auth } from '@clerk/nextjs/server';
 
 export default async function DashboardOverview() {
+  const { userId } = await auth();
+
+  // Strict tenant data isolation: unauthenticated visitors cannot view any user opportunities
+  if (!userId) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200">
+        <Navigation />
+        <main className="p-4 sm:p-8 max-w-7xl mx-auto space-y-6">
+          <div className="bg-white dark:bg-slate-900 p-8 rounded-xl border border-slate-200 dark:border-slate-800 text-center space-y-4">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+              Authentication Required
+            </h1>
+            <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+              Please sign in to access your personal opportunity command center and view your evaluated opportunities.
+            </p>
+            <div className="pt-2">
+              <Link
+                href="/sign-in"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-warning hover:bg-warning text-slate-950 font-semibold text-sm shadow-sm transition-all"
+              >
+                Sign In to OmniBid
+              </Link>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
   const opportunities = await prisma.opportunity.findMany({
+    where: {
+      userId,
+      archived: false,
+    },
     orderBy: { createdAt: 'desc' },
     take: 50,
     include: {
