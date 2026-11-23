@@ -114,4 +114,39 @@ test.describe('Mobile Responsiveness & Viewport Audit', () => {
 
     await page.screenshot({ path: 'e2e/screenshots/mobile-04-evals-dashboard.png' });
   });
+
+  test('5. Pricing section renders with monthly/annual toggle and Polar modal', async ({ page }) => {
+    await page.goto('/#pricing');
+    await page.waitForLoadState('domcontentloaded');
+
+    // Verify pricing section is visible
+    const pricingHeading = page.locator('text=Invest in winning proposals').first();
+    await expect(pricingHeading).toBeVisible();
+
+    // Verify plans are visible
+    await expect(page.locator('text=Freelancer Pro').first()).toBeVisible();
+    await expect(page.locator('text=Agency & Studio').first()).toBeVisible();
+
+    // Verify annual toggle works
+    const annualBtn = page.locator('button').filter({ hasText: /Annual Billing/i }).first();
+    await annualBtn.click();
+    await expect(page.locator('text=$15').first()).toBeVisible();
+
+    // Click Get Freelancer Pro to open Polar modal
+    const getProBtn = page.locator('button').filter({ hasText: /Get Freelancer Pro/i }).first();
+    await getProBtn.click();
+
+    // Verify Polar modal is open
+    const polarModal = page.locator('text=Powered by Polar.sh').first();
+    await expect(polarModal).toBeVisible();
+
+    // Verify no horizontal overflow with modal open
+    const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    }));
+    expect(scrollWidth).toBeLessThanOrEqual(clientWidth + 1);
+
+    await page.screenshot({ path: 'e2e/screenshots/mobile-05-polar-pricing-modal.png' });
+  });
 });

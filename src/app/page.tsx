@@ -11,6 +11,7 @@ import ProposalSection from "@/components/landing/ProposalSection";
 import ComparisonTable from "@/components/landing/ComparisonTable";
 import HowItWorksSection from "@/components/landing/HowItWorksSection";
 import WhoIsItForSection from "@/components/landing/WhoIsItForSection";
+import PricingSection from "@/components/landing/PricingSection";
 import FAQSection from "@/components/landing/FAQSection";
 import FinalCTASection from "@/components/landing/FinalCTASection";
 import LandingFooter from "@/components/landing/LandingFooter";
@@ -57,10 +58,13 @@ export default function LandingPage() {
       {/* 12. Who It Is For */}
       <WhoIsItForSection />
 
-      {/* 13. FAQ */}
+      {/* 13. Pricing Packages */}
+      <PricingSection />
+
+      {/* 14. FAQ */}
       <FAQSection />
 
-      {/* 14. Final CTA */}
+      {/* 15. Final CTA */}
       <FinalCTASection />
 
       {/* Footer */}

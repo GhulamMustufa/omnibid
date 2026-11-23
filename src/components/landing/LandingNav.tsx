@@ -24,6 +24,7 @@ export default function LandingNav() {
     { label: "Home", href: "/" },
     { label: "Analyzer", href: "/analyzer" },
     { label: "AI Benchmarks", href: "/evals" },
+    { label: "Pricing", href: "/#pricing" },
   ];
 
   return (
