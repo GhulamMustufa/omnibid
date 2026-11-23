@@ -155,7 +155,7 @@ export default async function TraceDetailPage({ params }: { params: { id: string
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 pb-16 transition-colors duration-200">
       <Navigation />
-      <div className="p-4 sm:p-8 max-w-6xl mx-auto">
+      <div className="p-3 sm:p-6 lg:p-8 max-w-6xl mx-auto">
         <div className="mb-6 flex items-center justify-between">
           <Link href="/" className="text-blue-600 dark:text-blue-400 hover:underline text-sm font-semibold">
             &larr; Back to Dashboard
@@ -165,11 +165,11 @@ export default async function TraceDetailPage({ params }: { params: { id: string
           </Link>
         </div>
 
-      <div className="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 mb-8">
+      <div className="bg-white dark:bg-slate-900 p-4 sm:p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 mb-8">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
           <div>
             <div className="flex items-center flex-wrap gap-3">
-              <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{opportunity.jobPosting?.title || 'Unknown Job'}</h1>
+              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">{opportunity.jobPosting?.title || 'Unknown Job'}</h1>
               {opportunity.id === 'demo' && (
                 <span className="px-2.5 py-0.5 bg-blue-500/20 border border-blue-500/50 text-blue-600 dark:text-blue-400 font-bold text-[10px] tracking-wider uppercase rounded-md shadow-sm">
                   Demo Mode
@@ -208,28 +208,28 @@ export default async function TraceDetailPage({ params }: { params: { id: string
           const totalCost = opportunity.agentRuns.reduce((acc: number, r: any) => acc + (r.estimatedCost || 0), 0);
           
           return (
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-4 mt-4 border-t border-slate-100 dark:border-slate-800 text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 pt-4 mt-4 border-t border-slate-100 dark:border-slate-800 text-xs">
               <div>
                 <span className="text-slate-400 dark:text-slate-500 block uppercase font-medium">Policy Engine</span>
-                <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">{opportunity.decision?.policyVersion || 'decision-policy@v1.1'}</span>
+                <span className="font-mono font-semibold text-slate-800 dark:text-slate-200 break-words">{opportunity.decision?.policyVersion || 'decision-policy@v1.1'}</span>
               </div>
               <div>
                 <span className="text-slate-400 dark:text-slate-500 block uppercase font-medium">Profile Snapshot</span>
-                <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">
+                <span className="font-mono font-semibold text-slate-800 dark:text-slate-200 break-words">
                   {opportunity.profileVersion ? `v${opportunity.profileVersion}` : 'v1.0 (Default)'}
                 </span>
               </div>
               <div>
                 <span className="text-slate-400 dark:text-slate-500 block uppercase font-medium">Total Latency</span>
-                <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">{totalDuration > 0 ? `${(totalDuration / 1000).toFixed(2)}s` : 'Deterministic Gate (<5ms)'}</span>
+                <span className="font-mono font-semibold text-slate-800 dark:text-slate-200 break-words">{totalDuration > 0 ? `${(totalDuration / 1000).toFixed(2)}s` : 'Deterministic Gate (<5ms)'}</span>
               </div>
               <div>
                 <span className="text-slate-400 dark:text-slate-500 block uppercase font-medium">Total Tokens</span>
-                <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">{totalTokens.toLocaleString()} tokens</span>
+                <span className="font-mono font-semibold text-slate-800 dark:text-slate-200 break-words">{totalTokens.toLocaleString()} tokens</span>
               </div>
               <div>
                 <span className="text-slate-400 dark:text-slate-500 block uppercase font-medium">Estimated Cost</span>
-                <span className="font-mono font-semibold text-success">${totalCost.toFixed(4)} USD</span>
+                <span className="font-mono font-semibold text-success break-words">${totalCost.toFixed(4)} USD</span>
               </div>
             </div>
           );

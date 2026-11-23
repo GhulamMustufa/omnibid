@@ -110,10 +110,10 @@ export default function BenchmarkDashboardPage() {
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 selection:bg-warning selection:text-slate-950 transition-colors duration-200">
       <Navigation />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
         
         {/* Header Title Section */}
-        <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm dark:shadow-2xl relative overflow-hidden backdrop-blur-md">
+        <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-8 shadow-sm dark:shadow-2xl relative overflow-hidden backdrop-blur-md">
           <div className="absolute top-0 right-0 w-96 h-96 bg-warning/5 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20"></div>
           <div className="relative z-10 space-y-3">
             <div className="flex flex-wrap items-center gap-2">
@@ -198,8 +198,8 @@ export default function BenchmarkDashboardPage() {
         {/* Filter Tabs & Search Bar */}
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            {/* Category Filter Pills */}
-            <div className="flex flex-wrap items-center gap-2">
+            {/* Category Filter Pills (horizontally scrollable on small screens) */}
+            <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-2 scrollbar-thin max-w-full">
               {Object.entries(CATEGORY_LABELS).map(([key, item]) => {
                 const count = key === 'all' ? cases.length : cases.filter(c => c.category === key).length;
                 const isActive = selectedCategory === key;
@@ -208,7 +208,7 @@ export default function BenchmarkDashboardPage() {
                     key={key}
                     type="button"
                     onClick={() => setSelectedCategory(key)}
-                    className={`text-xs font-bold px-3.5 py-1.5 rounded-xl border transition-all ${
+                    className={`text-xs font-bold px-3 py-1.5 rounded-xl border transition-all shrink-0 whitespace-nowrap min-h-[38px] flex items-center justify-center ${
                       isActive
                         ? 'bg-warning text-slate-950 border-warning shadow-md shadow-warning/20'
                         : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:text-slate-900 dark:hover:text-white'
@@ -221,13 +221,13 @@ export default function BenchmarkDashboardPage() {
             </div>
 
             {/* Search Input */}
-            <div className="w-full sm:w-72">
+            <div className="w-full sm:w-72 shrink-0">
               <input
                 type="text"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 placeholder="Search test case or skill..."
-                className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-warning"
+                className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2 text-base sm:text-xs text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-warning"
               />
             </div>
           </div>
@@ -239,7 +239,7 @@ export default function BenchmarkDashboardPage() {
             Showing {filteredCases.length} evaluated benchmark scenarios
           </span>
           <span className="text-xs text-warning/90 font-medium flex items-center gap-1.5">
-            <span>💡</span> Click any row to view complete prompt, client metrics & AI rationale
+            <span>💡</span> Click any row to inspect case. <span className="sm:hidden">(Swipe horizontally for table)</span>
           </span>
         </div>
 
@@ -402,8 +402,8 @@ export default function BenchmarkDashboardPage() {
 
         {/* Modal: Full Case Details */}
         {activeModalCase && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 dark:bg-slate-950/80 backdrop-blur-md">
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-6 shadow-2xl text-slate-900 dark:text-slate-100">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/50 dark:bg-slate-950/80 backdrop-blur-md">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl max-w-3xl w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-8 space-y-5 sm:space-y-6 shadow-2xl text-slate-900 dark:text-slate-100">
               {/* Header */}
               <div className="flex items-start justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
                 <div className="space-y-1.5">

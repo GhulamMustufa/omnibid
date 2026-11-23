@@ -188,7 +188,7 @@ export default function ProposalReviewEditor({
   const comparisonRevision = compareVersion ? revisions.find(r => r.version === compareVersion) : null;
 
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-6 shadow-sm">
+    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 space-y-5 sm:space-y-6 shadow-sm">
       {/* Top Header & Human Approval Notification */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
         <div>
@@ -212,7 +212,7 @@ export default function ProposalReviewEditor({
             </span>
           </div>
 
-          <h3 className="text-xl font-bold text-slate-900 dark:text-white mt-2">
+          <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mt-2">
             Client Bidding Proposal & Human Review
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -221,12 +221,12 @@ export default function ProposalReviewEditor({
         </div>
 
         {/* Action Controls */}
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full md:w-auto">
           {status !== 'APPROVED' && status !== 'SUBMITTED' && (
             <button
               onClick={() => handleSaveDraft('APPROVED')}
               disabled={saving || !content.trim()}
-              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center gap-1.5 disabled:opacity-50"
+              className="col-span-2 sm:col-span-1 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-1.5 disabled:opacity-50 min-h-[42px]"
             >
               ✓ Approve Proposal
             </button>
@@ -236,7 +236,7 @@ export default function ProposalReviewEditor({
             <button
               onClick={() => handleSaveDraft('SUBMITTED')}
               disabled={saving}
-              className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center gap-1.5"
+              className="col-span-2 sm:col-span-1 px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-1.5 min-h-[42px]"
             >
               Mark as Submitted
             </button>
@@ -244,7 +244,7 @@ export default function ProposalReviewEditor({
 
           <button
             onClick={handleCopy}
-            className="px-3.5 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs rounded-xl transition-all flex items-center gap-1.5"
+            className="px-3.5 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs rounded-xl transition-all flex items-center justify-center gap-1.5 min-h-[42px]"
           >
             {copied ? '✓ Copied' : '📋 Copy Text'}
           </button>
@@ -252,7 +252,7 @@ export default function ProposalReviewEditor({
           <button
             onClick={() => handleSaveDraft(status)}
             disabled={saving}
-            className="px-3.5 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs rounded-xl transition-all disabled:opacity-50"
+            className="px-3.5 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs rounded-xl transition-all disabled:opacity-50 min-h-[42px]"
           >
             {saving ? 'Saving...' : 'Save Draft'}
           </button>
@@ -357,7 +357,7 @@ export default function ProposalReviewEditor({
                   Restore this version
                 </button>
               </div>
-              <pre className="text-xs text-slate-700 dark:text-slate-300 font-mono whitespace-pre-wrap max-h-96 overflow-y-auto leading-relaxed">
+              <pre className="text-xs text-slate-700 dark:text-slate-300 font-mono whitespace-pre-wrap break-words max-h-96 overflow-y-auto overflow-x-auto leading-relaxed">
                 {comparisonRevision.content}
               </pre>
             </div>
@@ -374,7 +374,7 @@ export default function ProposalReviewEditor({
                 value={content}
                 onChange={e => setContent(e.target.value)}
                 rows={12}
-                className="w-full text-xs text-slate-800 dark:text-slate-200 font-mono p-1 bg-transparent resize-y focus:outline-none leading-relaxed"
+                className="w-full text-sm text-slate-800 dark:text-slate-200 font-mono p-1 bg-transparent resize-y focus:outline-none leading-relaxed"
               />
             </div>
           </div>
@@ -388,7 +388,7 @@ export default function ProposalReviewEditor({
               onChange={e => setContent(e.target.value)}
               rows={12}
               placeholder="Your evidence-grounded proposal draft..."
-              className="w-full p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-mono text-xs sm:text-sm leading-relaxed shadow-inner focus:outline-none focus:ring-2 focus:ring-warning/50 resize-y"
+              className="w-full p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-mono text-sm leading-relaxed shadow-inner focus:outline-none focus:ring-2 focus:ring-warning/50 resize-y"
             />
           </div>
 

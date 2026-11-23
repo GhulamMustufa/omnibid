@@ -348,9 +348,9 @@ export default function ManualJobAnalyzer() {
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 selection:bg-warning selection:text-slate-950 transition-colors duration-200">
       <Navigation />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
         {/* Top Header & Active Profile Banner */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white dark:bg-slate-900/80 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-xl backdrop-blur-md">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white dark:bg-slate-900/80 p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-xl backdrop-blur-md">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-warning bg-warning/10 px-2.5 py-0.5 rounded-full border border-warning/20">
@@ -415,7 +415,7 @@ export default function ManualJobAnalyzer() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
           {/* LEFT: Input Form (5 cols) */}
-          <div className="lg:col-span-5 bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm dark:shadow-xl space-y-5">
+          <div className="lg:col-span-5 bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-sm dark:shadow-xl space-y-5">
             <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center justify-between">
               <span>Paste Job Description</span>
               <span className="text-xs text-slate-500 dark:text-slate-400 font-normal">Accepts raw text or URL</span>
@@ -431,12 +431,12 @@ export default function ManualJobAnalyzer() {
                   value={description}
                   onChange={e => setDescription(e.target.value)}
                   placeholder="Paste the full job posting text here. You can include budget, requirements, or client text directly..."
-                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl p-3.5 text-sm text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:border-warning font-mono leading-relaxed"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl p-3.5 text-base sm:text-sm text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:border-warning font-mono leading-relaxed"
                 />
               </div>
 
               {/* Optional Quick Fields */}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
                     Job Title (Optional)
@@ -446,7 +446,7 @@ export default function ManualJobAnalyzer() {
                     value={title}
                     onChange={e => setTitle(e.target.value)}
                     placeholder="e.g. Next.js Developer"
-                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-warning"
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-2 text-base sm:text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-warning"
                   />
                 </div>
                 <div>
@@ -458,7 +458,7 @@ export default function ManualJobAnalyzer() {
                     value={budget}
                     onChange={e => setBudget(e.target.value)}
                     placeholder="e.g. 3500"
-                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-warning"
+                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-2 text-base sm:text-xs text-slate-900 dark:text-slate-200 focus:outline-none focus:border-warning"
                   />
                 </div>
               </div>
@@ -619,10 +619,10 @@ export default function ManualJobAnalyzer() {
                 )}
 
                 {/* Tabs: Decision | Grounded Proposal | Agent Trace */}
-                <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+                <div className="flex items-center gap-1.5 sm:gap-2 border-b border-slate-200 dark:border-slate-800 pb-3 overflow-x-auto scrollbar-thin">
                   <button
                     onClick={() => setActiveTab('decision')}
-                    className={`px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+                    className={`whitespace-nowrap px-3.5 sm:px-4 py-2 rounded-lg text-xs font-bold transition-all shrink-0 min-h-[40px] flex items-center justify-center ${
                       activeTab === 'decision'
                         ? 'bg-warning text-slate-950 shadow-md shadow-warning/20'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -634,7 +634,7 @@ export default function ManualJobAnalyzer() {
                   {result.proposal && (
                     <button
                       onClick={() => setActiveTab('proposal')}
-                      className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+                      className={`whitespace-nowrap px-3.5 sm:px-4 py-2 rounded-lg text-xs font-bold transition-all shrink-0 min-h-[40px] flex items-center gap-1.5 ${
                         activeTab === 'proposal'
                           ? 'bg-warning text-slate-950 shadow-md shadow-warning/20'
                           : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -649,7 +649,7 @@ export default function ManualJobAnalyzer() {
 
                   <button
                     onClick={() => setActiveTab('trace')}
-                    className={`px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+                    className={`whitespace-nowrap px-3.5 sm:px-4 py-2 rounded-lg text-xs font-bold transition-all shrink-0 min-h-[40px] flex items-center justify-center ${
                       activeTab === 'trace'
                         ? 'bg-warning text-slate-950 shadow-md shadow-warning/20'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'

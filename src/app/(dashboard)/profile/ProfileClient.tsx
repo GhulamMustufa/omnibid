@@ -78,8 +78,8 @@ export default function ProfileClient({ initialProfile, isFallback }: { initialP
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 transition-colors duration-200">
       <Navigation />
-      <div className="flex-1 p-4 sm:p-8 overflow-y-auto">
-        <div className="max-w-4xl mx-auto space-y-8">
+      <div className="flex-1 p-3 sm:p-6 lg:p-8 overflow-y-auto">
+        <div className="max-w-4xl mx-auto space-y-6 sm:space-y-8">
         
         <div>
           <h1 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-3">
@@ -105,14 +105,14 @@ export default function ProfileClient({ initialProfile, isFallback }: { initialP
 
         <form onSubmit={handleSubmit} className="space-y-8">
           {/* PERSONAL INFO */}
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-8 shadow-sm">
             <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-6">Personal Details</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
               <div className="space-y-2">
                 <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Display Name</label>
                 <input 
                   type="text" name="name" value={formData.name} onChange={handleChange}
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-warning/50 outline-none transition-all"
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-base sm:text-sm focus:ring-2 focus:ring-warning/50 outline-none transition-all"
                   placeholder="e.g. Jane Doe"
                   required
                 />
@@ -121,7 +121,7 @@ export default function ProfileClient({ initialProfile, isFallback }: { initialP
                 <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Professional Headline</label>
                 <input 
                   type="text" name="headline" value={formData.headline} onChange={handleChange}
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-warning/50 outline-none transition-all"
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-base sm:text-sm focus:ring-2 focus:ring-warning/50 outline-none transition-all"
                   placeholder="e.g. Senior Full-Stack Engineer"
                 />
               </div>
@@ -129,7 +129,7 @@ export default function ProfileClient({ initialProfile, isFallback }: { initialP
                 <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Bio</label>
                 <textarea 
                   name="bio" value={formData.bio} onChange={handleChange} rows={3}
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-warning/50 outline-none transition-all resize-none"
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-base sm:text-sm focus:ring-2 focus:ring-warning/50 outline-none transition-all resize-none"
                   placeholder="A short overview of your background and goals..."
                 />
               </div>
@@ -137,21 +137,21 @@ export default function ProfileClient({ initialProfile, isFallback }: { initialP
           </div>
 
           {/* ECONOMICS & EXPERIENCE */}
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-8 shadow-sm">
             <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-6">Economics & Experience</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
               <div className="space-y-2">
                 <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Years of Experience</label>
                 <input 
                   type="number" name="experienceYears" value={formData.experienceYears} onChange={handleChange} min="0"
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-warning/50 outline-none transition-all"
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-base sm:text-sm focus:ring-2 focus:ring-warning/50 outline-none transition-all"
                 />
               </div>
               <div className="space-y-2">
                 <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Target Hourly Rate ($)</label>
                 <input 
                   type="number" name="targetHourlyRate" value={formData.targetHourlyRate} onChange={handleChange} min="0"
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-warning/50 outline-none transition-all"
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-base sm:text-sm focus:ring-2 focus:ring-warning/50 outline-none transition-all"
                   placeholder="e.g. 85"
                 />
               </div>
@@ -159,7 +159,7 @@ export default function ProfileClient({ initialProfile, isFallback }: { initialP
                 <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Minimum Project Budget ($)</label>
                 <input 
                   type="number" name="minProjectBudget" value={formData.minProjectBudget} onChange={handleChange} min="0"
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-warning/50 outline-none transition-all"
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-base sm:text-sm focus:ring-2 focus:ring-warning/50 outline-none transition-all"
                   placeholder="e.g. 1000"
                 />
               </div>
@@ -170,7 +170,7 @@ export default function ProfileClient({ initialProfile, isFallback }: { initialP
           </div>
 
           {/* SKILLS & CONSTRAINTS */}
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-8 shadow-sm">
             <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-6">Skills & Constraints</h2>
             <div className="grid grid-cols-1 gap-6">
               <div className="space-y-2">
@@ -180,7 +180,7 @@ export default function ProfileClient({ initialProfile, isFallback }: { initialP
                 </label>
                 <textarea 
                   name="primarySkills" value={formData.primarySkills} onChange={handleChange} rows={2}
-                  className="w-full px-4 py-2.5 rounded-xl border border-success/30 bg-emerald-50/50 dark:bg-success/5 text-slate-900 dark:text-white focus:ring-2 focus:ring-success/50 outline-none transition-all resize-none"
+                  className="w-full px-4 py-2.5 rounded-xl border border-success/30 bg-emerald-50/50 dark:bg-success/5 text-slate-900 dark:text-white text-base sm:text-sm focus:ring-2 focus:ring-success/50 outline-none transition-all resize-none"
                   placeholder="e.g. React, Next.js, TypeScript, PostgreSQL, AI Integration..."
                 />
                 <p className="text-xs text-slate-500">The core technologies you are an expert in.</p>
@@ -193,7 +193,7 @@ export default function ProfileClient({ initialProfile, isFallback }: { initialP
                 </label>
                 <textarea 
                   name="excludedTechnologies" value={formData.excludedTechnologies} onChange={handleChange} rows={2}
-                  className="w-full px-4 py-2.5 rounded-xl border border-danger/30 bg-rose-50/50 dark:bg-danger/5 text-slate-900 dark:text-white focus:ring-2 focus:ring-danger/50 outline-none transition-all resize-none"
+                  className="w-full px-4 py-2.5 rounded-xl border border-danger/30 bg-rose-50/50 dark:bg-danger/5 text-slate-900 dark:text-white text-base sm:text-sm focus:ring-2 focus:ring-danger/50 outline-none transition-all resize-none"
                   placeholder="e.g. PHP, WordPress, Magento, Web3..."
                 />
                 <p className="text-xs text-slate-500">If OmniBid detects these in a job posting, it will automatically flag the job as a SKIP.</p>
@@ -201,7 +201,7 @@ export default function ProfileClient({ initialProfile, isFallback }: { initialP
             </div>
           </div>
 
-          <div className="flex items-center justify-between pt-4">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4">
             <div className="text-sm text-success font-medium flex items-center gap-2">
               {successMessage && (
                 <>
@@ -214,7 +214,7 @@ export default function ProfileClient({ initialProfile, isFallback }: { initialP
               <button
                 type="submit"
                 disabled={saving}
-                className="px-6 py-3 rounded-xl bg-warning hover:bg-warning text-slate-950 font-bold shadow-lg shadow-warning/20 transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full sm:w-auto min-h-[44px] justify-center px-6 py-3 rounded-xl bg-warning hover:bg-warning text-slate-950 font-bold shadow-lg shadow-warning/20 transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : <Save className="w-5 h-5" />}
                 Save Profile
@@ -223,7 +223,7 @@ export default function ProfileClient({ initialProfile, isFallback }: { initialP
               <SignInButton mode="modal" fallbackRedirectUrl="/profile">
                 <button
                   type="button"
-                  className="px-6 py-3 rounded-xl bg-slate-800 dark:bg-slate-100 hover:bg-slate-700 dark:hover:bg-white text-white dark:text-slate-900 font-bold transition-all flex items-center gap-2"
+                  className="w-full sm:w-auto min-h-[44px] justify-center px-6 py-3 rounded-xl bg-slate-800 dark:bg-slate-100 hover:bg-slate-700 dark:hover:bg-white text-white dark:text-slate-900 font-bold transition-all flex items-center gap-2"
                 >
                   Sign in to Save
                 </button>

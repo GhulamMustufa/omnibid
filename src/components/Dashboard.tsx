@@ -84,7 +84,7 @@ export default function Dashboard({ initialJobs }: { initialJobs: any[] }) {
   };
 
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-950 font-sans text-slate-300">
+    <div className="flex flex-col lg:flex-row min-h-[calc(100dvh-3.5rem)] lg:h-[calc(100dvh-3.5rem)] lg:overflow-hidden bg-slate-950 font-sans text-slate-300">
       
       {/* 1. Job List Sidebar */}
       <div 
@@ -173,21 +173,24 @@ export default function Dashboard({ initialJobs }: { initialJobs: any[] }) {
 
       {/* 2 & 3. Details and Drafter Container (Hidden on mobile if not active) */}
       <div 
-        className={`flex-col lg:flex-row flex-1 bg-slate-950 w-full lg:flex ${isMobileDetailsOpen ? 'flex' : 'hidden'}`}
+        className={`flex-col lg:flex-row flex-1 bg-slate-950 w-full lg:flex ${isMobileDetailsOpen ? 'flex' : 'hidden'} overflow-y-auto lg:overflow-hidden`}
       >
-        {/* Mobile Back Button */}
-        <div className="lg:hidden p-4 border-b border-slate-800 bg-slate-900 flex items-center shadow-sm">
+        {/* Mobile Sticky Back Bar */}
+        <div className="lg:hidden sticky top-0 z-30 p-3 sm:p-4 border-b border-slate-800 bg-slate-900/95 backdrop-blur-md flex items-center justify-between shadow-md">
           <button 
             onClick={() => setIsMobileDetailsOpen(false)}
-            className="text-sm font-medium text-slate-400 hover:text-white flex items-center transition-colors"
+            className="text-xs sm:text-sm font-bold text-warning hover:text-white flex items-center gap-1.5 transition-colors px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 min-h-[40px]"
           >
             <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7"></path></svg>
-            Back to Radar
+            ← Back to Radar
           </button>
+          <span className="text-xs font-mono text-slate-400 truncate max-w-[150px]">
+            {selectedJob ? selectedJob.title : 'Details'}
+          </span>
         </div>
 
         {/* Middle: Job Details */}
-        <div className="w-full lg:w-1/2 border-r border-slate-800 bg-slate-900/30 overflow-y-auto p-6 lg:p-8 custom-scrollbar">
+        <div className="w-full lg:w-1/2 border-r border-slate-800 bg-slate-900/30 overflow-y-auto p-4 sm:p-6 lg:p-8 custom-scrollbar">
           {selectedJob ? (
             <div className="max-w-2xl mx-auto">
               <div className="flex items-start justify-between mb-4 gap-4">
@@ -408,7 +411,7 @@ export default function Dashboard({ initialJobs }: { initialJobs: any[] }) {
         </div>
 
         {/* Right: Proposal Drafter */}
-        <div className="w-full lg:w-1/2 bg-slate-900 border-l border-slate-800 overflow-y-auto p-6 lg:p-8 flex flex-col shadow-xl custom-scrollbar">
+        <div className="w-full lg:w-1/2 bg-slate-900 border-l border-slate-800 overflow-y-auto p-4 sm:p-6 lg:p-8 flex flex-col shadow-xl custom-scrollbar">
           <div className="flex justify-between items-center mb-6">
             <h2 className="text-lg font-semibold text-slate-100 flex items-center">
               <svg className="w-5 h-5 mr-2 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>

@@ -63,8 +63,8 @@ export default function HistoryClient({ initialData }: { initialData: Opportunit
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 selection:bg-warning selection:text-slate-950 transition-colors duration-200">
       <Navigation />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white dark:bg-slate-900/80 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-xl backdrop-blur-md">
+      <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white dark:bg-slate-900/80 p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-xl backdrop-blur-md">
           <div className="space-y-1">
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
               Opportunity History
@@ -112,17 +112,17 @@ export default function HistoryClient({ initialData }: { initialData: Opportunit
                   onClick={() => setExpandedId(isExpanded ? null : opp.id)}
                   className={`bg-white dark:bg-slate-900 border ${isExpanded ? 'border-warning/50 shadow-md' : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'} rounded-2xl overflow-hidden cursor-pointer transition-all duration-200`}
                 >
-                  <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="flex items-center gap-4 flex-1 min-w-0">
-                      <div className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap border ${
+                  <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+                    <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
+                      <div className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap border shrink-0 ${
                         rec === 'APPLY' ? 'bg-success/10 text-success border-success/20' :
                         rec === 'MAYBE' ? 'bg-warning/10 text-warning border-warning/20' :
                         'bg-danger/10 text-danger border-danger/20'
                       }`}>
                         {rec}
                       </div>
-                      <div className="truncate">
-                        <h3 className="text-base font-bold text-slate-900 dark:text-white truncate">
+                      <div className="truncate min-w-0">
+                        <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">
                           {opp.jobPosting?.title || 'Unknown Title'}
                         </h3>
                         <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-3 mt-1">
@@ -132,15 +132,15 @@ export default function HistoryClient({ initialData }: { initialData: Opportunit
                       </div>
                     </div>
                     
-                    <div className="flex items-center gap-3 sm:ml-auto">
+                    <div className="flex items-center gap-2 sm:gap-3 justify-end sm:ml-auto">
                       <button
                         onClick={(e) => handleArchive(opp.id, e)}
                         disabled={isArchiving === opp.id}
-                        className="px-3 py-1.5 text-xs font-bold text-slate-500 hover:text-danger bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-danger/10 rounded-lg transition-colors disabled:opacity-50"
+                        className="px-3 py-2 text-xs font-bold text-slate-500 hover:text-danger bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-danger/10 rounded-lg transition-colors disabled:opacity-50 min-h-[38px] flex items-center justify-center"
                       >
                         {isArchiving === opp.id ? 'Archiving...' : 'Archive'}
                       </button>
-                      <div className="text-slate-400 w-6 flex justify-center">
+                      <div className="text-slate-400 w-6 flex justify-center text-sm">
                         {isExpanded ? '▴' : '▾'}
                       </div>
                     </div>
