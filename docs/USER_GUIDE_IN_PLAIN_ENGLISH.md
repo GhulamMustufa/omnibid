@@ -1,12 +1,12 @@
 # OmniBid User Guide (In Plain English)
 
-Welcome to **OmniBid**! This guide is written in plain, friendly language with zero confusing technical jargon. It will show you how to use OmniBid to find the best freelance jobs, avoid scams, and write proposals that win high-paying contracts.
+Welcome to **OmniBid**! This guide is written in plain, friendly language with zero confusing technical jargon. It shows you how to use OmniBid to find the best freelance jobs, avoid scams, protect your Upwork Connects, and write proposals that win high-paying contracts.
 
 ---
 
 ## 1. What is OmniBid?
 
-OmniBid is an intelligent assistant for freelance developers and consultants. 
+OmniBid is an intelligent co-pilot for freelance developers, designers, and consultants. 
 
 Instead of forcing you to read dozens of job posts, guess whether a client is real, and spend 40 minutes writing proposals from scratch, OmniBid does the heavy lifting:
 
@@ -14,21 +14,22 @@ Instead of forcing you to read dozens of job posts, guess whether a client is re
 2. **It filters out scams, cheap clients, and unwanted technologies** instantly.
 3. **It gives you an honest verdict:** `APPLY`, `MAYBE`, or `SKIP`.
 4. **It writes a tailored, realistic proposal** referencing your actual portfolio projects.
+5. **You stay in control:** It never sends bids automatically — you review, edit, and send when you are happy.
 
 You never have to worry about the AI pretending you have experience you don't — every sentence is grounded in your real profile.
 
 ---
 
-## 2. Step 1: Set Up Your Profile (2 Minutes)
+## 2. Step 1: Set Up Your Profile (Takes 2 Minutes)
 
-Before analyzing jobs, tell OmniBid about yourself by clicking **Profile** in the top navigation.
+Before analyzing jobs, tell OmniBid about yourself by clicking **Profile** in the top navigation bar.
 
-Here are the key fields:
+Here are the key fields to fill in:
 
 * **Primary Skills:** The core tools and languages you love and excel at (e.g., `React, Next.js, TypeScript, PostgreSQL, AI Integrations`).
 * **Excluded Technologies & Dealbreakers:** Technologies you refuse to touch (e.g., `PHP, WordPress, Magento, Web3`). If a job asks for any of these, OmniBid will immediately tell you to **`SKIP`**.
-* **Target Hourly Rate & Minimum Budget:** The lowest rate or budget you are willing to accept. OmniBid uses this floor to protect your time from underpriced jobs.
-* **Bio & Headline:** A brief summary of your background.
+* **Target Hourly Rate & Minimum Budget:** The lowest rate or project budget you are willing to accept. OmniBid uses this floor to protect your time from underpriced work.
+* **Bio & Experience:** A brief summary of your real work history and accomplishments.
 
 > **💡 Pro Tip:** Be honest about your dealbreakers! It saves you hours of reading jobs you would never want to do anyway.
 
@@ -36,16 +37,19 @@ Here are the key fields:
 
 ## 3. Step 2: Analyze Any Job (The Analyzer)
 
-Go to **Analyzer** in the navigation bar. You have two easy ways to test it:
+Go to **Analyzer** in the navigation bar. You have three easy ways to test it:
 
-### Option A: Use 1-Click Golden Presets
-Click any of the three sample preset buttons at the top:
+### Option A: Use 1-Click Interactive Presets
+Click any of the sample preset buttons at the top of the analyzer:
 1. **AI & Next.js Systems Engineer:** See what a high-conviction **`APPLY`** looks like.
 2. **Raw Job Description (No Client Details):** See how OmniBid handles unknown facts without guessing and suggests **`MAYBE`**.
 3. **Excluded Technology Task ($30):** Watch our instant safety rules catch dealbreakers and output **`SKIP`** in under 5 milliseconds.
 
 ### Option B: Paste Your Own Job
 Copy the text of any job posting from Upwork, Freelancer, or an email digest, and paste it into the box. Click **Triage Opportunity**.
+
+### Option C: Automated Email Digests & Platform Feeds
+OmniBid can automatically read inbound job alert emails from Gmail or MCP platform feeds, parse multi-job digests, and prepare ready-to-review opportunities for you.
 
 ---
 
@@ -65,7 +69,7 @@ Within seconds, OmniBid displays a clear verdict with four scorecards:
 
 * **`APPLY` (Green):** The job is a great match. Skills align, the pay is fair, and the client is reputable. Go ahead and bid!
 * **`MAYBE` (Amber):** The job looks interesting, but critical facts are missing (e.g., the client did not list a budget or has zero reviews). OmniBid warns you to ask questions before investing too much effort.
-* **`SKIP` (Red):** Dealbreaker. The job is a scam, pays below your minimum floor, or requires technologies on your excluded list. Move on!
+* **`SKIP` (Red):** Dealbreaker detected. The job is a scam, pays below your minimum floor, or requires technologies on your excluded list. Move on and save your Connects!
 
 ### The 4 Scorecards:
 1. **Technical Fit (0-100):** How well your skills match what the job actually requires.
@@ -83,14 +87,16 @@ Click the **Grounded Proposal** tab to inspect it:
 
 * **Natural Openings:** It starts by directly addressing the client's core problem — never with robotic cliches like *"I am writing to express my eager interest in your prestigious job posting."*
 * **Real Portfolio Proof:** It references only your verified projects and experience.
-* **Anti-Hallucination Guardrail:** If an AI model ever tries to invent a skill outside your profile, the built-in Claim Verifier flags it so you can remove it.
-* **You Stay in Control:** OmniBid **never** automatically contacts clients or submits bids. You can edit the text, save drafts, compare revisions with a side-by-side diff, and copy the final text with one click.
+* **Anti-Hallucination Guardrail:** If an AI model ever tries to invent a skill outside your profile, the built-in Claim Verifier flags it so you can review it.
+* **Clean & Professional:** No awkward internal citation brackets or technical IDs are shown to the client.
+* **Side-by-Side Revision History:** You can edit the text, save drafts, regenerate with custom instructions, and compare version differences side-by-side.
+* **Human Approval Invariant:** OmniBid **never** automatically contacts clients or submits bids. You stay in 100% control to review, edit, and copy the final proposal.
 
 ---
 
 ## 6. How OmniBid Protects You from Scams
 
-Freelance fraud is on the rise. OmniBid includes automated scam detection:
+Freelance fraud is on the rise. OmniBid includes automated scam protection:
 
 * **Off-Platform Payment Schemes:** Catches requests to chat on Telegram, WhatsApp, or Skype before a contract is started.
 * **Fake Paper Checks & Equipment Scams:** Detects clients offering to "send a check to buy home office supplies."
@@ -99,7 +105,33 @@ Freelance fraud is on the rise. OmniBid includes automated scam detection:
 
 ---
 
-## 7. Frequently Asked Questions (FAQ)
+## 7. Pricing & Packages
+
+OmniBid offers simple, predictable plans:
+
+1. **Free Starter ($0):**
+   * 10 job evaluations per month
+   * 1 freelancer profile
+   * Instant scam defense
+   * 3 sample grounded proposal drafts
+   * Perfect for exploring the platform
+2. **Freelancer Pro ($19/mo, or $15/mo billed annually):**
+   * Unlimited job triage & evaluations
+   * Unlimited verified proposal drafts
+   * Full side-by-side revision history
+   * Automated email digest ingestion
+   * Upwork Connects savings protection
+3. **Agency & Studio ($59/mo, or $49/mo billed annually):**
+   * Everything in Pro
+   * Up to 5 team freelancer profiles
+   * MCP platform sync & team audit logs
+   * Multi-profile skill routing
+
+Payments and subscriptions are securely processed through **Polar.sh**, with an instant payment confirmation page and direct access to your upgraded features.
+
+---
+
+## 8. Frequently Asked Questions (FAQ)
 
 ### Does OmniBid automatically bid on jobs for me?
 **No, absolutely not.** Automated bidding bots get accounts banned and ruin freelancer reputations. OmniBid is a decision co-pilot. You always review, edit, and submit the proposal yourself.
@@ -108,7 +140,7 @@ Freelance fraud is on the rise. OmniBid includes automated scam detection:
 OmniBid does **not** assume the worst or guess a number. It marks the budget as `UNKNOWN`, avoids unfair penalties, and calibrates the decision to `MAYBE` so you know to clarify rates first.
 
 ### Can other people see my proposals or opportunities?
-**No.** Every account is strictly private. Your profile, opportunities, drafts, and notes can only be accessed by you.
+**No.** Every account is strictly private and isolated. Your profile, opportunities, drafts, and notes can only be accessed by you.
 
 ### What if I want to change my hourly rate next month?
 Whenever you analyze a job, OmniBid saves a "frozen snapshot" of your profile at that exact second. If you update your rate in the future, your past job history remains accurate and untouched.

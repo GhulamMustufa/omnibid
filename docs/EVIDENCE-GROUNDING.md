@@ -1,33 +1,52 @@
-# Evidence-Grounded Freelancer Knowledge System
+# Evidence-Grounded Proposal Knowledge System
 
-This document outlines the architecture and mechanisms implemented in Phase 3 to ensure the AI NEVER invents experience, metrics, or technologies when generating proposals.
+This document explains how OmniBid guarantees that generated proposals **never invent fake experience, imaginary clients, or exaggerated metrics**.
 
-## Architecture Decision: In-Memory RAG vs. Vector Database
-For this portfolio project, we opted **not** to implement a dedicated vector database (like `pgvector`, Pinecone, or Weaviate). 
-**Why?** A typical freelancer's entire knowledge base (projects, case studies, specific technologies) spans fewer than a few hundred records. This easily fits into system memory. We store raw embeddings as JSON strings in SQLite, fetch them into memory during execution, and perform a lightning-fast cosine similarity calculation in JavaScript (`src/lib/vector.ts`). This achieves the exact same semantic retrieval capability as a vector database without the immense infrastructure overhead.
+---
 
-## The Proposal Pipeline
+## 1. In Plain English: How It Works
 
-The traditional LLM wrapper approach is:
-`Job Description -> LLM -> Proposal`
+Most AI proposal tools make up whatever sounds impressive. A freelancer who knows basic JavaScript might find the AI claiming they have "7 years of distributed Kubernetes experience." Smart clients spot these lies immediately.
 
-Our upgraded, evidence-grounded approach is:
+**OmniBid prevents this with a strict rule:**
+> *"The AI can only talk about past projects and skills you have actually proven in your profile."*
 
-1. **Requirement Extraction**: `JobIntelligenceAgent` extracts the true problem and technical needs from the raw job description.
-2. **Evidence Retrieval**: `SemanticRetriever` compares the embedded job requirements against the Freelancer Evidence database, returning the top K semantic matches.
-3. **Evidence Ranking**: `EvidenceRankingAgent` evaluates the semantic matches and strictly curates the top 3-5 most compelling pieces of evidence for the specific job.
-4. **Proposal Drafting**: `ProposalDraftingAgent` drafts the proposal, with strict system prompts to *only* use the provided evidence and explicitly cite sources using `[ID]`.
-5. **Claim Verification (Anti-Hallucination)**: The `ClaimVerificationAgent` acts as an independent auditor. It compares the generated draft against the allowed evidence set. If it detects *any* unsupported claims (e.g., claiming 5 years of Rust experience when the evidence only mentions Node.js), it flags the draft.
-6. **Revision Loop**: If flagged, the pipeline rejects the draft and retries. If it fails 3 times, the pipeline explicitly throws an error rather than sending a hallucinated proposal.
+1. When drafting a proposal, the AI is given your real past projects and verified skills.
+2. An independent **Claim Verifier** reads the generated proposal sentence by sentence.
+3. If the draft contains any skill or accomplishment not present in your profile, the draft is flagged.
+4. Internal evidence tags are kept in the database for your audit records, but cleaned from the proposal text so it reads naturally and professionally.
 
-## The Knowledge Model
+---
 
-We created a structured `FreelancerEvidence` model in Prisma containing:
-- `type`: Category (PROJECT, TECHNOLOGY, ACHIEVEMENT)
-- `title` & `description`: The core content.
-- `technologies`: Searchable keywords.
-- `url`: A verifiable source link (e.g., GitHub, live site, Upwork contract).
-- `verification`: Context on how this evidence is verified.
+## 2. In-Memory Cosine Matching vs. Heavy Vector Databases
 
-## Traceability
-When a proposal is successfully generated and passes the `ClaimVerificationAgent`, the exact IDs of the `FreelancerEvidence` used are saved to the `Proposal.evidenceUsed` field in the database. This guarantees end-to-end provenance: A recruiter reading the generated proposal can trace exactly which verified portfolio piece generated each claim.
+For a single freelancer or small agency, your entire portfolio consists of 15 to 100 projects and case studies. 
+
+Instead of requiring expensive cloud vector databases (like Pinecone or Weaviate):
+- OmniBid stores skill and project embeddings directly in system memory.
+- It performs instant cosine similarity comparisons in JavaScript.
+- This provides sub-millisecond retrieval speed with zero extra database costs or infrastructure complexity.
+
+---
+
+## 3. The 5-Step Grounded Proposal Pipeline
+
+```
+1. Problem Extraction ──► 2. Evidence Retrieval ──► 3. Natural Proposal ──► 4. Claim Verifier ──► 5. Human Approval
+ (Finds client needs)     (Pulls matching proof)    (Senior tone & flow)    (Flags fake claims)    (Review, edit, send)
+```
+
+1. **Problem Extraction:** `JobIntelligenceAgent` identifies the client's actual pain points from the job description.
+2. **Evidence Retrieval:** The system retrieves your most relevant past projects, case studies, and achievements.
+3. **Natural Drafting:** `ProposalGeneratorAgent` writes a conversational, senior proposal that begins by solving the client's problem — without robotic AI cliches.
+4. **Claim Verification:** `ClaimVerifier` audits every factual claim. If an unsupported skill is detected, it is flagged for your review.
+5. **Human Approval:** You review the proposal, make any desired edits, inspect revision history diffs, and copy the final version with one click.
+
+---
+
+## 4. Full Traceability and Provenance
+
+When a proposal is approved:
+- The exact portfolio items that backed each claim are saved in the database under `Proposal.evidenceUsed`.
+- Internal citation brackets (like `[EVID-1]`) are automatically cleaned from the text so the client only sees clean, professional writing.
+- You have complete proof of why every claim was made.

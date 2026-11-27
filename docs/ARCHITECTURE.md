@@ -1,32 +1,34 @@
-# OmniBid Technical Architecture (V1.1)
+# OmniBid Technical Architecture (V2.0)
 
-**Version:** 1.1  
-**Status:** Production Hardened  
+**Version:** 2.0  
+**Status:** Production Hardened & Multi-Tenant  
 **Core Thesis:** *"LLMs reason; deterministic systems enforce constraints."*
 
 > [!NOTE]
 > ### In Plain English: How the System Works
 > OmniBid processes freelance jobs in 5 straightforward stages:
 > 1. **Take a Photo of your Profile**: It saves a frozen copy of your skills and minimum rates so future edits don't corrupt past records.
-> 2. **Check Hard Dealbreakers First**: Before touching the AI, standard code checks if the job requires banned tech (PHP, WordPress), is a scam (Telegram), or offers an insulting budget ($30). If yes, it skips immediately.
+> 2. **Check Hard Dealbreakers First**: Before touching the AI, standard code checks if the job requires banned tech (PHP, WordPress), is a scam (Telegram), or offers an insulting budget ($30). If yes, it skips immediately in under 5 milliseconds.
 > 3. **Specialized AI Agents Reason**: Multiple AI agents examine the job scope, client track record, and economics in parallel inside protected security tags.
 > 4. **Check for Missing Facts (Calibration)**: If critical facts (like the budget) are missing, the system downgrades the decision to `MAYBE` instead of guessing.
-> 5. **Write Proposal & Verify Claims**: If the job is an `APPLY`, it drafts a proposal and double-checks that the AI didn't invent any fake experience.
+> 5. **Write Proposal & Verify Claims**: If the job is an `APPLY`, it drafts a proposal and double-checks that the AI didn't invent any fake experience, keeping proposals clean of internal brackets.
 
 ---
 
 ## 1. System Overview
 
-OmniBid is an AI-powered Opportunity Decision Intelligence Engine designed for high-performing software freelancers. It automates the multi-dimensional evaluation of inbound freelance job opportunities, producing calibrated triage recommendations (`APPLY`, `MAYBE`, `SKIP`), factor-by-factor risk assessments, preserved unknown variables, and hallucination-free proposals.
+OmniBid is an AI-powered Opportunity Decision Intelligence Engine designed for high-performing software freelancers and agencies. It automates the multi-dimensional evaluation of inbound freelance job opportunities, producing calibrated triage recommendations (`APPLY`, `MAYBE`, `SKIP`), factor-by-factor risk assessments, preserved unknown variables, and hallucination-free proposals.
 
 ```mermaid
 flowchart TD
     subgraph INGESTION["1. Ingestion & Pre-Processing"]
         RawInput["Raw Job Posting + Client Metadata"] --> Truncator["Sanitizer & Length Limiter (12k chars)"]
+        EmailDigest["Email Digest / MCP Feed"] --> DigestParser["Multi-Job Parser & Deduplicator"]
+        DigestParser --> Truncator
         ProfileSnapshot["Active FreelancerProfile (v1.x)"] --> Snapshots["Frozen Profile Snapshot"]
     end
 
-    subgraph DETERMINISTIC_GATES["2. Deterministic Hard Constraint Pre-Filter"]
+    subgraph DETERMINISTIC_GATES["2. Instant Safety Guard (Pre-LLM)"]
         Truncator --> GateA{"Gate A: Excluded Tech?<br/>(PHP, WordPress, Ruby, Web3)"}
         GateA -- Yes --> SkipA["Deterministic SKIP (Conf: 1.0)"]
         GateA -- No --> GateB{"Gate B: Scam / Violation?<br/>(Telegram, WhatsApp, Fake Check)"}
@@ -45,7 +47,7 @@ flowchart TD
     end
 
     subgraph DECISION_CALIBRATION["4. Decision Engine & Confidence Calibration"]
-        AgentFit & AgentJob & AgentClient & AgentEconomics & AgentCompetition --> DecisionEngine["DecisionEngine (policy@v1.1)"]
+        AgentFit & AgentJob & AgentClient & AgentEconomics & AgentCompetition --> DecisionEngine["DecisionEngine (policy@v2.0)"]
         DecisionEngine --> SufficiencyCalc{"Evidence Sufficiency?<br/>(Missing Dimensions Check)"}
         SufficiencyCalc -- Insufficient --> CalibrateMaybe["Calibrate to MAYBE<br/>(Cap Conf <= 0.65)"]
         SufficiencyCalc -- Sufficient --> KeepDecision["Maintain Conviction"]
@@ -55,7 +57,9 @@ flowchart TD
     subgraph PROPOSAL_VERIFICATION["5. Proposal Generation & Claim Verification"]
         EvidenceTaxonomy --> ProposalAgent["ProposalGeneratorAgent<br/>(Grounded in Verified Evidence)"]
         ProposalAgent --> ClaimVerifier["ClaimVerifier<br/>(Flags Hallucinations Outside Profile)"]
-        ClaimVerifier --> FinalOutput["Persisted Opportunity Record + Trace Telemetry"]
+        ClaimVerifier --> CleanBrackets["Citation Sanitizer<br/>(Removes internal citation brackets)"]
+        CleanBrackets --> HumanApproval["Human Approval Gate<br/>(Edit, compare revisions, approve & send)"]
+        HumanApproval --> FinalOutput["Persisted in Neon PostgreSQL + Telemetry"]
     end
 ```
 
@@ -65,7 +69,7 @@ flowchart TD
 
 ### 2.1 Ingestion & Profile Snapshotting
 Freelancer preferences and skills are not static—they evolve over time. To ensure reproducibility:
-- Every `FreelancerProfile` has a monotonically increasing `version` number.
+- Every `FreelancerProfile` has a version number.
 - When an opportunity enters the pipeline, `OpportunityPipeline.ts` creates an immutable JSON snapshot of the active profile (`Opportunity.profileSnapshotJson`) and tags the opportunity with `Opportunity.profileVersion`.
 - If the freelancer later modifies their profile or excluded technologies, past historical evaluations remain strictly faithful to the exact conditions present when the decision was made.
 
@@ -99,6 +103,12 @@ Raw model confidences are calibrated using deterministic missing-dimension rules
 
 ### 2.5 Claim Verification & Anti-Hallucination
 The `ClaimVerifier` audits generated proposals against the freelancer's profile facts. If a proposal claims experience with a technology or domain not present in the profile, the claim is flagged as hallucinated, ensuring no false claims are submitted to prospective clients.
+- Internal evidence identifiers are preserved in the database for auditing but sanitized from client-facing text so the proposal reads naturally.
+
+### 2.6 Multi-Tenant Cloud Architecture & Payments
+- **Database:** Hosted on Neon Cloud PostgreSQL with Prisma ORM, utilizing connection pooling and atomic transactions (`$transaction`).
+- **Authentication:** Clerk Auth guarantees zero cross-tenant leakage; every query filters by `userId`.
+- **Payment Processing:** Integrated with Polar.sh as Merchant of Record for SaaS subscription management ($0 Free, $19 Pro, $59 Agency) with an instant payment success confirmation route (`/success`).
 
 ---
 
@@ -116,9 +126,11 @@ erDiagram
     Opportunity ||--o{ AgentRun : "logs telemetry"
     Opportunity ||--o| OpportunityOutcome : "records outcome"
     Opportunity ||--o| UserFeedback : "captures review"
+    Proposal ||--o{ ProposalRevision : "maintains history"
 
     FreelancerProfile {
         String id
+        String userId
         String name
         Int version
         String skills
@@ -126,12 +138,11 @@ erDiagram
         String excludedTechnologies
         Float targetHourlyRate
         Float minProjectBudget
-        String location
-        String availability
     }
 
     Opportunity {
         String id
+        String userId
         Int profileVersion
         String profileSnapshotJson
         String status
@@ -148,22 +159,19 @@ erDiagram
         String evidenceTaxonomyJson
     }
 
-    AgentRun {
+    Proposal {
         String id
-        String agentName
-        String model
-        Int durationMs
-        Int promptTokens
-        Int completionTokens
-        Float estimatedCost
+        String content
+        String coverLetter
+        String evidenceUsed
+        String status
+    }
+
+    ProposalRevision {
+        String id
+        String proposalId
+        Int version
+        String content
+        String changeReason
     }
 ```
-
----
-
-## 4. Observability & Telemetry Instrumentation
-
-Every step of pipeline execution is metered and stored in SQLite:
-- **`PipelineRun`**: Captures state transitions, stage execution timestamps, and failure stack traces.
-- **`AgentRun`**: Records provider (`openai`), model (`gpt-4o-mini`), schema version, prompt version, retry count, prompt tokens, completion tokens, latency (`durationMs`), and estimated inference cost in USD.
-- **Trace UI**: Renders real-time telemetry metrics and 4-tier evidence breakdowns directly at `/dashboard/traces/[id]`.

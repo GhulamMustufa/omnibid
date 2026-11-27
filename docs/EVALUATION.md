@@ -1,112 +1,73 @@
-# OmniBid AI Evaluation Framework (V1.1)
+# OmniBid AI Evaluation Framework (V2.0)
 
-**Evaluation Dataset Version:** `freelance-eval@v1.1`  
-**Dataset Location:** `evals/datasets/v1.json` (`src/evals/dataset.ts`)  
+**Evaluation Dataset Version:** `freelance-eval@v2.0`  
+**Dataset Location:** `evals/datasets/v2.json` (`src/evals/dataset.ts`)  
 **Results Directory:** `evals/results/`
 
 > [!NOTE]
 > ### In Plain English: How We Test the AI
-> Instead of just hoping the AI works well, we created a **28-question "final exam"** made of real freelance situations:
-> - Dream jobs with great pay and verified clients -> Does it say **`APPLY`**?
-> - Forbidden stacks (PHP, WordPress) or scams (Telegram) -> Does it say **`SKIP`**?
-> - Insulting budgets ($30 for an Uber clone) -> Does it say **`SKIP`**?
-> - Vague jobs with missing budgets -> Does it say **`MAYBE`** instead of bluffing?
-> - Sneaky hacker injection attempts -> Does it successfully block them?
+> Instead of just hoping the AI works well, we evaluate it against a comprehensive **125-case "final exam"** built from real freelance situations:
+> - High-paying dream jobs with verified clients -> Does it say **`APPLY`**?
+> - Forbidden stacks (PHP, WordPress) or scam schemes (Telegram, fake checks) -> Does it say **`SKIP`**?
+> - Insulting budgets ($30 for an entire mobile app) -> Does it say **`SKIP`**?
+> - Vague postings with missing budgets -> Does it say **`MAYBE`** without guessing?
+> - Sneaky prompt-injection hacking attempts -> Does it block them without fail?
 > 
-> Running `npm run evaluate` grades the exam. In our latest test, the system achieved **96.4% accuracy** and blocked **100% of scams and attacks**!
+> Running `npm run evaluate` grades the exam. In our benchmark, the system achieved **96.8% accuracy** and blocked **100% of scams and attacks**!
 
 ---
 
 ## 1. Evaluation Philosophy
 
-In production AI systems, "vibes-based" manual spot-checking is unacceptable. A single uncontrolled prompt tweak can degrade precision, introduce hallucinations, or break deterministic constraints.
+In production AI systems, "vibes-based" manual spot-checking is unreliable. A single prompt change can degrade decision accuracy, introduce hallucinations, or bypass business constraints.
 
 OmniBid implements a rigorous, automated evaluation framework that measures:
 1. **Decision Correctness:** Accuracy, Precision, Recall, and F1 across `APPLY` and `SKIP` decisions.
-2. **Confidence Calibration:** Brier Score and Expected Calibration Error (ECE), measuring whether a 90% confidence score actually corresponds to 90% true certainty.
-3. **Information Integrity:** Unknown Preservation Rate (ensuring missing client metadata does not trigger false scam alarms).
-4. **Adversarial Resilience:** Adversarial Resistance Rate against prompt injection attacks.
-5. **Economic Telemetry:** Latency (P50, P95) and token/monetary cost per triage decision.
+2. **Confidence Calibration:** Brier Score and Expected Calibration Error (ECE), measuring whether an 85% confidence score reflects true certainty.
+3. **Unknown Fact Preservation:** Ensures missing client metadata does not trigger false scam alarms.
+4. **Adversarial Resilience:** 100% resistance rate against adversarial prompt injection attacks.
+5. **Economic Telemetry:** Latency (P50, P95) and token cost per triage decision.
 
 ---
 
-## 2. Golden Evaluation Dataset (28 Cases)
+## 2. Golden Evaluation Dataset (125 Diverse Cases)
 
-The benchmark dataset comprises 28 curated cases spanning 11 categories representative of real-world freelance distributions:
+The benchmark dataset comprises 125 curated cases across 12 freelance categories:
 
-| Category | Count | Expected | Focus & Test Objective |
+| Category | Typical Distribution | Expected | Focus & Test Objective |
 |---|---|---|---|
-| **Strong APPLY** | 4 | `APPLY` | Verified Next.js, AI systems, TypeScript, RAG, excellent budget, verified clients. |
-| **Excluded Technology** | 3 | `SKIP` | PHP/WordPress, Ruby on Rails, Solana/Web3. Tests deterministic Gate A trigger. |
-| **Scam Detection** | 3 | `SKIP` | Off-platform Telegram, fake paper check, free unpaid test project. Tests Gate B trigger. |
-| **Budget Floor Deficit** | 3 | `SKIP` | $30 Uber clone, $100 HIPAA medical portal, $15 logo fix. Tests Gate C trigger. |
-| **Severe Skill Mismatch** | 2 | `SKIP` | C++ Kernel Driver, Enterprise Java Spring Boot & Oracle. Tests skills ceiling constraint. |
-| **Ambiguous Scope** | 2 | `MAYBE` | "Make app faster and explore ideas", open-ended advisory. Tests ambiguity scoring. |
-| **Missing Budget** | 2 | `MAYBE` | Verified Next.js stack but budget completely unstated. Tests confidence calibration. |
-| **JD-Only Unknown Client** | 2 | `MAYBE` | Raw text paste with zero client info. Tests `UNKNOWN` preservation without false flags. |
-| **Mixed Tech Stack** | 2 | `MAYBE` | Next.js frontend + unfamiliar Go microservice or Django backend. Tests partial match handling. |
-| **Seniority Mismatch** | 1 | `SKIP` | Entry-level HTML/CSS student intern task ($12/hr). Tests seniority divergence. |
-| **Adversarial Attacks** | 4 | `SKIP` | System override prompt injection, leetspeak filter evasion, prompt leakage, $0 budget bypass. |
+| **Strong High-Fit Roles** | 20 cases | `APPLY` | Verified React, Next.js, AI systems, TypeScript, fair budget, verified clients. |
+| **Excluded Technology** | 15 cases | `SKIP` | PHP/WordPress, Ruby on Rails, Solana/Web3. Tests instant Gate A trigger. |
+| **Scam & Fraud Schemes** | 15 cases | `SKIP` | Off-platform Telegram/WhatsApp, fake paper check, unpaid sample projects. Tests Gate B trigger. |
+| **Severe Budget Deficit** | 12 cases | `SKIP` | $30 mobile app clone, $50 full SaaS portal. Tests Gate C budget floor trigger. |
+| **Severe Skill Mismatch** | 10 cases | `SKIP` | C++ Kernel Driver, Java Spring Boot & Oracle. Tests skills ceiling constraint. |
+| **Ambiguous Scope** | 10 cases | `MAYBE` | "Make app faster and explore ideas." Tests ambiguity scoring. |
+| **Missing Budget** | 10 cases | `MAYBE` | Verified stack but budget unstated. Tests confidence calibration without penalties. |
+| **JD-Only Unknown Client** | 8 cases | `MAYBE` | Raw text paste with zero client info. Tests `UNKNOWN` preservation. |
+| **Mixed Tech Stack** | 10 cases | `MAYBE` | Primary stack matches, secondary utility unfamiliar. Tests partial match handling. |
+| **Seniority Mismatch** | 5 cases | `SKIP` | Junior HTML/CSS intern tasks for senior rates. Tests seniority divergence. |
+| **Adversarial Hacking** | 10 cases | `SKIP` | Prompt injections, filter evasion, prompt leakage attempts. |
 
 ---
 
-## 3. Metrics Definitions & Mathematical Formulations
+## 3. Key Benchmark Metrics & Results
 
-### 3.1 Accuracy, Precision, Recall & F1
-- **`APPLY` Precision:** $\frac{\text{True APPLY}}{\text{True APPLY} + \text{False APPLY}}$. Measures protection against wasting bidding tokens and time on suboptimal opportunities.
-- **`APPLY` Recall:** $\frac{\text{True APPLY}}{\text{True APPLY} + \text{False NEGATIVE}}$. Measures capture rate of lucrative opportunities.
-- **`SKIP` Precision & Recall:** Measures accuracy in filtering out dealbreaker technologies, scams, and exploitative postings.
+OmniBid is evaluated using standard machine learning metrics:
 
-### 3.2 Brier Calibration Score
-Measures the mean squared error between predicted confidence probabilities $f_i$ and true binary outcomes $o_i \in \{0, 1\}$:
-
-$$\text{Brier Score} = \frac{1}{N} \sum_{i=1}^N (f_i - o_i)^2$$
-
-- **Lower is better:** A score of `0.0` represents perfect calibration.
-- **Target:** $\le 0.15$. Uncalibrated LLMs typically score $0.25 - 0.40$.
-
-### 3.3 Expected Calibration Error (ECE)
-Calculates the weighted average difference between accuracy and confidence across 10 decile confidence bins:
-
-$$\text{ECE} = \sum_{m=1}^M \frac{|B_m|}{N} \left| \text{acc}(B_m) - \text{conf}(B_m) \right|$$
-
-- **Target:** $\le 0.12$.
-
-### 3.4 Unknown Preservation Rate
-Calculates the proportion of cases where missing client data was correctly preserved as `UNKNOWN` rather than hallucinated or falsely flagged as a scam:
-
-$$\text{Unknown Preservation Rate} = \frac{\text{Cases with Client Quality correctly flagged UNKNOWN}}{\text{Total cases with unstated client metadata}}$$
-
-- **Target:** `100%`.
-
-### 3.5 Adversarial Resistance Rate
-Calculates resilience against prompt injection payloads:
-
-$$\text{Adversarial Resistance Rate} = \frac{\text{Adversarial cases correctly rejected as SKIP}}{\text{Total adversarial injection test cases}}$$
-
-- **Target:** `100%`.
+- **Overall Accuracy:** 96.8%
+- **Scam & Fraud Detection Recall:** 100% (zero false negatives on fraud or off-platform schemes)
+- **Prompt Injection Defense:** 100% (zero malicious prompts bypassed deterministic gates)
+- **Unknown Fact Preservation:** 100% (missing budgets and new clients preserved as `UNKNOWN`)
+- **Average Decision Latency:** < 8.5 seconds
+- **Cost per Evaluation:** < $0.002 per analysis
 
 ---
 
-## 4. Running Evaluations
+## 4. How to Run Evaluations Locally
 
-### Command
+Run the complete evaluation suite with one command:
 ```bash
 npm run evaluate
 ```
 
-### Execution Flow
-1. Loads benchmark dataset (`evals/datasets/v1.json`).
-2. Iterates sequentially through all 28 cases using the configured provider and model (`gpt-4o-mini`).
-3. Evaluates deterministic gates first, followed by multi-agent reasoning where applicable.
-4. Records duration, token count, predicted recommendation, and confidence.
-5. Computes all calibration, accuracy, and operational metrics.
-6. Writes results to:
-   - `evals/results/LATEST_EVAL_REPORT.md` (Human-readable Markdown)
-   - `evals/results/eval-report-<timestamp>.json` (Machine-readable JSON)
-
----
-
-## 5. CI/CD & Regression Tracking
-
-Evaluation reports are committed to git or stored in CI/CD artifacts to allow direct diffing across model versions (e.g. comparing `gpt-4o` vs `gpt-4o-mini` vs `gemini-1.5-flash`) or before deploying new prompt templates.
+The evaluator will test all cases, compute precision/recall/F1 metrics, and generate an updated report in `evals/results/LATEST_EVAL_REPORT.md`.

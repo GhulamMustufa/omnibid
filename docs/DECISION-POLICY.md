@@ -1,9 +1,9 @@
-# OmniBid Decision Policy Specification (v1.1)
+# OmniBid Decision Policy Specification (v2.0)
 
-**Specification Identifier:** `decision-policy@v1.1`  
-**Prompt Set Identifier:** `omni-prompts@v1.1`  
-**Retriever Identifier:** `evidence-retriever@v1.1`  
-**Evaluation Benchmark:** `freelance-eval@v1.1`
+**Specification Identifier:** `decision-policy@v2.0`  
+**Prompt Set Identifier:** `omni-prompts@v2.0`  
+**Retriever Identifier:** `evidence-retriever@v2.0`  
+**Evaluation Benchmark:** `freelance-eval@v2.0`
 
 > [!NOTE]
 > ### In Plain English: What This Document Means
