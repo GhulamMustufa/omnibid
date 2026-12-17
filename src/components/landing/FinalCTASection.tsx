@@ -32,7 +32,7 @@ export default function FinalCTASection() {
         </div>
 
         <p className="text-slate-600 text-sm">
-          No marketplace integration required. Paste a job and get an analysis.
+          No need to connect Upwork. Paste a job and get an analysis.
         </p>
 
         {/* Capability reminders */}

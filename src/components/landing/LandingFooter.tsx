@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import Image from 'next/image';
+import Logo from '@/components/Logo';
 
 export default function LandingFooter() {
   return (
@@ -10,12 +10,12 @@ export default function LandingFooter() {
           <div className="space-y-3">
             <div className="flex items-center gap-2">
               <div className="w-7 h-7 rounded-lg overflow-hidden border border-warning/30 bg-slate-200 dark:bg-slate-800">
-                <Image src="/favicon.jpg" alt="OmniBid" width={28} height={28} className="object-cover" />
+                <Logo size={28} />
               </div>
               <span className="font-bold text-slate-900 dark:text-white">OmniBid</span>
             </div>
             <p className="text-sm text-slate-600 dark:text-slate-500 leading-relaxed">
-              AI Opportunity Decision Intelligence for Freelancers.
+              Check a freelance job before you apply.
               <br />
               Know which jobs deserve your attention.
             </p>
@@ -26,11 +26,11 @@ export default function LandingFooter() {
             <div className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-600">Product</div>
             <div className="space-y-2">
               {[
-                { label: 'Analyzer', href: '/analyzer' },
+                { label: 'Check a job', href: '/analyzer' },
                 { label: 'Upwork Scam Job Checker', href: '/upwork-scam-job-checker' },
                 { label: 'Freelance Job Checker', href: '/freelance-job-checker' },
                 { label: 'Freelance Job Red Flags', href: '/freelance-job-red-flags' },
-                { label: 'AI Benchmarks', href: '/evals' },
+                { label: 'Test results', href: '/evals' },
               ].map((l) => (
                 <div key={l.label}>
                   <Link href={l.href} className="text-sm text-slate-600 hover:text-slate-900 dark:text-slate-500 dark:hover:text-slate-300 transition-colors">
@@ -70,7 +70,7 @@ export default function LandingFooter() {
             href="/analyzer"
             className="text-xs px-4 py-2 bg-warning/10 border border-warning/30 text-slate-800 dark:text-warning hover:bg-warning/20 rounded-lg font-semibold transition-colors"
           >
-            Try the Analyzer →
+            Check a job →
           </Link>
         </div>
       </div>

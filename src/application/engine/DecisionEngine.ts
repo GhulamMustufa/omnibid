@@ -75,7 +75,7 @@ export class DecisionEngine {
         summary: `Auto-Reject: ${fitAnalysis.violationReason || 'Job requires an excluded technology.'}`,
         reason: `Deterministic Constraint: Job requires a technology on your excluded list.`,
         reasons: [
-          `Excluded Technology Dealbreaker: ${fitAnalysis.redFlags.join(', ')}`,
+          `Job you never want: ${fitAnalysis.redFlags.join(', ')}`,
           'Freelancer profile explicitly filters out this technical stack.',
           'Pursuing this opportunity would conflict with your targeted engineering focus.'
         ],
@@ -165,7 +165,7 @@ export class DecisionEngine {
         reasons: [
           `Stated budget ($${budget}) fails to meet minimum compensation thresholds.`,
           `Estimated scope exceeds compensation by an order of magnitude.`,
-          'High risk of scope creep and negative hourly return.'
+          'High risk: work keeps growing, pay does not.'
         ],
         positiveEvidence: fitAnalysis.positiveMatches,
         negativeEvidence: [`Budget $${budget} is below $${profile.minProjectBudget} minimum.`],
