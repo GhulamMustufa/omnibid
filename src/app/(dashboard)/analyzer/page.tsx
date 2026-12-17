@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import Navigation from '@/components/Navigation';
+import { dedupeUnknowns, unknownsToQuestions } from '@/lib/resultText';
 import { useAuth, SignInButton } from '@clerk/nextjs';
 
 interface Preset {
@@ -766,7 +767,7 @@ export default function ManualJobAnalyzer() {
                     1. Answer
                   </button>
 
-                  {result.proposal && (
+                  {(result.proposal || recommendation !== 'SKIP') && (
                     <button
                       onClick={() => setActiveTab('proposal')}
                       className={`whitespace-nowrap px-3.5 sm:px-4 py-2 rounded-lg text-xs font-bold transition-all shrink-0 min-h-[40px] flex items-center gap-1.5 ${
@@ -776,9 +777,11 @@ export default function ManualJobAnalyzer() {
                       }`}
                     >
                       <span>2. Proposal</span>
-                      <span className="text-[10px] bg-success/20 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.2 rounded border border-success/30">
-                        Verified
-                      </span>
+                      {result.proposal && (
+                        <span className="text-[10px] bg-success/20 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.2 rounded border border-success/30">
+                          Draft ready
+                        </span>
+                      )}
                     </button>
                   )}
 
@@ -790,7 +793,7 @@ export default function ManualJobAnalyzer() {
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
-                    3. How we decided
+                    {result.proposal || recommendation !== 'SKIP' ? '3. How we decided' : '2. How we decided'}
                   </button>
                 </div>
 
@@ -852,11 +855,11 @@ export default function ManualJobAnalyzer() {
                         <div className="text-sm text-slate-700 dark:text-slate-300 space-y-2">
                           <p>Not clear yet. Ask the client these before you spend time or connects:</p>
                           <ul className="list-disc pl-5 space-y-1">
-                            {(result.unknowns?.length > 0 ? result.unknowns.slice(0, 2) : ['What is the exact budget?', 'What does finished work look like?']).map((q: string, i: number) => (
+                            {(result.unknowns?.length > 0 ? unknownsToQuestions(result.unknowns, 3) : ['What is the exact budget?', 'What does finished work look like?']).map((q: string, i: number) => (
                               <li key={i}>{q}</li>
                             ))}
                           </ul>
-                          {result.proposal && <p>If the answers look good, your proposal draft is in the Proposal tab.</p>}
+                          <p>{result.proposal ? 'If the answers look good, your proposal draft is ready in the Proposal tab.' : 'Your proposal draft will be in the Proposal tab once answers look good.'}</p>
                         </div>
                       )}
                       {recommendation === 'SKIP' && (
@@ -882,10 +885,15 @@ export default function ManualJobAnalyzer() {
                       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-xl space-y-1 shadow-sm">
                         <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">Pay</div>
                         <div className="text-xl font-black text-success">
-                          {result.economics?.status === 'OBSERVED' ? 'OBSERVED' : (result.economics?.status || 'ESTIMATED')}
+                          {result.economics?.budget
+                            ? `${result.economics.currency ? result.economics.currency + ' ' : '$'}${Number(result.economics.budget).toLocaleString()}`
+                            : result.economics?.status === 'OBSERVED' ? 'Rate stated' : 'Estimate'}
                         </div>
-                        <div className="text-[11px] text-slate-600 dark:text-slate-400 truncate">
-                          {result.economics?.effectiveHourlyRate ? `~$${result.economics.effectiveHourlyRate}/hr` : 'Scope estimate'}
+                        <div className="text-[11px] text-slate-600 dark:text-slate-400">
+                          {result.economics?.effectiveHourlyRate ? `~$${result.economics.effectiveHourlyRate}/hr` : 'Pay not stated'}
+                          {result.economics?.rateBasis && (
+                            <span className="block mt-0.5">{result.economics.rateBasis}</span>
+                          )}
                         </div>
                       </div>
 
@@ -939,7 +947,7 @@ export default function ManualJobAnalyzer() {
                             <span>ℹ️</span> What we do not know yet:
                           </h4>
                           <ul className="space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
-                            {result.unknowns.map((u: string, idx: number) => (
+                            {dedupeUnknowns(result.unknowns).map((u: string, idx: number) => (
                               <li key={idx} className="flex items-start gap-2">
                                 <span className="text-slate-400 dark:text-slate-500 font-bold">•</span>
                                 <span>{u}</span>
@@ -969,7 +977,20 @@ export default function ManualJobAnalyzer() {
                   </div>
                 )}
 
-                {/* TAB 2: GROUNDED PROPOSAL */}
+                {/* TAB 2: PROPOSAL */}
+                {activeTab === 'proposal' && !result.proposal && recommendation !== 'SKIP' && (
+                  <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4 shadow-sm">
+                    <h3 className="text-lg font-bold text-slate-900 dark:text-white">Your proposal</h3>
+                    <p className="text-sm text-slate-700 dark:text-slate-300">
+                      No draft yet for this check. Ask the client these first — if answers look good, run the check again and your draft will be here.
+                    </p>
+                    <ul className="list-disc pl-5 space-y-1 text-sm text-slate-700 dark:text-slate-300">
+                      {unknownsToQuestions(result.unknowns, 3).map((q: string, i: number) => (
+                        <li key={i}>{q}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
                 {activeTab === 'proposal' && result.proposal && (
                   <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5 shadow-sm">
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">

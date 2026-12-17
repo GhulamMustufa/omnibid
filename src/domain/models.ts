@@ -149,6 +149,7 @@ export interface FitAnalysis {
   positiveMatches: string[]; // Evidence-backed matches
   missingRequirements: string[];
   redFlags: string[];
+  unknowns?: string[]; // Not asked in profile — unknown, not missing
   deterministicConstraintViolated?: boolean;
   violationReason?: string;
 }
@@ -156,6 +157,10 @@ export interface FitAnalysis {
 export interface EconomicAnalysis {
   status: 'OBSERVED' | 'ESTIMATED' | 'UNKNOWN';
   expectedValue: number;
+  budget?: number; // Stated fixed budget, when the job text/field gave one
+  currency?: string; // Non-USD currency code, amount not converted
+  estimatedHours?: number; // Rough hours behind the hourly estimate
+  rateBasis?: string; // Plain words: how the hourly figure was worked out
   budgetQuality: 'LOW' | 'FAIR' | 'GOOD' | 'EXCELLENT' | 'UNKNOWN';
   effectiveHourlyRate?: number;
   effortRisk: 'LOW' | 'MEDIUM' | 'HIGH';
@@ -188,6 +193,11 @@ export interface OpportunityDecision {
   };
   economics?: {
     status: 'OBSERVED' | 'ESTIMATED' | 'UNKNOWN';
+    budget?: number;
+    currency?: string;
+    expectedValue?: number;
+    estimatedHours?: number;
+    rateBasis?: string;
     effectiveHourlyRate?: number;
     estimatedEffort?: string;
     rationale: string;
