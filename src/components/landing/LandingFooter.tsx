@@ -27,9 +27,10 @@ export default function LandingFooter() {
             <div className="space-y-2">
               {[
                 { label: 'Analyzer', href: '/analyzer' },
+                { label: 'Upwork Scam Job Checker', href: '/upwork-scam-job-checker' },
+                { label: 'Freelance Job Checker', href: '/freelance-job-checker' },
+                { label: 'Freelance Job Red Flags', href: '/freelance-job-red-flags' },
                 { label: 'AI Benchmarks', href: '/evals' },
-                { label: 'How It Works', href: '#how-it-works' },
-                { label: 'Why OmniBid', href: '#why-omnibid' },
               ].map((l) => (
                 <div key={l.label}>
                   <Link href={l.href} className="text-sm text-slate-600 hover:text-slate-900 dark:text-slate-500 dark:hover:text-slate-300 transition-colors">
