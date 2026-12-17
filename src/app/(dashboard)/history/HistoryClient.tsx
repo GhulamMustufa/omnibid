@@ -33,6 +33,17 @@ export default function HistoryClient({ initialData }: { initialData: Opportunit
   const [isLoading] = useState(false);
   const [error] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const [verdict, setVerdict] = useState<'ALL' | 'APPLY' | 'MAYBE' | 'SKIP'>('ALL');
+  const [visibleCount, setVisibleCount] = useState(10);
+
+  const filtered = opportunities.filter((opp) => {
+    const rec = opp.decision?.recommendation || 'PENDING';
+    const matchesVerdict = verdict === 'ALL' || rec === verdict;
+    const matchesSearch = (opp.jobPosting?.title || '').toLowerCase().includes(search.trim().toLowerCase());
+    return matchesVerdict && matchesSearch;
+  });
+  const visible = filtered.slice(0, visibleCount);
   const [isArchiving, setIsArchiving] = useState<string | null>(null);
 
 
@@ -67,15 +78,15 @@ export default function HistoryClient({ initialData }: { initialData: Opportunit
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white dark:bg-slate-900/80 p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-xl backdrop-blur-md">
           <div className="space-y-1">
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Opportunity History
+              My checks
             </h1>
             <p className="text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
-              Track your triage pipeline and review past analyses.
+              Every job you checked, in one place.
             </p>
           </div>
           <div className="flex items-center gap-3">
             <div className="bg-slate-100 dark:bg-slate-800 px-4 py-2 rounded-xl text-sm font-bold text-slate-700 dark:text-slate-300">
-              Total Analyzed: {opportunities.length}
+              {opportunities.length} checks
             </div>
           </div>
         </div>
@@ -83,6 +94,30 @@ export default function HistoryClient({ initialData }: { initialData: Opportunit
         {error && (
           <div className="bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 p-4 rounded-xl text-sm font-medium border border-red-200 dark:border-red-500/20">
             ⚠️ {error}
+          </div>
+        )}
+
+        {opportunities.length > 0 && (
+          <div className="flex flex-col sm:flex-row gap-3">
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => { setSearch(e.target.value); setVisibleCount(10); }}
+              placeholder="Search your checks…"
+              className="flex-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-slate-900 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:border-warning"
+            />
+            <div className="flex gap-1.5">
+              {(['ALL', 'APPLY', 'MAYBE', 'SKIP'] as const).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  onClick={() => { setVerdict(v); setVisibleCount(10); }}
+                  className={`px-3 py-2 rounded-xl text-xs font-bold border min-h-[40px] ${verdict === v ? 'bg-warning text-slate-950 border-warning' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800'}`}
+                >
+                  {v === 'ALL' ? 'All' : v}
+                </button>
+              ))}
+            </div>
           </div>
         )}
 
@@ -95,14 +130,14 @@ export default function HistoryClient({ initialData }: { initialData: Opportunit
         ) : opportunities.length === 0 ? (
           <div className="bg-slate-100/50 dark:bg-slate-900/30 border border-slate-200/50 dark:border-slate-800/50 rounded-3xl p-12 text-center flex flex-col items-center justify-center min-h-[400px]">
             <span className="text-4xl mb-4 grayscale opacity-50">📂</span>
-            <h3 className="text-xl font-bold text-slate-600 dark:text-slate-300 mb-2">No History Yet</h3>
+            <h3 className="text-xl font-bold text-slate-600 dark:text-slate-300 mb-2">No checks yet</h3>
             <p className="text-slate-500 dark:text-slate-500 max-w-sm text-sm">
-              Jobs you analyze will appear here so you can track them over time.
+              Jobs you check will appear here.
             </p>
           </div>
         ) : (
           <div className="space-y-4">
-            {opportunities.map((opp) => {
+            {visible.map((opp) => {
               const rec = opp.decision?.recommendation || 'PENDING';
               const isExpanded = expandedId === opp.id;
               
@@ -150,26 +185,26 @@ export default function HistoryClient({ initialData }: { initialData: Opportunit
                     <div className="px-5 pb-5 pt-2 border-t border-slate-100 dark:border-slate-800/50 bg-slate-50/50 dark:bg-slate-900/50">
                       <div className="space-y-3">
                         <div>
-                          <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">AI Rationale</span>
+                          <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Why</span>
                           <p className="text-sm text-slate-700 dark:text-slate-300 mt-1">
                             {opp.decision?.reason || 'No reasoning available.'}
                           </p>
                         </div>
                         {opp.decision?.confidence && (
                           <div className="text-xs text-slate-500">
-                            Agent Confidence: {Math.round(opp.decision.confidence * 100)}%
+                            Confidence: {Math.round(opp.decision.confidence * 100)}%
                           </div>
                         )}
                         {opp.proposal?.content ? (
                           <div className="pt-2">
-                            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Generated Proposal</span>
+                            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Proposal draft</span>
                             <div className="mt-2 text-sm text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 whitespace-pre-wrap font-mono">
                               {opp.proposal.content}
                             </div>
                           </div>
                         ) : (
                           <div className="pt-2">
-                            <span className="text-xs text-slate-400 italic">No proposal generated for this opportunity.</span>
+                            <span className="text-xs text-slate-400 italic">No proposal for this job.</span>
                           </div>
                         )}
                         <div className="pt-4 pb-2">
@@ -177,7 +212,7 @@ export default function HistoryClient({ initialData }: { initialData: Opportunit
                             href={`/traces/${opp.id}`}
                             className="inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-xl hover:bg-blue-700 transition-colors"
                           >
-                            View Full Trace Details
+                            How we decided
                           </Link>
                         </div>
                       </div>
@@ -186,6 +221,20 @@ export default function HistoryClient({ initialData }: { initialData: Opportunit
                 </div>
               );
             })}
+            {filtered.length === 0 && (
+              <p className="text-center text-sm text-slate-500 dark:text-slate-400 py-8">No checks match. Try a different search.</p>
+            )}
+            {filtered.length > visibleCount && (
+              <div className="text-center pt-2">
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((c) => c + 10)}
+                  className="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                >
+                  See more ({filtered.length - visibleCount} left)
+                </button>
+              </div>
+            )}
           </div>
         )}
       </main>

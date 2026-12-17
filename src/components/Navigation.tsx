@@ -54,11 +54,8 @@ export default function Navigation() {
                 Pricing
               </Link>
               <Show when="signed-in">
-                <Link href="/dashboard" className={navItemClass(pathname.startsWith('/dashboard'))}>
-                  Dashboard
-                </Link>
-                <Link href="/history" className={navItemClass(pathname.startsWith('/history'))}>
-                  History
+                <Link href="/history" className={navItemClass(pathname.startsWith('/history') || pathname.startsWith('/dashboard'))}>
+                  My checks
                 </Link>
                 <Link href="/profile" className={navItemClass(pathname.startsWith('/profile'))}>
                   Profile
@@ -127,11 +124,8 @@ export default function Navigation() {
               Pricing
             </Link>
             <Show when="signed-in">
-              <Link href="/dashboard" onClick={() => setMenuOpen(false)} className={mobileNavItemClass(pathname.startsWith('/dashboard'))}>
-                Dashboard
-              </Link>
-              <Link href="/history" onClick={() => setMenuOpen(false)} className={mobileNavItemClass(pathname.startsWith('/history'))}>
-                History
+              <Link href="/history" onClick={() => setMenuOpen(false)} className={mobileNavItemClass(pathname.startsWith('/history') || pathname.startsWith('/dashboard'))}>
+                My checks
               </Link>
               <Link href="/profile" onClick={() => setMenuOpen(false)} className={mobileNavItemClass(pathname.startsWith('/profile'))}>
                 Profile

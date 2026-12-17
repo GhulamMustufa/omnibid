@@ -28,7 +28,13 @@ export async function GET() {
       for (const file of files) {
         try {
           const content = JSON.parse(fs.readFileSync(path.join(resultsDir, file), 'utf8'));
-          if (content.summary && content.summary.successfulRuns > 0) {
+          // Only the report run on this exact dataset (28 cases) — older
+          // 30-case runs and partial runs must not be mixed into these numbers.
+          if (
+            content.summary &&
+            content.summary.successfulRuns === rawDataset.length &&
+            typeof content.summary.accuracy === 'number'
+          ) {
             latestResultData = content;
             latestTimestamp = file.replace('eval-', '').replace('.json', '');
             break;
@@ -97,8 +103,10 @@ export async function GET() {
     const evaluatedCases = benchmarkCases.filter((c: any) => c.actualRecommendation !== 'PENDING').length;
     const exactMatches = benchmarkCases.filter((c: any) => c.alignment === 'EXACT_MATCH').length;
     const conservativeReviews = benchmarkCases.filter((c: any) => c.alignment === 'CONSERVATIVE_REVIEW').length;
-    const excludedTechCases = benchmarkCases.filter((c: any) => c.category === 'poor_technical_match');
+    const excludedTechCases = benchmarkCases.filter((c: any) => c.category === 'excluded_technology');
     const excludedTechSkipped = excludedTechCases.filter((c: any) => c.actualRecommendation === 'SKIP').length;
+    const scamCases = benchmarkCases.filter((c: any) => c.category === 'scam_detection');
+    const scamSkipped = scamCases.filter((c: any) => c.actualRecommendation === 'SKIP').length;
 
     return NextResponse.json({
       success: true,
@@ -109,13 +117,14 @@ export async function GET() {
         exactMatches,
         conservativeReviews,
         guardrails: {
-          excludedTechAccuracy: excludedTechCases.length > 0 ? (excludedTechSkipped / excludedTechCases.length) * 100 : 100,
-          scamDetectionAccuracy: 100,
+          excludedTechAccuracy: excludedTechCases.length > 0 ? (excludedTechSkipped / excludedTechCases.length) * 100 : null,
+          scamDetectionAccuracy: scamCases.length > 0 ? (scamSkipped / scamCases.length) * 100 : null,
         },
-        avgLatencyMs: latestResultData?.summary?.avgLatencyMs || 8469,
-        f1Score: latestResultData?.summary?.f1 || 0.25,
-        precision: latestResultData?.summary?.precision || 0.33,
-        recall: latestResultData?.summary?.recall || 0.20,
+        avgLatencyMs: latestResultData?.summary?.avgLatencyMs ?? null,
+        accuracy: latestResultData?.summary?.accuracy ?? null,
+        f1Score: latestResultData?.summary?.f1 ?? null,
+        precision: latestResultData?.summary?.precision ?? null,
+        recall: latestResultData?.summary?.recall ?? null,
       },
       cases: benchmarkCases,
     });

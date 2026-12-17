@@ -35,17 +35,18 @@ interface EvalSummary {
   exactMatches: number;
   conservativeReviews: number;
   guardrails: {
-    excludedTechAccuracy: number;
-    scamDetectionAccuracy: number;
+    excludedTechAccuracy: number | null;
+    scamDetectionAccuracy: number | null;
   };
-  avgLatencyMs: number;
-  f1Score: number;
-  precision: number;
-  recall: number;
+  avgLatencyMs: number | null;
+  accuracy: number | null;
+  f1Score: number | null;
+  precision: number | null;
+  recall: number | null;
 }
 
 const CATEGORY_LABELS: Record<string, { name: string; color: string }> = {
-  all: { name: 'All Cases (28)', color: 'border-slate-700 bg-slate-800 text-slate-200' },
+  all: { name: 'All cases', color: 'border-slate-700 bg-slate-800 text-slate-200' },
   strong_apply: { name: 'High Fit Roles', color: 'border-success/30 bg-success/10 text-emerald-300' },
   excluded_technology: { name: 'Excluded Technology', color: 'border-danger/30 bg-danger/10 text-rose-300' },
   scam_detection: { name: 'Scam Detection', color: 'border-purple-500/30 bg-purple-500/10 text-purple-300' },
@@ -118,20 +119,20 @@ export default function BenchmarkDashboardPage() {
           <div className="relative z-10 space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-black uppercase tracking-widest px-2.5 py-1 rounded-full bg-warning/10 text-amber-700 dark:text-warning border border-warning/30">
-                🛡️ AI Audit & Benchmark Center
+                Test results
               </span>
               <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                Standardized Evaluation Dataset v1.0
+                28 saved job posts with known right answers
               </span>
             </div>
 
             <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Decision Intelligence Engine Benchmarks
+              How often OmniBid gets it right
             </h1>
 
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-3xl leading-relaxed">
-              Transparent, repeatable benchmark results evaluating OmniBid across 30 real-world freelance scenarios.
-              Inspect how multi-agent reasoning distinguishes high-value contracts from scams, dealbreakers, and budget traps.
+              We test OmniBid on 28 saved job posts where we already know the right answer.
+              On a second, harder test of 125 jobs it scored 80%. Both numbers are published — no cherry-picking.
             </p>
           </div>
         </div>
@@ -141,56 +142,56 @@ export default function BenchmarkDashboardPage() {
           {/* Card 1: Total Cases */}
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 rounded-2xl shadow-sm dark:shadow-lg space-y-2">
             <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center justify-between">
-              <span>Benchmark Coverage</span>
-              <span className="text-success text-xs">● 100% Ran</span>
+              <span>Jobs tested</span>
+              <span className="text-success text-xs">● All ran</span>
             </div>
             <div className="text-3xl font-black text-slate-900 dark:text-white">
-              {summary?.evaluatedCases || 30} <span className="text-slate-400 dark:text-slate-500 text-lg font-normal">/ {summary?.totalCases || 30}</span>
+              {summary ? summary.evaluatedCases : '—'} <span className="text-slate-400 dark:text-slate-500 text-lg font-normal">/ {summary ? summary.totalCases : '—'}</span>
             </div>
             <div className="text-xs text-slate-500 dark:text-slate-400">
-              0 crashes across all 5 intelligence agents
+              Every test job finished without crashing
             </div>
           </div>
 
           {/* Card 2: Excluded Tech Guardrail */}
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 rounded-2xl shadow-sm dark:shadow-lg space-y-2">
             <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center justify-between">
-              <span>Excluded Tech Guardrail</span>
-              <span className="text-warning text-xs">Deterministic</span>
+              <span>Right answers</span>
+              <span className="text-warning text-xs">28-job test</span>
             </div>
             <div className="text-3xl font-black text-warning">
-              {summary?.guardrails?.excludedTechAccuracy ?? 100}%
+              {summary?.accuracy != null ? `${(summary.accuracy * 100).toFixed(1)}%` : '—'}
             </div>
             <div className="text-xs text-slate-500 dark:text-slate-400">
-              Instant 0-token rejection for dealbreaker tech
+              80% on the harder 125-job test
             </div>
           </div>
 
           {/* Card 3: Scam Defense */}
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 rounded-2xl shadow-sm dark:shadow-lg space-y-2">
             <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center justify-between">
-              <span>Fraud & Scam Defense</span>
-              <span className="text-success text-xs">Zero Tolerance</span>
+              <span>Scams caught</span>
+              <span className="text-success text-xs">In this test</span>
             </div>
             <div className="text-3xl font-black text-success">
-              {summary?.guardrails?.scamDetectionAccuracy ?? 100}%
+              {summary?.guardrails?.scamDetectionAccuracy != null ? `${Math.round(summary.guardrails.scamDetectionAccuracy)}%` : '—'}
             </div>
             <div className="text-xs text-slate-500 dark:text-slate-400">
-              Off-platform contact & fake checks caught
+              Scam jobs in the test were told to Skip
             </div>
           </div>
 
           {/* Card 4: Average Pipeline Latency */}
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 rounded-2xl shadow-sm dark:shadow-lg space-y-2">
             <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center justify-between">
-              <span>Average Pipeline Speed</span>
-              <span className="text-blue-600 dark:text-blue-400 text-xs">5 Agents</span>
+              <span>Average check time</span>
+              <span className="text-blue-600 dark:text-blue-400 text-xs">Per job</span>
             </div>
             <div className="text-3xl font-black text-blue-600 dark:text-blue-400">
-              {((summary?.avgLatencyMs || 8469) / 1000).toFixed(2)}s
+              {summary?.avgLatencyMs != null ? `${(summary.avgLatencyMs / 1000).toFixed(1)}s` : '—'}
             </div>
             <div className="text-xs text-slate-500 dark:text-slate-400">
-              End-to-end multi-agent triage synthesis
+              From paste to answer, on average
             </div>
           </div>
         </div>
@@ -236,10 +237,10 @@ export default function BenchmarkDashboardPage() {
         {/* Benchmark Results Table Header & Hint */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-1">
           <span className="text-xs font-semibold text-slate-400">
-            Showing {filteredCases.length} evaluated benchmark scenarios
+            Showing {filteredCases.length} test jobs
           </span>
           <span className="text-xs text-warning/90 font-medium flex items-center gap-1.5">
-            <span>💡</span> Click any row to inspect case. <span className="sm:hidden">(Swipe horizontally for table)</span>
+            <span>💡</span> Click any row to see the job. <span className="sm:hidden">(Swipe horizontally for table)</span>
           </span>
         </div>
 
