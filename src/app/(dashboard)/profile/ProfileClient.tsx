@@ -97,19 +97,84 @@ export default function ProfileClient({ initialProfile, isFallback }: { initialP
             <div>
               <h3 className="font-bold text-sm">This is a sample profile, not yours yet.</h3>
               <p className="text-xs mt-1 opacity-90">
-                Change the fields to your real skills and pay, then click <b>Save Profile</b>. Checks will then match you.
+                Change the fields to your real skills and pay, then click <b>Save my answers</b>. Checks will then match you.
               </p>
             </div>
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-8">
+          {/* SKILLS & CONSTRAINTS */}
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-8 shadow-sm">
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-6">1. Your main skills · 3. Jobs you never want</h2>
+            <div className="grid grid-cols-1 gap-6">
+              <div className="space-y-2">
+                <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between">
+                  1. Your main skills
+                  <span className="text-xs font-normal text-slate-500">Separate with commas</span>
+                </label>
+                <textarea 
+                  name="primarySkills" value={formData.primarySkills} onChange={handleChange} rows={2}
+                  className="w-full px-4 py-2.5 rounded-xl border border-success/30 bg-emerald-50/50 dark:bg-success/5 text-slate-900 dark:text-white text-base sm:text-sm focus:ring-2 focus:ring-success/50 outline-none transition-all resize-none"
+                  placeholder="e.g. React, Next.js, TypeScript, PostgreSQL, AI Integration..."
+                />
+                <p className="text-xs text-slate-500">The skills you do best. Example: React, TypeScript, Node.js.</p>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between">
+                  3. Jobs you never want
+                  <span className="text-xs font-normal text-slate-500">Separate with commas</span>
+                </label>
+                <textarea 
+                  name="excludedTechnologies" value={formData.excludedTechnologies} onChange={handleChange} rows={2}
+                  className="w-full px-4 py-2.5 rounded-xl border border-danger/30 bg-rose-50/50 dark:bg-danger/5 text-slate-900 dark:text-white text-base sm:text-sm focus:ring-2 focus:ring-danger/50 outline-none transition-all resize-none"
+                  placeholder="e.g. PHP, WordPress, Magento, Web3..."
+                />
+                <p className="text-xs text-slate-500">If a job needs these, OmniBid will say Skip.</p>
+              </div>
+            </div>
+          </div>
+
+          {/* ECONOMICS & EXPERIENCE */}
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-8 shadow-sm">
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-6">2. Your pay</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+              <div className="space-y-2">
+                <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Years of work</label>
+                <input 
+                  type="number" name="experienceYears" value={formData.experienceYears} onChange={handleChange} min="0"
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-base sm:text-sm focus:ring-2 focus:ring-warning/50 outline-none transition-all"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Pay per hour you want ($)</label>
+                <input 
+                  type="number" name="targetHourlyRate" value={formData.targetHourlyRate} onChange={handleChange} min="0"
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-base sm:text-sm focus:ring-2 focus:ring-warning/50 outline-none transition-all"
+                  placeholder="e.g. 85"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Lowest pay you accept for one job ($)</label>
+                <input 
+                  type="number" name="minProjectBudget" value={formData.minProjectBudget} onChange={handleChange} min="0"
+                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-base sm:text-sm focus:ring-2 focus:ring-warning/50 outline-none transition-all"
+                  placeholder="e.g. 1000 for one job (not per hour)"
+                />
+              </div>
+            </div>
+            <p className="mt-4 text-xs text-slate-500">
+              OmniBid uses these numbers to check if pay is fair for you. A job below your lowest pay will be Skip.
+            </p>
+          </div>
+
           {/* PERSONAL INFO */}
           <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-8 shadow-sm">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-6">Personal Details</h2>
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-6">More about you (optional)</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
               <div className="space-y-2">
-                <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Display Name</label>
+                <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Your name</label>
                 <input 
                   type="text" name="name" value={formData.name} onChange={handleChange}
                   className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-base sm:text-sm focus:ring-2 focus:ring-warning/50 outline-none transition-all"
@@ -118,7 +183,7 @@ export default function ProfileClient({ initialProfile, isFallback }: { initialP
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Professional Headline</label>
+                <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Job title</label>
                 <input 
                   type="text" name="headline" value={formData.headline} onChange={handleChange}
                   className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-base sm:text-sm focus:ring-2 focus:ring-warning/50 outline-none transition-all"
@@ -126,77 +191,12 @@ export default function ProfileClient({ initialProfile, isFallback }: { initialP
                 />
               </div>
               <div className="space-y-2 sm:col-span-2">
-                <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Bio</label>
+                <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">About you</label>
                 <textarea 
                   name="bio" value={formData.bio} onChange={handleChange} rows={3}
                   className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-base sm:text-sm focus:ring-2 focus:ring-warning/50 outline-none transition-all resize-none"
                   placeholder="A short overview of your background and goals..."
                 />
-              </div>
-            </div>
-          </div>
-
-          {/* ECONOMICS & EXPERIENCE */}
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-8 shadow-sm">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-6">Economics & Experience</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
-              <div className="space-y-2">
-                <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Years of Experience</label>
-                <input 
-                  type="number" name="experienceYears" value={formData.experienceYears} onChange={handleChange} min="0"
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-base sm:text-sm focus:ring-2 focus:ring-warning/50 outline-none transition-all"
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Target Hourly Rate ($)</label>
-                <input 
-                  type="number" name="targetHourlyRate" value={formData.targetHourlyRate} onChange={handleChange} min="0"
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-base sm:text-sm focus:ring-2 focus:ring-warning/50 outline-none transition-all"
-                  placeholder="e.g. 85"
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Minimum Project Budget ($)</label>
-                <input 
-                  type="number" name="minProjectBudget" value={formData.minProjectBudget} onChange={handleChange} min="0"
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-base sm:text-sm focus:ring-2 focus:ring-warning/50 outline-none transition-all"
-                  placeholder="e.g. 1000"
-                />
-              </div>
-            </div>
-            <p className="mt-4 text-xs text-slate-500">
-              OmniBid uses these numbers to evaluate if a job is economically viable. If a job&apos;s budget is strictly below your minimum floor, it will trigger a deterministic SKIP.
-            </p>
-          </div>
-
-          {/* SKILLS & CONSTRAINTS */}
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-8 shadow-sm">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-6">Skills & Constraints</h2>
-            <div className="grid grid-cols-1 gap-6">
-              <div className="space-y-2">
-                <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between">
-                  Primary Skills
-                  <span className="text-xs font-normal text-slate-500">Comma-separated</span>
-                </label>
-                <textarea 
-                  name="primarySkills" value={formData.primarySkills} onChange={handleChange} rows={2}
-                  className="w-full px-4 py-2.5 rounded-xl border border-success/30 bg-emerald-50/50 dark:bg-success/5 text-slate-900 dark:text-white text-base sm:text-sm focus:ring-2 focus:ring-success/50 outline-none transition-all resize-none"
-                  placeholder="e.g. React, Next.js, TypeScript, PostgreSQL, AI Integration..."
-                />
-                <p className="text-xs text-slate-500">The core technologies you are an expert in.</p>
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between">
-                  Excluded Technologies & Dealbreakers
-                  <span className="text-xs font-normal text-slate-500">Comma-separated</span>
-                </label>
-                <textarea 
-                  name="excludedTechnologies" value={formData.excludedTechnologies} onChange={handleChange} rows={2}
-                  className="w-full px-4 py-2.5 rounded-xl border border-danger/30 bg-rose-50/50 dark:bg-danger/5 text-slate-900 dark:text-white text-base sm:text-sm focus:ring-2 focus:ring-danger/50 outline-none transition-all resize-none"
-                  placeholder="e.g. PHP, WordPress, Magento, Web3..."
-                />
-                <p className="text-xs text-slate-500">If OmniBid detects these in a job posting, it will automatically flag the job as a SKIP.</p>
               </div>
             </div>
           </div>
@@ -214,10 +214,10 @@ export default function ProfileClient({ initialProfile, isFallback }: { initialP
               <button
                 type="submit"
                 disabled={saving}
-                className="w-full sm:w-auto min-h-[44px] justify-center px-6 py-3 rounded-xl bg-warning hover:bg-warning text-slate-950 font-bold shadow-lg shadow-warning/20 transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full sm:w-auto min-h-[44px] justify-center px-6 py-3 rounded-xl bg-warning hover:bg-warning text-slate-950 font-bold transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : <Save className="w-5 h-5" />}
-                Save Profile
+                Save my answers
               </button>
             ) : (
               <SignInButton mode="modal" fallbackRedirectUrl="/profile">

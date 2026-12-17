@@ -162,7 +162,7 @@ export default async function TraceDetailPage({ params }: { params: { id: string
             &larr; Back to Dashboard
           </Link>
           <Link href="/analyzer" className="text-warning hover:underline text-sm font-semibold">
-            ⚡ Analyze Another Job →
+             Analyze Another Job →
           </Link>
         </div>
 

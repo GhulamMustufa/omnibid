@@ -76,7 +76,7 @@ export default async function DashboardOverview() {
               href="/analyzer"
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-warning hover:bg-warning text-slate-950 font-semibold text-sm shadow-sm transition-all"
             >
-              <span>⚡</span>
+              <span></span>
               <span>Analyze New Job</span>
             </Link>
           </div>
@@ -134,7 +134,7 @@ export default async function DashboardOverview() {
                           href="/analyzer"
                           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-warning text-slate-950 font-semibold text-xs shadow-sm hover:bg-warning transition"
                         >
-                          <span>⚡</span> Try Manual Job Analyzer
+                          <span></span> Try Manual Job Analyzer
                         </Link>
                       </div>
                     </td>
