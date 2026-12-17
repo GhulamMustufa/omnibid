@@ -430,7 +430,7 @@ export default function ProposalReviewEditor({
                   Regenerating...
                 </>
               ) : (
-                '⚡ Regenerate'
+                ' Regenerate'
               )}
             </button>
           </div>

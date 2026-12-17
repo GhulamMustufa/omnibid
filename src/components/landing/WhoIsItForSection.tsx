@@ -11,7 +11,7 @@ export default function WhoIsItForSection() {
       description: 'Quickly identify opportunities where your expertise is genuinely relevant — not just keyword-matched.',
     },
     {
-      icon: '⚡',
+      icon: '',
       title: 'High-Volume Freelancers',
       description: 'Process more opportunities in less time without applying blindly. Your time-to-decision drops dramatically.',
     },
