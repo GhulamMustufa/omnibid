@@ -27,61 +27,55 @@ const PLANS: PricingPlan[] = [
   {
     id: 'free',
     name: 'Free Starter',
-    description: 'Test the intelligence engine and experience instant scam & fit decisions.',
+    description: 'See a sample result, then sign in for real checks against your profile.',
     monthlyPrice: 0,
     annualPrice: 0,
-    ctaText: 'Start Free — No Card Needed',
+    ctaText: 'See a sample result',
     ctaHref: '/analyzer',
     features: [
-      { text: '10 Job Triage Analyses / month', included: true },
+      { text: 'Sample result without an account', included: true },
       { text: '1 Freelancer Profile (Skills & Rate Floor)', included: true },
       { text: 'Sub-5ms Scam & Dealbreaker Defense', included: true },
-      { text: '3 Sample Grounded Proposal Drafts', included: true },
+      { text: 'Proposal draft after a real check', included: true },
       { text: 'Preserved UNKNOWN Variable Scoring', included: true },
       { text: 'Full Human-in-the-Loop Proposal Editor', included: true },
       { text: 'Unlimited Triage Volume', included: false },
-      { text: 'Multi-Job Email Digest Ingestion', included: false },
-      { text: 'Multi-Profile Agency Switching', included: false },
+      { text: 'Paid-plan features below (planned)', included: false },
     ],
   },
   {
     id: 'pro',
     name: 'Freelancer Pro',
-    badge: 'MOST POPULAR',
+    badge: 'PLANNED — WAITLIST',
     popular: true,
     description: 'For active software freelancers who want to win better contracts and stop wasting Connects.',
     monthlyPrice: 19,
     annualPrice: 15,
-    ctaText: 'Get Freelancer Pro',
+    ctaText: 'Join the Pro waitlist',
     polarPlanId: 'polar_pro_monthly',
     features: [
-      { text: 'Unlimited Job Triage Analyses', included: true, highlight: true },
+      { text: 'Higher check limits (planned)', included: true, highlight: true },
       { text: '1 Active Freelancer Profile + Snapshots', included: true },
       { text: 'Full Grounded Proposal Engine', included: true, highlight: true },
       { text: 'Anti-Hallucination Claim Verification', included: true, highlight: true },
       { text: 'Revision History & Side-by-Side Diff', included: true },
       { text: 'Custom Banned Tech & Minimum Budget Floor', included: true },
-      { text: 'Multi-Job Email Digest Ingestion', included: true },
       { text: 'Private Opportunity History & Telemetry', included: true },
       { text: 'Priority AI Model Routing & Speed', included: true },
-      { text: 'Multi-Seat Team Accounts', included: false },
     ],
   },
   {
     id: 'agency',
     name: 'Agency & Studio',
-    badge: 'MULTI-SEAT',
+    badge: 'PLANNED — WAITLIST',
     description: 'For boutique dev shops, agency owners, and power bidding teams.',
     monthlyPrice: 59,
     annualPrice: 49,
-    ctaText: 'Get Agency Tier',
+    ctaText: 'Join the Agency waitlist',
     polarPlanId: 'polar_agency_monthly',
     features: [
       { text: 'Everything in Freelancer Pro', included: true, highlight: true },
-      { text: 'Up to 5 Specialized Freelancer Profiles', included: true, highlight: true },
-      { text: 'Up to 3 Team / Bidding Assistant Seats', included: true },
-      { text: 'Direct MCP Platform Integration', included: true, highlight: true },
-      { text: 'Client Intelligence CRM (Notes & Blacklist)', included: true },
+      { text: 'Multiple freelancer profiles (planned)', included: true, highlight: true },
       { text: 'Custom Proposal Guidance Presets', included: true },
       { text: 'Dedicated Slack / Priority Support', included: true },
       { text: 'Early Access to New Model Adapters', included: true },
@@ -116,7 +110,10 @@ export default function PricingSection() {
 
   const handleEarlyAccessSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!emailInput.trim()) return;
+    if (!emailInput.trim() || !activeModalPlan) return;
+    const subject = encodeURIComponent(`OmniBid waitlist: ${activeModalPlan.name}`);
+    const body = encodeURIComponent(`Please add ${emailInput.trim()} to the ${activeModalPlan.name} waitlist.`);
+    window.location.href = `mailto:ghulammustafa.mf@gmail.com?subject=${subject}&body=${body}`;
     setSubmitted(true);
   };
 
@@ -138,7 +135,7 @@ export default function PricingSection() {
             <span className="text-warning">Stop burning Connects on bad jobs.</span>
           </h2>
           <p className="text-slate-600 dark:text-slate-400 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
-            Start for free today. Upgrade when you are ready to evaluate unlimited opportunities and draft verified proposals with zero hallucinations.
+            Paid plans are planned pricing and are not for sale yet. Join the waitlist and we will email you when they open. No result is perfect — OmniBid shows its reasons so you can decide.
           </p>
 
           {/* Monthly / Annual Billing Toggle */}
@@ -167,7 +164,7 @@ export default function PricingSection() {
               >
                 <span>Annual Billing</span>
                 <span className="px-1.5 py-0.5 rounded text-[10px] font-extrabold uppercase bg-emerald-600 text-white">
-                  Save 25%
+                  Save about 17–21%
                 </span>
               </button>
             </div>
@@ -221,12 +218,12 @@ export default function PricingSection() {
                     </div>
                     {isAnnual && price > 0 && (
                       <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 mt-1 block">
-                        Billed annually (${price * 12}/year) · 2 months free
+                        Planned annual price (${price * 12}/year)
                       </span>
                     )}
                     {price === 0 && (
                       <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-1 block">
-                        Free forever · No credit card required
+                        No credit card required
                       </span>
                     )}
                   </div>
@@ -297,17 +294,17 @@ export default function PricingSection() {
               <span>💡</span> The Math on Upwork Connects
             </span>
             <h4 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
-              Why Freelancer Pro pays for itself in your first week.
+              Why checking before you apply can save Connects.
             </h4>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl leading-relaxed">
-              Applying to a job on Upwork costs between 8 to 16 Connects (~$1.50 to $2.40 per application). If OmniBid prevents you from bidding on just 10 bad jobs or scams a month, you save over $20 in raw cash — more than the cost of the entire subscription.
+              Applying to a job on Upwork costs between 8 to 16 Connects (~$1.50 to $2.40 per application). If OmniBid prevents you from bidding on just 10 bad jobs or scams a month, you can save real money before spending on applications.
             </p>
           </div>
           <Link
             href="/analyzer"
             className="px-6 py-3 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-bold text-xs sm:text-sm whitespace-nowrap hover:bg-slate-800 dark:hover:bg-white transition-all shadow-sm shrink-0 min-h-[44px] flex items-center justify-center"
           >
-            Try Free in Analyzer →
+            See a sample result →
           </Link>
         </div>
 
@@ -331,26 +328,26 @@ export default function PricingSection() {
             <div className="space-y-2">
               <div className="flex items-center gap-2">
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border border-blue-300 dark:border-blue-800">
-                  ⚡ Powered by Polar.sh
+                  Waitlist — not checkout
                 </span>
                 <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
                   {activeModalPlan.name}
                 </span>
               </div>
               <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
-                Launch Access for {activeModalPlan.name}
+                Join the {activeModalPlan.name} waitlist
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                We are currently onboarding our initial cohort of early adopters via <strong>Polar.sh</strong>. Join today to lock in a lifetime <strong>20% discount</strong> and get immediate priority access.
+                This plan is <strong>not for sale yet</strong> and there is no checkout today. Send the pre-filled email and we will reply when it opens. Nothing is charged.
               </p>
             </div>
 
             {submitted ? (
               <div className="p-5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-center space-y-2">
                 <span className="text-2xl">🎉</span>
-                <h4 className="font-bold text-sm">You&apos;re on the Priority Access List!</h4>
+                <h4 className="font-bold text-sm">Almost done — send the email</h4>
                 <p className="text-xs opacity-90">
-                  We&apos;ve reserved your 20% lifetime discount for <strong>{emailInput}</strong>. You can continue using all platform features with full complimentary access in the meantime.
+                  Your email app should open with a waitlist message for <strong>{emailInput}</strong>. You are on the list only after you send it. No price is reserved.
                 </p>
                 <div className="pt-2">
                   <button
@@ -382,7 +379,7 @@ export default function PricingSection() {
                   type="submit"
                   className="w-full py-3.5 px-4 rounded-xl bg-warning hover:bg-warning/90 text-slate-950 font-black text-xs sm:text-sm transition-all shadow-md shadow-warning/20 flex items-center justify-center gap-2 min-h-[44px]"
                 >
-                  <span>Claim Early Access with 20% Off</span>
+                  <span>Email me onto the waitlist</span>
                   <span>→</span>
                 </button>
 
@@ -400,7 +397,7 @@ export default function PricingSection() {
 
             <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500">
               <span>✓ No credit card required today</span>
-              <span>✓ 100% money-back guarantee</span>
+              <span>✓ No payment today</span>
             </div>
 
           </div>
