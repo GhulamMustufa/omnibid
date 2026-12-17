@@ -1,4 +1,13 @@
-import { AIProviderConfig, AIProvider } from './provider';
+import { AIProviderConfig, AIProvider, filterConfiguredConfigs } from './provider';
+
+/** The only check-failure message users ever see. Detail stays in server logs. */
+export const USER_FACING_CHECK_ERROR = 'Check failed. Please try again in a minute.';
+
+/** Map any internal failure to the plain user-facing message. */
+export function toUserFacingCheckError(error?: unknown): string {
+  void error; // detail is for server logs only, never shown
+  return USER_FACING_CHECK_ERROR;
+}
 import { prisma } from '../lib/prisma';
 import { z } from 'zod';
 import { calculateCost } from './pricing';
@@ -69,6 +78,8 @@ export function classifyAIError(error: unknown): ClassifiedAIError {
     status === 401 ||
     status === 403 ||
     errStr.toLowerCase().includes('unauthorized') ||
+    errStr.toLowerCase().includes('api key is missing') ||
+    errStr.toLowerCase().includes('loadapikeyerror') ||
     errStr.toLowerCase().includes('invalid api key') ||
     errStr.toLowerCase().includes('forbidden')
   ) {
@@ -144,7 +155,18 @@ export class AgentExecutor {
         })
       : { primary: this.defaultConfig, fallbacks: [] };
 
-    const configsToTry = [routeDecision.primary, ...routeDecision.fallbacks];
+    // Never attempt a provider whose API key is not configured.
+    const configsToTry = filterConfiguredConfigs(
+      [routeDecision.primary, ...routeDecision.fallbacks].filter(
+        (c): c is AIProviderConfig => c !== null
+      )
+    );
+    if (configsToTry.length === 0) {
+      console.error(
+        `[AgentExecutor] ${agentName}: no AI provider has an API key configured; check cannot run.`
+      );
+      throw new Error(USER_FACING_CHECK_ERROR);
+    }
     let activeConfig = configsToTry[0];
 
     for (let configIndex = 0; configIndex < configsToTry.length; configIndex++) {
@@ -227,7 +249,11 @@ export class AgentExecutor {
     }
 
     if (!result) {
-      throw new Error(`Agent ${agentName} failed after ${retries} attempts across ${configsToTry.length} provider configurations. Final error: ${errorStr}`);
+      // Detail for server logs/telemetry only — users get the plain message.
+      console.error(
+        `[AgentExecutor] ${agentName} failed after ${retries} attempts across ${configsToTry.length} provider configurations. Final error: ${errorStr}`
+      );
+      throw new Error(USER_FACING_CHECK_ERROR);
     }
 
     return result;

@@ -1,4 +1,4 @@
-import { AIProviderConfig } from './provider';
+import { AIProviderConfig, filterConfiguredConfigs } from './provider';
 
 export enum TaskType {
   EXTRACTION = 'EXTRACTION',     // Fast, simple parsing
@@ -13,13 +13,34 @@ export interface RouteRequest {
 }
 
 export interface RouteDecision {
-  primary: AIProviderConfig;
+  /** Null when no provider has an API key configured. */
+  primary: AIProviderConfig | null;
   fallbacks: AIProviderConfig[];
 }
 
 export class ModelRouter {
   
-  static route(request: RouteRequest): RouteDecision {
+  static route(
+    request: RouteRequest,
+    env: Record<string, string | undefined> = process.env
+  ): RouteDecision {
+    const desired = ModelRouter.desiredRoute(request);
+    // Only providers with an API key present may be attempted. A missing-key
+    // provider is skipped entirely; the next configured fallback is promoted.
+    const configured = filterConfiguredConfigs(
+      [desired.primary, ...desired.fallbacks],
+      env
+    );
+    return {
+      primary: configured[0] ?? null,
+      fallbacks: configured.slice(1),
+    };
+  }
+
+  private static desiredRoute(request: RouteRequest): {
+    primary: AIProviderConfig;
+    fallbacks: AIProviderConfig[];
+  } {
     const costPref = request.costPreference || 'BALANCED';
     const complexity = request.complexity || 'LOW';
     

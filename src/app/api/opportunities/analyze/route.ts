@@ -208,11 +208,13 @@ export async function POST(req: NextRequest) {
       }
     });
   } catch (error: any) {
+    // Full detail in server logs only; users get a plain message, never
+    // agent names, provider configs, env var names, or internal errors.
     console.error('[API /api/opportunities/analyze] Error:', error);
     return NextResponse.json(
       {
         success: false,
-        error: error.message || 'An error occurred while processing the opportunity',
+        error: 'Check failed. Please try again in a minute.',
       },
       { status: 500 }
     );
