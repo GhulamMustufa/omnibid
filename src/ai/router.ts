@@ -25,12 +25,17 @@ export class ModelRouter {
     env: Record<string, string | undefined> = process.env
   ): RouteDecision {
     const desired = ModelRouter.desiredRoute(request);
+    // Google is always the last fallback: prod has its key configured, and
+    // one provider dying (e.g. OpenAI out of credits, 17 Dec 2026) must not
+    // kill the whole check when another configured provider can answer.
+    const withGoogleFallback: AIProviderConfig[] = [
+      desired.primary,
+      ...desired.fallbacks,
+      { provider: 'google', model: 'gemini-2.5-flash' },
+    ];
     // Only providers with an API key present may be attempted. A missing-key
     // provider is skipped entirely; the next configured fallback is promoted.
-    const configured = filterConfiguredConfigs(
-      [desired.primary, ...desired.fallbacks],
-      env
-    );
+    const configured = filterConfiguredConfigs(withGoogleFallback, env);
     return {
       primary: configured[0] ?? null,
       fallbacks: configured.slice(1),
