@@ -12,6 +12,8 @@ import {
   StructuredEvidenceItem
 } from '../../domain/models';
 import { TaskType } from '../../ai/router';
+import { dedupeUnknowns } from '../../lib/resultText';
+import { claimsBudgetUnstated } from '../../lib/jobBudget';
 
 export const DECISION_POLICY_VERSION = 'decision-policy@v1.1';
 export const PROMPT_SET_VERSION = 'omni-prompts@v1.1';
@@ -53,8 +55,12 @@ export class DecisionEngine {
     if (clientAnalysis.quality === 'UNKNOWN') {
       deterministicUnknowns.push('Client hiring history and reviews unavailable (evaluated from job text).');
     }
-    if (economicAnalysis.status !== 'OBSERVED') {
+    const budgetKnown = (budget !== undefined && budget > 0) || economicAnalysis.status === 'OBSERVED';
+    if (!budgetKnown) {
       deterministicUnknowns.push(`Job budget unstated (economic value estimated at ~$${economicAnalysis.expectedValue}).`);
+    }
+    if (fitAnalysis.unknowns?.length) {
+      deterministicUnknowns.push(...fitAnalysis.unknowns);
     }
     if (competitionAnalysis.biddingDifficulty === 'UNKNOWN' || competitionAnalysis.interviewIntensity === 'UNKNOWN') {
       deterministicUnknowns.push('Real-time competing proposal count and interview intensity unavailable.');
@@ -84,6 +90,11 @@ export class DecisionEngine {
         },
         economics: {
           status: economicAnalysis.status,
+          budget: economicAnalysis.budget ?? budget,
+          currency: economicAnalysis.currency,
+          expectedValue: economicAnalysis.expectedValue,
+          estimatedHours: economicAnalysis.estimatedHours,
+          rateBasis: economicAnalysis.rateBasis,
           effectiveHourlyRate: economicAnalysis.effectiveHourlyRate,
           rationale: economicAnalysis.rationale,
         },
@@ -232,8 +243,13 @@ export class DecisionEngine {
       complexity: 'HIGH'
     });
 
-    // Merge deterministic unknowns
-    const allUnknowns = Array.from(new Set([...deterministicUnknowns, ...(result.unknowns || [])]));
+    // Merge unknowns once each; drop stale "budget unstated" lines when
+    // the job text or field actually stated a budget.
+    const allUnknowns = dedupeUnknowns(
+      [...deterministicUnknowns, ...(result.unknowns || [])].filter(
+        (u) => !(budgetKnown && claimsBudgetUnstated(u))
+      )
+    );
 
     // Determine evidence sufficiency
     let missingDimensionsCount = 0;
@@ -320,7 +336,9 @@ export class DecisionEngine {
       reasons: result.reasons || [result.reason],
       positiveEvidence: result.positiveEvidence || fitAnalysis.positiveMatches,
       negativeEvidence: result.negativeEvidence || fitAnalysis.missingRequirements,
-      risks: result.risks || [],
+      risks: (result.risks || []).filter(
+        (r) => !(budgetKnown && claimsBudgetUnstated(r))
+      ),
       unknowns: allUnknowns,
       scores: {
         technicalFit,
@@ -335,6 +353,10 @@ export class DecisionEngine {
       },
       economics: {
         status: economicAnalysis.status,
+        budget: economicAnalysis.budget ?? budget,
+        expectedValue: economicAnalysis.expectedValue,
+        estimatedHours: economicAnalysis.estimatedHours,
+        rateBasis: economicAnalysis.rateBasis,
         effectiveHourlyRate: economicAnalysis.effectiveHourlyRate,
         estimatedEffort: economicAnalysis.effortRisk === 'LOW' ? '< 20 hrs' : (economicAnalysis.effortRisk === 'MEDIUM' ? '20-60 hrs' : '60+ hrs'),
         rationale: economicAnalysis.rationale,

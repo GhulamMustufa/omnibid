@@ -5,6 +5,7 @@ import { OpportunityPipeline } from '@/application/pipeline/OpportunityPipeline'
 import { Platform, NormalizedOpportunity, FreelancerProfile } from '@/domain/models';
 import { checkRateLimit } from '@/lib/rateLimit';
 import { resolveSkills } from '@/lib/profile';
+import { parseJobBudget } from '@/lib/jobBudget';
 
 const requestSchema = z.object({
   title: z.string().max(300, 'Title cannot exceed 300 characters').optional(),
@@ -117,6 +118,10 @@ export async function POST(req: NextRequest) {
 
     const platformId = `man-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
 
+    // Budget stated in the job text counts, even if the optional
+    // budget field was left empty. The filled field still wins.
+    const parsedBudget = parseJobBudget(data.description);
+
     const payload: NormalizedOpportunity = {
       platform: data.platform as Platform,
       platformId,
@@ -124,9 +129,9 @@ export async function POST(req: NextRequest) {
       description: data.description,
       postedAt: new Date(),
       skills: skillsList,
-      budget: data.budget ?? undefined,
-      hourlyMin: data.hourlyMin ?? undefined,
-      hourlyMax: data.hourlyMax ?? undefined,
+      budget: data.budget ?? parsedBudget.budget,
+      hourlyMin: data.hourlyMin ?? parsedBudget.hourlyMin,
+      hourlyMax: data.hourlyMax ?? parsedBudget.hourlyMax,
       client: data.client ? {
         platformId: `client-${platformId}`,
         name: data.client.name,

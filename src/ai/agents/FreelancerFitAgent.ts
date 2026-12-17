@@ -55,7 +55,8 @@ export class FreelancerFitAgent {
     1. The candidate profile above defines the STRICT CEILING of the freelancer's capabilities.
     2. NEVER invent, infer, or assume skills, technologies, years of experience, certifications, or past achievements not explicitly listed above.
     3. If the job requires a skill NOT in Verified Skills, it MUST be classified under 'missingRequirements', NOT positiveMatches.
-    4. Provide honest, conservative match scoring.
+    4. Industry/domain experience (e.g. fintech, healthcare) is NOT asked in the profile unless Preferred Industries lists it. Never call it missing and never lower the score for it — it is unknown, not a gap.
+    5. Score mainly on technical requirements: if every core technical requirement is in Verified Skills, score 80 or higher. Reserve 50-70 for real technical gaps.
     
     Freelancer Profile:
     ${profileSummary}
@@ -81,6 +82,19 @@ export class FreelancerFitAgent {
       complexity: 'HIGH'
     });
 
-    return result as FitAnalysis;
+    // Deterministic honesty: domain/industry experience was never asked in
+    // the profile, so it is unknown — not a missing requirement.
+    const domainPattern = /(fintech|healthcare|health care|banking|insurance|e-?commerce|logistics|real estate|education|domain|industry)[^.]{0,40}experience|experience[^.]{0,40}(fintech|healthcare|banking|insurance|domain|industry)/i;
+    const missing: string[] = [];
+    const unknowns: string[] = [];
+    for (const item of result.missingRequirements || []) {
+      if (domainPattern.test(item)) {
+        unknowns.push(`Domain experience was not asked in your profile, so it is unknown, not missing: ${item}`);
+      } else {
+        missing.push(item);
+      }
+    }
+
+    return { ...(result as FitAnalysis), missingRequirements: missing, unknowns };
   }
 }

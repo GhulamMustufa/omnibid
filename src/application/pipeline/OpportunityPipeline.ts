@@ -1,4 +1,5 @@
 import { resolveSkills } from '@/lib/profile';
+import { parseJobBudget } from '@/lib/jobBudget';
 import { prisma } from '../../lib/prisma';
 import { 
   OpportunityStatus, 
@@ -113,6 +114,12 @@ export class OpportunityPipeline {
       }
     }
 
+    // Budget stated in the job text counts when no field supplied it.
+    if (payload.budget === undefined && payload.hourlyMin === undefined && payload.hourlyMax === undefined) {
+      const parsed = parseJobBudget(payload.description);
+      payload = { ...payload, budget: parsed.budget, hourlyMin: parsed.hourlyMin, hourlyMax: parsed.hourlyMax };
+    }
+
     // 2. Ingest with profile snapshot (atomic transaction)
     const opp = await this.ingest(payload, activeProfile, options?.userId);
 
@@ -141,8 +148,9 @@ export class OpportunityPipeline {
       // 4. Multi-Agent Reasoning & Decision (atomic transaction for persistence)
       const { jobAnalysis, decision } = await this.analyzeAndScore(opp.id, activeProfile);
       
-      // 5. Downstream Proposal Generation (for APPLY or forced, atomic transaction)
-      if (decision?.recommendation === 'APPLY' || options?.forceProposal) {
+      // 5. Proposal draft for APPLY and MAYBE (MAYBE users still need a
+      // draft ready if the client answers well), or when forced.
+      if (decision?.recommendation === 'APPLY' || decision?.recommendation === 'MAYBE' || options?.forceProposal) {
         await this.generateProposal(opp.id, payload, jobAnalysis, activeProfile);
       }
 
@@ -268,7 +276,7 @@ export class OpportunityPipeline {
 
       await this.enrich(opportunityId, payload);
       const { jobAnalysis, decision } = await this.analyzeAndScore(opportunityId, activeProfile);
-      if (decision?.recommendation === 'APPLY') {
+      if (decision?.recommendation === 'APPLY' || decision?.recommendation === 'MAYBE') {
         await this.generateProposal(opportunityId, payload, jobAnalysis, activeProfile);
       }
     } catch (error: any) {
@@ -446,6 +454,12 @@ export class OpportunityPipeline {
     await this.logRun(id, PipelineStage.SCORE, PipelineStatus.PROCESSING);
     this.executor.setOpportunityContext(id);
 
+    // Older rows may have no stored budget even though the text states one.
+    const parsedBudget = parseJobBudget(opp.jobPosting.description);
+    const effectiveBudget = opp.jobPosting.budget ?? parsedBudget.budget;
+    const effectiveHourlyMin = opp.jobPosting.hourlyMin ?? parsedBudget.hourlyMin;
+    const effectiveHourlyMax = opp.jobPosting.hourlyMax ?? parsedBudget.hourlyMax;
+
     try {
       // 1. Parallel Independent Intelligence Agents
       const [jobAnalysis, clientAnalysis, competitionAnalysis] = await Promise.all([
@@ -453,8 +467,8 @@ export class OpportunityPipeline {
         this.clientAgent.analyze(opp.client?.profile, opp.jobPosting.description),
         this.competitionAgent.analyze(
           opp.jobPosting.jobInvitesSent ? { invites_sent: opp.jobPosting.jobInvitesSent, interviewing: opp.jobPosting.jobInterviewing } : undefined,
-          opp.jobPosting.budget ?? undefined, 
-          opp.jobPosting.hourlyMax ?? undefined
+          effectiveBudget,
+          effectiveHourlyMax
         )
       ]);
 
@@ -462,13 +476,20 @@ export class OpportunityPipeline {
       const [fitAnalysis, economicAnalysis] = await Promise.all([
         this.fitAgent.analyze(jobAnalysis, profile),
         this.economicAgent.analyze(
-          opp.jobPosting.budget ?? undefined, 
-          opp.jobPosting.hourlyMin ?? undefined, 
-          opp.jobPosting.hourlyMax ?? undefined, 
-          clientAnalysis, 
+          effectiveBudget,
+          effectiveHourlyMin,
+          effectiveHourlyMax,
+          clientAnalysis,
           competitionAnalysis,
           jobAnalysis,
-          profile
+          profile,
+          {
+            currency: parsedBudget.currency,
+            monthlySalary: parsedBudget.monthlySalary,
+            budgetMin: parsedBudget.budgetMin,
+            budgetMax: parsedBudget.budgetMax,
+            payType: parsedBudget.payType,
+          }
         )
       ]);
 
@@ -482,7 +503,7 @@ export class OpportunityPipeline {
         fitAnalysis,
         economicAnalysis,
         profile,
-        opp.jobPosting.budget ?? undefined
+        effectiveBudget
       );
 
       // 4. Save Score & Decision with enriched details in an ATOMIC PRISMA TRANSACTION
