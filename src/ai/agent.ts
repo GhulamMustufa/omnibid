@@ -42,7 +42,15 @@ export function classifyAIError(error: unknown): ClassifiedAIError {
     errStr.toLowerCase().includes('insufficient_quota') ||
     errStr.toLowerCase().includes('credit balance is too low') ||
     errStr.toLowerCase().includes('billing_hard_limit') ||
-    errStr.toLowerCase().includes('exceeded your current quota')
+    errStr.toLowerCase().includes('exceeded your current quota') ||
+    // Google empty balance (17 Dec 2026 log): "Your prepayment credits are depleted"
+    errStr.toLowerCase().includes('credits are depleted') ||
+    errStr.toLowerCase().includes('prepayment credits') ||
+    // Retired model (18 Dec 2026 log): "models/gemini-2.5-flash is no longer
+    // available to new users" — retrying same model can never succeed.
+    errStr.toLowerCase().includes('no longer available') ||
+    errStr.toLowerCase().includes('model not found') ||
+    errStr.toLowerCase().includes('is not found for api version')
   ) {
     return { kind: AIErrorKind.FATAL_CLIENT, retryable: false, message: errStr, statusCode: status };
   }
@@ -169,7 +177,7 @@ export class AgentExecutor {
         })
       : {
           primary: this.defaultConfig,
-          fallbacks: [{ provider: 'google', model: 'gemini-2.5-flash' } as AIProviderConfig],
+          fallbacks: [{ provider: 'google', model: 'gemini-3.5-flash-lite' } as AIProviderConfig],
         };
 
     // Never attempt a provider whose API key is not configured.

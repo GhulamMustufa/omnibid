@@ -4,9 +4,11 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import Navigation from '@/components/Navigation';
 import Link from 'next/link';
+import { checkStatusLabel } from '@/lib/checkLabel';
 
 interface Opportunity {
   id: string;
+  status?: string;
   platform: string;
   createdAt: string;
   jobPosting?: {
@@ -38,7 +40,7 @@ export default function HistoryClient({ initialData }: { initialData: Opportunit
   const [visibleCount, setVisibleCount] = useState(10);
 
   const filtered = opportunities.filter((opp) => {
-    const rec = opp.decision?.recommendation || 'PENDING';
+    const rec = checkStatusLabel(opp);
     const matchesVerdict = verdict === 'ALL' || rec === verdict;
     const matchesSearch = (opp.jobPosting?.title || '').toLowerCase().includes(search.trim().toLowerCase());
     return matchesVerdict && matchesSearch;
@@ -138,7 +140,7 @@ export default function HistoryClient({ initialData }: { initialData: Opportunit
         ) : (
           <div className="space-y-4">
             {visible.map((opp) => {
-              const rec = opp.decision?.recommendation || 'PENDING';
+              const rec = checkStatusLabel(opp);
               const isExpanded = expandedId === opp.id;
               
               return (

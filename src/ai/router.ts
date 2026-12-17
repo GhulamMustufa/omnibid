@@ -31,7 +31,7 @@ export class ModelRouter {
     const withGoogleFallback: AIProviderConfig[] = [
       desired.primary,
       ...desired.fallbacks,
-      { provider: 'google', model: 'gemini-2.5-flash' },
+      { provider: 'google', model: 'gemini-3.5-flash-lite' },
     ];
     // Only providers with an API key present may be attempted. A missing-key
     // provider is skipped entirely; the next configured fallback is promoted.
@@ -54,7 +54,7 @@ export class ModelRouter {
     if (request.type === TaskType.EXTRACTION) {
       if (costPref === 'BEST' || complexity === 'HIGH') {
         return {
-          primary: { provider: 'openai', model: 'gpt-4o' },
+          primary: { provider: 'openai', model: 'gpt-4o-mini' },
           fallbacks: [{ provider: 'deepseek', model: 'deepseek-chat' }]
         };
       }
@@ -72,7 +72,7 @@ export class ModelRouter {
         };
       }
       return {
-        primary: { provider: 'openai', model: 'gpt-4o' },
+        primary: { provider: 'openai', model: 'gpt-4o-mini' },
         fallbacks: [
           { provider: 'deepseek', model: 'deepseek-chat' },
           { provider: 'openai', model: 'gpt-4o-mini' } // Degradation fallback
@@ -89,7 +89,7 @@ export class ModelRouter {
       }
       return {
         primary: { provider: 'deepseek', model: 'deepseek-chat' },
-        fallbacks: [{ provider: 'openai', model: 'gpt-4o' }]
+        fallbacks: [{ provider: 'openai', model: 'gpt-4o-mini' }]
       };
     }
 
