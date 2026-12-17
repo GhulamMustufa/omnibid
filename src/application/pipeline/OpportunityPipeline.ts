@@ -1,4 +1,3 @@
-import { groundingPenalty } from '../../lib/proposalGuard';
 import { resolveSkills } from '@/lib/profile';
 import { parseJobBudget } from '@/lib/jobBudget';
 import { prisma } from '../../lib/prisma';
@@ -648,22 +647,16 @@ export class OpportunityPipeline {
           options?.userGuidance,
           { profileSkills: profile.skills, missingSkills: [...(jobAnalysis.technicalRequirements || []), ...(jobAnalysis.hiddenRequirements || [])].filter((r) => !profile.skills.some((sk) => r.toLowerCase().includes(sk.toLowerCase()) || sk.toLowerCase().includes(r.toLowerCase()))) }
         );
-        const verification = await this.claimVerifier.verify(draft.content, rankedEvidence);
+        const verification = await this.claimVerifier.verify(draft.content, rankedEvidence, draft.removedClaims || []);
         
-        finalGroundingScore = groundingPenalty(verification.groundingScore, draft.removedClaims || []);
-        claimWarnings = [
-          ...verification.claimWarnings,
-          ...(draft.removedClaims || []).map((claim) => ({
-            claim,
-            reason: 'Removed by proposal guard: unsupported skill, availability, or timeline claim.',
-            severity: 'WARNING' as const,
-          })),
-        ];
-        // Guard-removed claims drop the score and add warnings above; the
-        // sanitized draft is kept without burning extra AI retries.
-
-        if (verification.isGrounded) {
-          isGrounded = true;
+        // Verification already includes guard removals in score, unsupported
+        // claims, and warnings — no double penalty here.
+        finalGroundingScore = verification.groundingScore;
+        claimWarnings = verification.claimWarnings;
+        // Sanitized draft is kept without extra AI retries when the only
+        // unsupported claims are ones the guard already removed.
+        if (verification.remainingUnsupportedClaims.length === 0) {
+          isGrounded = verification.isGrounded;
           finalContent = draft.content;
           usedEvidence = draft.evidenceUsed;
         } else {

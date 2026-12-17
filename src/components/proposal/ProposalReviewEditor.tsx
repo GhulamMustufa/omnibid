@@ -277,7 +277,7 @@ export default function ProposalReviewEditor({
           <div className="flex items-center gap-2">
             <span className="text-amber-700 dark:text-amber-400 font-bold text-xs">⚠️ Claim Verification Warning</span>
             <span className="text-xs text-amber-800 dark:text-amber-300">
-              {parsedWarnings.length} claim(s) could not be substantiated against verified portfolio evidence:
+              {parsedWarnings.length} unsupported claim(s) were removed from this draft:
             </span>
           </div>
           <ul className="list-disc pl-5 text-xs text-amber-900 dark:text-amber-200 space-y-1">
@@ -288,7 +288,7 @@ export default function ProposalReviewEditor({
             ))}
           </ul>
           <p className="text-[11px] text-amber-700 dark:text-amber-400 italic">
-            Recommendation: Edit the highlighted claims in the editor below before submitting.
+            These claims were already removed — review the draft below before submitting, and add only proof you can back up.
           </p>
         </div>
       ) : (
