@@ -11,7 +11,7 @@ export const economicSchema = z.object({
   budgetQuality: z.enum(['LOW', 'FAIR', 'GOOD', 'EXCELLENT', 'UNKNOWN']).describe('Quality of the budget relative to market rates and target expectations'),
   effortRisk: z.enum(['LOW', 'MEDIUM', 'HIGH']).describe('Risk of the project requiring more effort than compensated'),
   opportunityCost: z.string().describe('Analysis of the opportunity cost of taking this job versus others'),
-  clientRisk: z.enum(['LOW', 'MEDIUM', 'HIGH', 'UNKNOWN']).describe('Risk of non-payment or unreasonable scope creep based on client profile'),
+  clientRisk: z.enum(['LOW', 'MEDIUM', 'HIGH', 'UNKNOWN']).describe('Risk of non-payment or unpaid extra work based on client profile'),
   rationale: z.string().describe('Clear rationale explaining the economic assessment'),
 });
 
