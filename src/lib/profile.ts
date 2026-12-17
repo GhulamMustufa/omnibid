@@ -39,13 +39,33 @@ const LIST_FIELDS = [
 
 const TEXT_FIELDS = ['name', 'headline', 'bio', 'location', 'availability'] as const;
 
+export type MergedProfileData = {
+  name: string;
+  headline: string;
+  bio: string;
+  location: string;
+  availability: string;
+  skills: string;
+  primarySkills: string;
+  preferredTechnologies: string;
+  excludedTechnologies: string;
+  preferredProjectTypes: string;
+  preferredIndustries: string;
+  experienceYears: number;
+  targetHourlyRate: number | null;
+  minProjectBudget: number | null;
+};
+
 /**
  * Merge a save payload into the existing profile.
  * Only fields present in the payload change; everything else is preserved.
  */
-export function mergeProfileData(existing: ProfileRecord, data: Record<string, unknown>) {
+export function mergeProfileData(
+  existing: ProfileRecord,
+  data: Record<string, unknown>
+): MergedProfileData {
   const has = (key: string) => key in data && data[key] !== undefined;
-  const merged: Record<string, unknown> = {};
+  const merged = {} as MergedProfileData;
 
   for (const field of TEXT_FIELDS) {
     merged[field] = has(field) ? String(data[field] ?? '') : String(existing?.[field] ?? '');
@@ -72,7 +92,10 @@ export function mergeProfileData(existing: ProfileRecord, data: Record<string, u
     if (has(field)) {
       merged[field] = data[field] === null || data[field] === '' ? null : Number(data[field]);
     } else {
-      merged[field] = existing?.[field] ?? null;
+      merged[field] =
+        existing?.[field] === null || existing?.[field] === undefined
+          ? null
+          : Number(existing[field]);
     }
   }
 
