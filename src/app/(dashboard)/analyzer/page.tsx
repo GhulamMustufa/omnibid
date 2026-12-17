@@ -254,13 +254,13 @@ export default function ManualJobAnalyzer() {
             .then((res) => res.json())
             .then((data) => {
               if (!data.success) {
-                throw new Error(data.error || 'Pipeline execution failed');
+                throw new Error('Check failed. Please try again in a minute.');
               }
               setResult(data);
               setActiveTab('decision');
             })
-            .catch((err: any) => {
-              setError(err.message || 'An error occurred during analysis');
+            .catch(() => {
+              setError('Check failed. Please try again in a minute.');
             })
             .finally(() => {
               setIsAnalyzing(false);
@@ -387,13 +387,13 @@ export default function ManualJobAnalyzer() {
 
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Pipeline execution failed');
+        throw new Error('Check failed. Please try again in a minute.');
       }
 
       setResult({ ...data, usedSampleProfile: needsSetup && setupSkipped && !profileOverride });
       setActiveTab('decision');
-    } catch (err: any) {
-      setError(err.message || 'An error occurred during analysis');
+    } catch {
+      setError('Check failed. Please try again in a minute.');
     } finally {
       setIsAnalyzing(false);
     }

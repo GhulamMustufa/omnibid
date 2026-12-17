@@ -10,6 +10,28 @@ export interface AIProviderConfig {
   model: string;
 }
 
+/** Env var that must be present before a provider may be attempted. */
+export const PROVIDER_API_KEY_ENV: Record<AIProviderName, string> = {
+  openai: 'OPENAI_API_KEY',
+  deepseek: 'DEEPSEEK_API_KEY',
+};
+
+export function isProviderConfigured(
+  provider: AIProviderName,
+  env: Record<string, string | undefined> = process.env
+): boolean {
+  const value = env[PROVIDER_API_KEY_ENV[provider]];
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+/** Drop configs whose API key is missing — they must never be attempted. */
+export function filterConfiguredConfigs(
+  configs: AIProviderConfig[],
+  env: Record<string, string | undefined> = process.env
+): AIProviderConfig[] {
+  return configs.filter((config) => isProviderConfigured(config.provider, env));
+}
+
 export class AIProvider {
   private static getModel(config: AIProviderConfig): LanguageModel {
     switch (config.provider) {
