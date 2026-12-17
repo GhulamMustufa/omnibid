@@ -56,7 +56,7 @@ export class EconomicAgent {
     1. If budget is explicit, calculate effective hourly rate and compare with target ($${profile?.targetHourlyRate ?? 75}/hr).
     2. If budget is unstated, estimate expected value based on deliverables and mark status = ESTIMATED or UNKNOWN.
     3. If client quality is UNKNOWN, set clientRisk to UNKNOWN or LOW unless active scam signals were found.
-    4. Provide clear rationale.
+    4. Provide clear rationale. Do NOT invent estimated hours or an hourly rate in the rationale — deterministic code calculates those; describe budget quality in words only.
     `;
 
     const result = await this.executor.executeStructured<z.infer<typeof economicSchema>>({
@@ -90,7 +90,8 @@ export class EconomicAgent {
         expectedValue: budget as number,
         estimatedHours,
         effectiveHourlyRate: Math.round((budget as number) / estimatedHours),
-        rateBasis: `${symbol}${(budget as number).toLocaleString()} stated budget${rangeNote} ÷ ~${estimatedHours} estimated hours${pay?.currency ? '. Not converted to USD.' : ''}`,
+        rateBasis: `${symbol}${(budget as number).toLocaleString()} stated budget${rangeNote} ÷ ~${estimatedHours} estimated hours (rough guess from scope size — actual hours may differ)${pay?.currency ? '. Not converted to USD.' : ''}`,
+        rationale: `${symbol}${(budget as number).toLocaleString()} stated budget ÷ ~${estimatedHours} estimated hours ≈ ${symbol}${Math.round((budget as number) / estimatedHours)}/hr. Hours are a rough guess from scope size, so treat the hourly figure as approximate.`,
       };
     }
 

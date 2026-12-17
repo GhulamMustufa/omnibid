@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import Navigation from '@/components/Navigation';
-import { dedupeUnknowns, unknownsToQuestions } from '@/lib/resultText';
+import { dedupeUnknowns, dedupeAcrossSections, unknownsToQuestions } from '@/lib/resultText';
 import { useAuth, SignInButton } from '@clerk/nextjs';
 
 interface Preset {
@@ -177,7 +177,7 @@ export default function ManualJobAnalyzer() {
     fetchProfile();
   }, [fetchProfile]);
 
-  // Honest progress while checking (about 10 seconds, sometimes longer).
+  // Honest progress while checking (about 1–2 minutes on the lite model).
   useEffect(() => {
     if (!isAnalyzing) return;
     setElapsed(0);
@@ -678,12 +678,12 @@ export default function ManualJobAnalyzer() {
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                     </svg>
-                    <span>Checking… about 10 seconds</span>
+                    <span>Checking… about 1–2 minutes</span>
                   </>
                 ) : (
                   <>
                     <span>⚡</span>
-                    <span>{isSignedIn ? 'Check this job (about 10 seconds)' : 'See a sample result'}</span>
+                    <span>{isSignedIn ? 'Check this job (about 1–2 minutes)' : 'See a sample result'}</span>
                   </>
                 )}
               </button>
@@ -724,7 +724,7 @@ export default function ManualJobAnalyzer() {
                     );
                   })}
                 </ol>
-                <p className="text-xs text-slate-500 dark:text-slate-400">Usually about 10 seconds. Sometimes longer — please keep this page open.</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Usually about 1–2 minutes. Please keep this page open while we check.</p>
               </div>
             )}
 
@@ -853,9 +853,9 @@ export default function ManualJobAnalyzer() {
                       )}
                       {recommendation === 'MAYBE' && (
                         <div className="text-sm text-slate-700 dark:text-slate-300 space-y-2">
-                          <p>Not clear yet. Ask the client these before you spend time or connects:</p>
+                          <p>Not clear yet. Ask the client these before you spend time or connects (Upwork application credits):</p>
                           <ul className="list-disc pl-5 space-y-1">
-                            {(result.unknowns?.length > 0 ? unknownsToQuestions(result.unknowns, 3) : ['What is the exact budget?', 'What does finished work look like?']).map((q: string, i: number) => (
+                            {(result.unknowns?.length > 0 ? unknownsToQuestions(result.unknowns, 3, description) : ['What is the exact budget?', 'What does finished work look like?']).map((q: string, i: number) => (
                               <li key={i}>{q}</li>
                             ))}
                           </ul>
@@ -863,7 +863,7 @@ export default function ManualJobAnalyzer() {
                         </div>
                       )}
                       {recommendation === 'SKIP' && (
-                        <p className="text-sm text-slate-700 dark:text-slate-300">Skip this one and save your time and connects. Paste the next job to check it.</p>
+                        <p className="text-sm text-slate-700 dark:text-slate-300">Skip this one and save your time and connects (Upwork application credits). Paste the next job to check it.</p>
                       )}
                     </div>
 
@@ -941,7 +941,7 @@ export default function ManualJobAnalyzer() {
                       </div>
 
                       {/* UNKNOWNS Card */}
-                      {result.unknowns && result.unknowns.length > 0 && (
+                      {result.unknowns && result.unknowns.length > 0 && recommendation !== 'MAYBE' && (
                         <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-2 shadow-sm">
                           <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
                             <span>ℹ️</span> What we do not know yet:
@@ -958,13 +958,13 @@ export default function ManualJobAnalyzer() {
                       )}
 
                       {/* RISKS Card */}
-                      {result.risks && result.risks.length > 0 && (
+                      {result.risks && dedupeAcrossSections({ unknowns: result.unknowns, risks: result.risks }).risks.length > 0 && (
                         <div className="bg-white dark:bg-slate-900/90 border border-rose-300 dark:border-danger/20 rounded-xl p-5 space-y-2 shadow-sm">
                           <h4 className="text-xs font-bold uppercase tracking-wider text-danger flex items-center gap-1.5">
                             <span>⚠️</span> Watch out for:
                           </h4>
                           <ul className="space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
-                            {result.risks.map((risk: string, idx: number) => (
+                            {dedupeAcrossSections({ unknowns: result.unknowns, risks: result.risks }).risks.map((risk: string, idx: number) => (
                               <li key={idx} className="flex items-start gap-2">
                                 <span className="text-danger font-bold">•</span>
                                 <span>{risk}</span>
@@ -985,7 +985,7 @@ export default function ManualJobAnalyzer() {
                       No draft yet for this check. Ask the client these first — if answers look good, run the check again and your draft will be here.
                     </p>
                     <ul className="list-disc pl-5 space-y-1 text-sm text-slate-700 dark:text-slate-300">
-                      {unknownsToQuestions(result.unknowns, 3).map((q: string, i: number) => (
+                      {unknownsToQuestions(result.unknowns, 3, description).map((q: string, i: number) => (
                         <li key={i}>{q}</li>
                       ))}
                     </ul>
