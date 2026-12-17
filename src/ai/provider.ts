@@ -1,9 +1,10 @@
 import { deepseek } from '@ai-sdk/deepseek';
+import { google } from '@ai-sdk/google';
 import { openai } from '@ai-sdk/openai';
 import { generateObject, generateText, LanguageModel } from 'ai';
 import { z } from 'zod';
 
-export type AIProviderName = 'deepseek' | 'openai';
+export type AIProviderName = 'deepseek' | 'openai' | 'google';
 
 export interface AIProviderConfig {
   provider: AIProviderName;
@@ -14,6 +15,7 @@ export interface AIProviderConfig {
 export const PROVIDER_API_KEY_ENV: Record<AIProviderName, string> = {
   openai: 'OPENAI_API_KEY',
   deepseek: 'DEEPSEEK_API_KEY',
+  google: 'GOOGLE_GENERATIVE_AI_API_KEY',
 };
 
 export function isProviderConfigured(
@@ -39,6 +41,8 @@ export class AIProvider {
         return deepseek(config.model);
       case 'openai':
         return openai(config.model);
+      case 'google':
+        return google(config.model);
       default:
         throw new Error(`Unsupported AI Provider: ${config.provider}`);
     }

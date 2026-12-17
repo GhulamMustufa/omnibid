@@ -16,10 +16,18 @@ describe('Phase 2 AI & Database Reliability', () => {
       assert.strictEqual(classified.retryable, true);
       assert.strictEqual(classified.statusCode, 429);
 
-      const errQuota = new Error('insufficient_quota or rate_limit_exceeded');
+      const errRate = new Error('rate_limit_exceeded');
+      const classifiedRate = classifyAIError(errRate);
+      assert.strictEqual(classifiedRate.kind, AIErrorKind.RATE_LIMIT);
+      assert.strictEqual(classifiedRate.retryable, true);
+
+      // insufficient_quota = billing credits exhausted (live failure 17 Dec
+      // 2026). Retrying the same provider cannot help; executor must fall
+      // back to another provider immediately.
+      const errQuota = new Error('insufficient_quota');
       const classifiedQuota = classifyAIError(errQuota);
-      assert.strictEqual(classifiedQuota.kind, AIErrorKind.RATE_LIMIT);
-      assert.strictEqual(classifiedQuota.retryable, true);
+      assert.strictEqual(classifiedQuota.kind, AIErrorKind.FATAL_CLIENT);
+      assert.strictEqual(classifiedQuota.retryable, false);
     });
 
     it('Correctly classifies 5xx and network timeouts as transient server errors', () => {

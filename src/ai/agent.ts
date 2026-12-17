@@ -34,10 +34,24 @@ export function classifyAIError(error: unknown): ClassifiedAIError {
     errStr.toLowerCase().includes('timeout') ||
     errStr.toLowerCase().includes('aborted');
 
+  // Out of credits / billing limit: retrying the same provider cannot help.
+  // Treat as fatal for this provider so the executor falls back immediately
+  // (live failure 17 Dec 2026: OpenAI "You have no credits remaining").
+  if (
+    errStr.toLowerCase().includes('no credits remaining') ||
+    errStr.toLowerCase().includes('insufficient_quota') ||
+    errStr.toLowerCase().includes('credit balance is too low') ||
+    errStr.toLowerCase().includes('billing_hard_limit') ||
+    errStr.toLowerCase().includes('exceeded your current quota')
+  ) {
+    return { kind: AIErrorKind.FATAL_CLIENT, retryable: false, message: errStr, statusCode: status };
+  }
+
   if (
     status === 429 ||
     errStr.includes('429') ||
     errStr.toLowerCase().includes('rate limit') ||
+    errStr.toLowerCase().includes('rate_limit') ||
     errStr.toLowerCase().includes('quota') ||
     errStr.toLowerCase().includes('resource_exhausted')
   ) {
@@ -153,7 +167,10 @@ export class AgentExecutor {
           complexity: options.complexity,
           costPreference: options.costPreference
         })
-      : { primary: this.defaultConfig, fallbacks: [] };
+      : {
+          primary: this.defaultConfig,
+          fallbacks: [{ provider: 'google', model: 'gemini-2.5-flash' } as AIProviderConfig],
+        };
 
     // Never attempt a provider whose API key is not configured.
     const configsToTry = filterConfiguredConfigs(
