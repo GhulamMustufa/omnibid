@@ -61,7 +61,7 @@ export default function ProposalSection() {
                 <div key={i} className="space-y-2">
                   <p className="text-slate-700 dark:text-slate-300 leading-relaxed">{c.text}</p>
                   <div className="flex items-center gap-2 pl-3 border-l border-warning/30">
-                    <span className="px-1.5 py-0.5 rounded bg-warning/15 border border-warning/30 text-warning text-[9px] font-black">{c.evidence}</span>
+                    <span className="px-1.5 py-0.5 rounded bg-warning/15 border border-warning/30 text-warning text-[9px] font-black">Proof</span>
                     <span className="text-slate-500 dark:text-slate-500 text-[10px]">{c.evidenceLabel}</span>
                     <span className="ml-auto text-success text-[10px] font-bold">✓ {c.status}</span>
                   </div>
