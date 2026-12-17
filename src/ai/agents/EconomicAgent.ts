@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { AgentExecutor } from '../agent';
 import { ClientAnalysis, CompetitionAnalysis, EconomicAnalysis, FreelancerProfile, JobAnalysis } from '../../domain/models';
 import { TaskType } from '../router';
+import { canonicalEconomics } from '../../lib/economics';
 
 export const economicSchema = z.object({
   status: z.enum(['OBSERVED', 'ESTIMATED', 'UNKNOWN']).describe('OBSERVED if budget/rate is explicit; ESTIMATED if calculated from scope; UNKNOWN if vague'),
@@ -59,6 +60,11 @@ export class EconomicAgent {
     4. Provide clear rationale. Do NOT invent estimated hours or an hourly rate in the rationale — deterministic code calculates those; describe budget quality in words only.
     `;
 
+    const canonicalInput = {
+      budget, hourlyMin, hourlyMax,
+      scopeComplexity: jobAnalysis?.scopeComplexity,
+      pay,
+    };
     const result = await this.executor.executeStructured<z.infer<typeof economicSchema>>({
       agentName: 'Economic',
       prompt,
@@ -66,86 +72,13 @@ export class EconomicAgent {
       schemaName: 'EconomicAnalysis',
       schemaDescription: 'Structured analysis of economic viability',
       taskType: TaskType.REASONING,
-      complexity: 'LOW'
+      complexity: 'LOW',
+      // Trace payload carries canonical hours/rate, matching the UI.
+      telemetryOutput: (raw) => canonicalEconomics(raw as Record<string, unknown>, canonicalInput),
     });
 
     // Deterministic boundary: stated money wins over the AI estimate, and
     // the hourly figure always shows its basis (budget ÷ rough hours).
-    const estimatedHours =
-      jobAnalysis?.scopeComplexity === 'LOW' ? 15 :
-      jobAnalysis?.scopeComplexity === 'HIGH' ? 80 : 40;
-    const analysis = result as EconomicAnalysis;
-
-    const symbol = pay?.currency ? `${pay.currency} ` : '$';
-    if (hasExplicitBudget) {
-      const rangeNote =
-        pay?.budgetMin && pay?.budgetMax && pay.budgetMax > pay.budgetMin
-          ? ` (range ${symbol}${pay.budgetMin.toLocaleString()}–${symbol}${pay.budgetMax.toLocaleString()}, judged on the low end)`
-          : '';
-      return {
-        ...analysis,
-        status: 'OBSERVED',
-        budget,
-        currency: pay?.currency,
-        expectedValue: budget as number,
-        estimatedHours,
-        effectiveHourlyRate: Math.round((budget as number) / estimatedHours),
-        rateBasis: `${symbol}${(budget as number).toLocaleString()} stated budget${rangeNote} ÷ ~${estimatedHours} estimated hours (rough guess from scope size — actual hours may differ)${pay?.currency ? '. Not converted to USD.' : ''}`,
-        rationale: `${symbol}${(budget as number).toLocaleString()} stated budget ÷ ~${estimatedHours} estimated hours ≈ ${symbol}${Math.round((budget as number) / estimatedHours)}/hr. Hours are a rough guess from scope size, so treat the hourly figure as approximate.`,
-      };
-    }
-
-    if (pay?.monthlySalary) {
-      return {
-        ...analysis,
-        status: 'OBSERVED',
-        currency: pay.currency,
-        expectedValue: pay.monthlySalary,
-        estimatedHours: 160,
-        effectiveHourlyRate: Math.round(pay.monthlySalary / 160),
-        rateBasis: `${symbol}${pay.monthlySalary.toLocaleString()} stated monthly salary ÷ ~160 hours a month${pay.currency ? '. Not converted to USD.' : ''}`,
-      };
-    }
-
-    if (pay?.payType === 'equity' || pay?.payType === 'unpaid') {
-      return {
-        ...analysis,
-        status: 'OBSERVED',
-        expectedValue: 0,
-        estimatedHours,
-        effectiveHourlyRate: 0,
-        rateBasis: pay.payType === 'equity'
-          ? 'Equity only — no cash budget stated.'
-          : 'Unpaid — no cash budget stated.',
-      };
-    }
-
-    if (hasExplicitHourly) {
-      const low = hourlyMin && hourlyMin > 0 ? hourlyMin : (hourlyMax as number);
-      const high = hourlyMax && hourlyMax > 0 ? hourlyMax : (hourlyMin as number);
-      return {
-        ...analysis,
-        status: 'OBSERVED',
-        estimatedHours,
-        expectedValue: Math.round(((low + high) / 2) * estimatedHours),
-        effectiveHourlyRate: Math.round((low + high) / 2),
-        currency: pay?.currency,
-        rateBasis: low === high
-          ? `${symbol}${low}/hr stated in the job`
-          : `${symbol}${low}–${symbol}${high}/hr stated in the job`,
-      };
-    }
-
-    if (analysis.expectedValue > 0) {
-      return {
-        ...analysis,
-        status: 'ESTIMATED',
-        estimatedHours,
-        effectiveHourlyRate: Math.round(analysis.expectedValue / estimatedHours),
-        rateBasis: `Estimate only: ~$${Math.round(analysis.expectedValue).toLocaleString()} guessed value ÷ ~${estimatedHours} estimated hours. No budget was stated.`,
-      };
-    }
-
-    return { ...analysis, estimatedHours, rateBasis: 'No budget stated, so pay cannot be worked out yet.' };
+    return canonicalEconomics(result as unknown as Record<string, unknown>, canonicalInput) as unknown as EconomicAnalysis;
   }
 }

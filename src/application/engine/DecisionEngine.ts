@@ -14,6 +14,7 @@ import {
 import { TaskType } from '../../ai/router';
 import { dedupeUnknowns, dedupeAcrossSections, scrubPayClaims } from '../../lib/resultText';
 import { claimsBudgetUnstated } from '../../lib/jobBudget';
+import { buildEvidenceTaxonomy } from '../../lib/evidenceTaxonomy';
 
 export const DECISION_POLICY_VERSION = 'decision-policy@v1.1';
 export const PROMPT_SET_VERSION = 'omni-prompts@v1.1';
@@ -305,29 +306,15 @@ export class DecisionEngine {
     const scopeClarity = jobAnalysis.ambiguity === 'LOW' ? 'HIGH' :
                          jobAnalysis.ambiguity === 'MEDIUM' ? 'MEDIUM' : 'LOW';
 
-    // 4-Tier Evidence Taxonomy
-    const evidenceTaxonomy: StructuredEvidenceItem[] = [
-      ...(fitAnalysis.positiveMatches || []).map(claim => ({
-        claim,
-        state: 'VERIFIED' as const,
-        source: 'Profile Skills & Past Projects'
-      })),
-      ...(jobAnalysis.hiddenRequirements || []).map(claim => ({
-        claim,
-        state: 'INFERRED' as const,
-        notes: 'Inferred from stack dependencies and architecture'
-      })),
-      ...allUnknowns.map(claim => ({
-        claim,
-        state: 'UNKNOWN' as const,
-        notes: 'Variable unstated or unverified in job description'
-      })),
-      ...(fitAnalysis.missingRequirements || []).map(claim => ({
-        claim,
-        state: 'CONTRADICTED' as const,
-        notes: 'Candidate profile explicitly lacks this requirement'
-      }))
-    ];
+    // 4-Tier Evidence Taxonomy: one status per skill; profile silence is
+    // UNKNOWN, only excluded tech contradicts.
+    const evidenceTaxonomy: StructuredEvidenceItem[] = buildEvidenceTaxonomy({
+      positiveMatches: fitAnalysis.positiveMatches,
+      hiddenRequirements: jobAnalysis.hiddenRequirements,
+      unknowns: allUnknowns,
+      missingRequirements: fitAnalysis.missingRequirements,
+      excludedTechnologies: profile?.excludedTechnologies,
+    });
 
     return {
       recommendation: finalRecommendation,

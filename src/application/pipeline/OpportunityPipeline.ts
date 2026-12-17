@@ -1,3 +1,4 @@
+import { groundingPenalty } from '../../lib/proposalGuard';
 import { resolveSkills } from '@/lib/profile';
 import { parseJobBudget } from '@/lib/jobBudget';
 import { prisma } from '../../lib/prisma';
@@ -645,12 +646,21 @@ export class OpportunityPipeline {
           opportunityId, 
           lastFeedback,
           options?.userGuidance,
-          { profileSkills: profile.skills }
+          { profileSkills: profile.skills, missingSkills: [...(jobAnalysis.technicalRequirements || []), ...(jobAnalysis.hiddenRequirements || [])].filter((r) => !profile.skills.some((sk) => r.toLowerCase().includes(sk.toLowerCase()) || sk.toLowerCase().includes(r.toLowerCase()))) }
         );
         const verification = await this.claimVerifier.verify(draft.content, rankedEvidence);
         
-        finalGroundingScore = verification.groundingScore;
-        claimWarnings = verification.claimWarnings;
+        finalGroundingScore = groundingPenalty(verification.groundingScore, draft.removedClaims || []);
+        claimWarnings = [
+          ...verification.claimWarnings,
+          ...(draft.removedClaims || []).map((claim) => ({
+            claim,
+            reason: 'Removed by proposal guard: unsupported skill, availability, or timeline claim.',
+            severity: 'WARNING' as const,
+          })),
+        ];
+        // Guard-removed claims drop the score and add warnings above; the
+        // sanitized draft is kept without burning extra AI retries.
 
         if (verification.isGrounded) {
           isGrounded = true;
