@@ -46,6 +46,9 @@ export default function LandingFooter() {
             <div className="space-y-2">
               {[
                 { label: 'FAQ', href: '#faq' },
+                { label: 'Privacy', href: '/privacy' },
+                { label: 'Terms', href: '/terms' },
+                { label: 'Contact: ghulammustafa.mf@gmail.com', href: 'mailto:ghulammustafa.mf@gmail.com' },
                 { label: 'GitHub Repository', href: 'https://github.com/GhulamMustufa/omnibid' },
               ].map((l) => (
                 <div key={l.label}>

@@ -82,6 +82,10 @@ Budget is fixed at $800. Timeline is approximately 2 weeks.`,
 
 const DEMO_RESULT = {
   success: true,
+  isDemo: true,
+  confidence: 0.92,
+  summary: 'Sample result only — this is not a check of the job you pasted. Sign in for a real check against your own profile.',
+  scores: { technicalFit: 85, clientRisk: 'LOW', scopeClarity: 'HIGH' },
   opportunityId: 'demo',
   recommendation: 'APPLY',
   score: 85,
@@ -95,6 +99,8 @@ const DEMO_RESULT = {
     confidence: 0.92,
   },
   economics: {
+    status: 'ESTIMATED',
+    effectiveHourlyRate: 85,
     estimatedDuration: '1-3 months',
     recommendedRate: '$85/hr',
     expectedTotalValue: '$15,000+',
@@ -102,7 +108,7 @@ const DEMO_RESULT = {
     notes: 'The client has spent over $62k with a strong average rate, indicating they are willing to pay premium rates for verified experts.',
   },
   proposal: {
-    content: `Hi there,\n\nI noticed you're looking for an AI & Full-Stack Engineer to architect an autonomous agent workflow using Next.js and DeepSeek. This is exactly what I specialize in.\n\nRecently, I built a multi-agent orchestration pipeline using the Next.js App Router and Prisma, integrating OpenAI and DeepSeek to handle complex reasoning tasks and background verification loops. I understand the specific challenges around vector search, anti-hallucination guardrails, and managing streaming API states.\n\nGiven your requirements, I'd propose starting with a lightweight MVP to validate the multi-agent routing logic before scaling out the full feature set.\n\nI'd love to jump on a quick 15-minute call to discuss your specific architecture and see if I'm the right fit to bring this pipeline to life.\n\nBest,\nJane Doe`,
+    content: `Hi there,\n\nI noticed you're looking for an AI & Full-Stack Engineer to architect an autonomous agent workflow using Next.js and DeepSeek. This is exactly what I specialize in.\n\nRecently, I built a multi-agent orchestration pipeline using the Next.js App Router and Prisma, integrating OpenAI and DeepSeek to handle complex reasoning tasks and background verification loops. I understand the specific challenges around vector search, anti-hallucination guardrails, and managing streaming API states.\n\nGiven your requirements, I'd propose starting with a lightweight MVP to validate the multi-agent routing logic before scaling out the full feature set.\n\nI'd love to jump on a quick 15-minute call to discuss your specific architecture and see if I'm the right fit to bring this pipeline to life.\n\nBest,\n[Your name] (sample)`,
     strategy: 'Focus on your specific experience with Next.js App Router and DeepSeek. Mention anti-hallucination loops explicitly since they asked for it. End with a soft call-to-action for a technical chat.',
   },
   trace: {
@@ -367,12 +373,16 @@ export default function ManualJobAnalyzer() {
           </div>
 
           {/* Active Profile Warning */}
-          {profileLoaded && (!profile || profile.isDefault) && (
-            <div className="text-[11px] font-bold text-red-700 dark:text-red-400 bg-red-100 dark:bg-red-900/30 px-3 py-2 rounded-xl border border-red-200 dark:border-red-800 inline-flex items-center gap-2 shadow-sm animate-pulse mt-3">
-              ⚠️ WARNING: Using Fallback Profile Data.
-              <Link href="/profile" className="underline hover:text-red-900 dark:hover:text-red-300 ml-1">
-                Configure your profile
-              </Link>
+          {profileLoaded && !isSignedIn && (
+            <div className="text-xs font-semibold text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/30 px-3 py-2 rounded-xl border border-amber-200 dark:border-amber-800 mt-3">
+              You are not signed in, so this page shows a <strong>sample result</strong> — not a check of your job.{' '}
+              <Link href="/sign-in" className="underline">Sign in for a real check</Link>
+            </div>
+          )}
+          {profileLoaded && isSignedIn && (!profile || profile.isDefault) && (
+            <div className="text-xs font-semibold text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/30 px-3 py-2 rounded-xl border border-amber-200 dark:border-amber-800 mt-3">
+              Add your skills and rates so checks match you, not a sample profile.{' '}
+              <Link href="/profile" className="underline">Set up your profile</Link>
             </div>
           )}
         </div>
@@ -418,7 +428,7 @@ export default function ManualJobAnalyzer() {
           <div className="lg:col-span-5 bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-sm dark:shadow-xl space-y-5">
             <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center justify-between">
               <span>Paste Job Description</span>
-              <span className="text-xs text-slate-500 dark:text-slate-400 font-normal">Accepts raw text or URL</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-normal">Paste text only</span>
             </h2>
 
             <form onSubmit={handleAnalyze} className="space-y-4">
@@ -540,6 +550,11 @@ export default function ManualJobAnalyzer() {
                 </div>
               )}
 
+              {!isSignedIn && (
+                <p className="text-xs text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg px-3 py-2">
+                  Sample only: without sign-in you will see an example result, not a check of this job.
+                </p>
+              )}
               <button
                 type="submit"
                 disabled={isAnalyzing}
@@ -556,7 +571,7 @@ export default function ManualJobAnalyzer() {
                 ) : (
                   <>
                     <span>⚡</span>
-                    <span>Triage Opportunity (Instant AI Decision)</span>
+                    <span>{isSignedIn ? 'Check this job' : 'See a sample result'}</span>
                   </>
                 )}
               </button>
@@ -602,15 +617,15 @@ export default function ManualJobAnalyzer() {
               <div className="space-y-6">
 
                 {/* DEMO BANNER */}
-                {!isSignedIn && (
+                {result.isDemo && (
                   <div className="bg-amber-100 dark:bg-warning/10 border-b border-amber-200 dark:border-warning/20 px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
                       <span className="text-2xl">✨</span>
                       <p className="text-sm text-amber-800 dark:text-amber-300 font-medium">
-                        This is a sample <strong>Demo Analysis</strong>. To evaluate your actual job description and generate a real proposal based on your custom profile, please sign in.
+                        <strong>Sample result — not your job.</strong> This example does not use the text you pasted or your profile. Sign in, then run the check again for a real result.
                       </p>
                     </div>
-                    <SignInButton mode="modal">
+                    <SignInButton mode="modal" fallbackRedirectUrl="/analyzer">
                       <button className="whitespace-nowrap px-4 py-2 bg-warning hover:bg-warning text-slate-950 font-bold text-sm rounded-lg shadow-sm transition-all">
                         Sign In Now
                       </button>

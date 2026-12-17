@@ -14,10 +14,12 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
 });
 
-const BASE_URL = "https://github.com/GhulamMustufa/omnibid";
+const BASE_URL = "https://omnibid.ghulam-mustafa.com";
+const GITHUB_URL = "https://github.com/GhulamMustufa/omnibid";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || BASE_URL),
+  alternates: { canonical: "/" },
   title: {
     default: "OmniBid — AI Freelance Job Analyzer & Opportunity Intelligence",
     template: "%s | OmniBid",
@@ -36,7 +38,7 @@ export const metadata: Metadata = {
     "OmniBid",
     "freelance decision engine",
   ],
-  authors: [{ name: "Ghulam Mustufa", url: BASE_URL }],
+  authors: [{ name: "Ghulam Mustufa", url: GITHUB_URL }],
   creator: "Ghulam Mustufa",
   publisher: "Ghulam Mustufa",
   category: "Technology",
@@ -90,7 +92,8 @@ export const metadata: Metadata = {
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  name: "OmniBid",
+  name: "OmniBid — freelance job analyzer",
+  url: BASE_URL,
   applicationCategory: "BusinessApplication",
   operatingSystem: "Web",
   description:
@@ -98,14 +101,9 @@ const jsonLd = {
   author: {
     "@type": "Person",
     name: "Ghulam Mustufa",
-    url: BASE_URL,
+    url: GITHUB_URL,
   },
   programmingLanguage: ["TypeScript", "Next.js"],
-  offers: {
-    "@type": "Offer",
-    price: "0",
-    priceCurrency: "USD",
-  },
 };
 
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -134,7 +132,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           enableSystem={false}
           disableTransitionOnChange
         >
-          <ClerkProvider>
+          <ClerkProvider signInUrl="/sign-in" signUpUrl="/sign-up" afterSignOutUrl="/">
             {children}
             <Toaster position="bottom-right" />
           </ClerkProvider>
