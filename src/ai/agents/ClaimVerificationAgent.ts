@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { AgentExecutor } from '../agent';
 import { RetrievedEvidence } from '../rag/SemanticRetriever';
 import { TaskType } from '../router';
+import { groundingPenalty } from '../../lib/proposalGuard';
 
 export const verificationSchema = z.object({
   isGrounded: z.boolean().describe('True if all factual claims about the freelancer past work, experience, and metrics are backed by the allowed evidence; False if any hallucination or fabricated claim exists'),
@@ -19,18 +20,33 @@ export interface ClaimWarning {
   severity: 'WARNING' | 'CRITICAL';
 }
 
+/** Guard-removed claims are unsupported claims: score drops, never 100. */
+export function applyGuardRemovals(result: VerificationResult, removedClaims: string[] = []): VerificationResult {
+  const removed = [...new Set(removedClaims.filter(Boolean))];
+  if (!removed.length) return result;
+  const unsupportedClaims = [...new Set([...(result.unsupportedClaims || []), ...removed])];
+  return {
+    ...result,
+    isGrounded: false,
+    groundingScore: groundingPenalty(result.groundingScore, removed),
+    unsupportedClaims,
+  };
+}
+
 export class ClaimVerificationAgent {
   constructor(private executor: AgentExecutor) {}
 
   async verify(
-    draftContent: string, 
-    allowedEvidence: RetrievedEvidence[]
-  ): Promise<{ 
-    isGrounded: boolean; 
+    draftContent: string,
+    allowedEvidence: RetrievedEvidence[],
+    removedClaims: string[] = []
+  ): Promise<{
+    isGrounded: boolean;
     groundingScore: number;
-    unsupportedClaims: string[]; 
+    unsupportedClaims: string[];
+    remainingUnsupportedClaims: string[];
     claimWarnings: ClaimWarning[];
-    feedback: string; 
+    feedback: string;
   }> {
     const evidenceStr = allowedEvidence.map(e => 
       `[ID: ${e.evidenceId || e.id}] ${e.title}: ${e.description} (Tech: ${e.technologies})`
@@ -65,20 +81,27 @@ export class ClaimVerificationAgent {
       schemaName: 'ProposalVerification',
       schemaDescription: 'Strict verification of proposal claims against verified portfolio evidence',
       taskType: TaskType.REASONING,
-      complexity: 'HIGH'
+      complexity: 'HIGH',
+      // Persisted trace payload must carry the penalized verification,
+      // not the raw AI 100 that ignores guard removals.
+      telemetryOutput: (raw: VerificationResult) => applyGuardRemovals(raw, removedClaims),
     });
 
-    const unsupported = result.unsupportedClaims || [];
-    const isGrounded = result.isGrounded && unsupported.length === 0;
+    const adjusted = applyGuardRemovals(result, removedClaims);
+    const unsupported = adjusted.unsupportedClaims || [];
+    const remainingUnsupportedClaims = unsupported.filter((c) => !removedClaims.includes(c));
+    const isGrounded = adjusted.isGrounded && unsupported.length === 0;
 
-    let computedScore = result.groundingScore;
+    let computedScore = adjusted.groundingScore;
     if (!isGrounded && computedScore === 100) {
       computedScore = Math.max(20, 100 - unsupported.length * 25);
     }
 
     const claimWarnings: ClaimWarning[] = unsupported.map(claim => ({
       claim,
-      reason: 'Claim regarding past experience or metrics is not substantiated by verified portfolio evidence.',
+      reason: removedClaims.includes(claim)
+        ? 'Removed by proposal guard: unsupported claim. Review the draft before sending.'
+        : 'Claim regarding past experience or metrics is not substantiated by verified portfolio evidence.',
       severity: 'WARNING'
     }));
 
@@ -91,6 +114,7 @@ export class ClaimVerificationAgent {
       isGrounded,
       groundingScore: computedScore,
       unsupportedClaims: unsupported,
+      remainingUnsupportedClaims,
       claimWarnings,
       feedback,
     };

@@ -10,7 +10,7 @@ export function toUserFacingCheckError(error?: unknown): string {
 }
 import { prisma } from '../lib/prisma';
 import { z } from 'zod';
-import { calculateCost } from './pricing';
+import { calculateCost, normalizeUsage } from './pricing';
 import { ModelRouter, TaskType } from './router';
 
 export enum AIErrorKind {
@@ -250,7 +250,8 @@ export class AgentExecutor {
     }
 
     const durationMs = Date.now() - startTime;
-    const estimatedCost = calculateCost(activeConfig.model, usage?.promptTokens, usage?.completionTokens);
+    const normalizedUsage = normalizeUsage(usage);
+    const estimatedCost = calculateCost(activeConfig.model, normalizedUsage.promptTokens, normalizedUsage.completionTokens);
 
     // Resilient, awaited telemetry logging
     try {
@@ -263,8 +264,8 @@ export class AgentExecutor {
           schemaVersion: schemaName ?? '1.0',
           promptVersion,
           retries,
-          promptTokens: usage?.promptTokens,
-          completionTokens: usage?.completionTokens,
+          promptTokens: normalizedUsage.promptTokens,
+          completionTokens: normalizedUsage.completionTokens,
           durationMs,
           estimatedCost,
           inputPayload: JSON.stringify({ prompt: prompt.slice(0, 20000), systemPrompt }),

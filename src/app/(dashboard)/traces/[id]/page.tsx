@@ -5,6 +5,7 @@ import Navigation from '@/components/Navigation';
 import { auth } from '@clerk/nextjs/server';
 import { getAuthUser } from '@/lib/auth';
 import ProposalReviewEditor from '@/components/proposal/ProposalReviewEditor';
+import { summarizeUsage } from '@/ai/pricing';
 
 export default async function TraceDetailPage({ params }: { params: { id: string } }) {
   const { id } = await params;
@@ -204,8 +205,7 @@ export default async function TraceDetailPage({ params }: { params: { id: string
         {/* Telemetry Overview Ribbon */}
         {(() => {
           const totalDuration = opportunity.agentRuns.reduce((acc: number, r: any) => acc + (r.durationMs || 0), 0);
-          const totalTokens = opportunity.agentRuns.reduce((acc: number, r: any) => acc + (r.promptTokens || 0) + (r.completionTokens || 0), 0);
-          const totalCost = opportunity.agentRuns.reduce((acc: number, r: any) => acc + (r.estimatedCost || 0), 0);
+          const { totalTokens, totalCost } = summarizeUsage(opportunity.agentRuns);
           
           return (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 pt-4 mt-4 border-t border-slate-100 dark:border-slate-800 text-xs">
@@ -225,11 +225,11 @@ export default async function TraceDetailPage({ params }: { params: { id: string
               </div>
               <div>
                 <span className="text-slate-400 dark:text-slate-500 block uppercase font-medium">Total Tokens</span>
-                <span className="font-mono font-semibold text-slate-800 dark:text-slate-200 break-words">{totalTokens.toLocaleString()} tokens</span>
+                <span className="font-mono font-semibold text-slate-800 dark:text-slate-200 break-words">{totalTokens == null ? 'Unknown' : `${totalTokens.toLocaleString()} tokens`}</span>
               </div>
               <div>
                 <span className="text-slate-400 dark:text-slate-500 block uppercase font-medium">Estimated Cost</span>
-                <span className="font-mono font-semibold text-success break-words">${totalCost.toFixed(4)} USD</span>
+                <span className="font-mono font-semibold text-success break-words">{totalCost == null ? 'Unknown' : `$${totalCost.toFixed(4)} USD`}</span>
               </div>
             </div>
           );

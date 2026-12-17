@@ -16,7 +16,7 @@ const GUARDED_TECH = [
 const SKILL_ALIASES: Record<string, RegExp> = {
   'rest': /\brest(ful)?\b|\bapi integrations?\b|\bnetwork(ing)? (layer|calls?|requests?)\b/i,
   'push notification': /\bpush notifications?\b/i,
-  'state management': /\bstate management\b|\bstate handling\b/i,
+  'state management': /\bstate management\b|\bstate handling\b|\basynchronous state\b|\boffline (resilience|sync|support|handling)\b|\bsync conflicts?\b/i,
   'error handling': /\berror handling\b|\berror states?\b/i,
   'secure payment': /\bsecure payments?\b|\bpayment security\b|\bsecure checkout\b/i,
   'payment': /\bsecure payments?\b|\bpayment (flows?|security|integration)\b/i,
@@ -92,6 +92,11 @@ export function sanitizeProposalDetailed(text: string, ctx: ProposalGuardContext
     }
     // Any capability claim for a skill not verified in the profile.
     if (isCapabilityClaim(s) && missingPatterns.some((p) => p.test(s))) return reject();
+    // Generic state/offline competence claims need a verified state skill,
+    // even when the job never named it (UNKNOWN is not verified).
+    if (isCapabilityClaim(s)
+      && /\basynchronous state\b|\boffline (resilience|sync|support|handling)\b|\bsync conflicts?\b/i.test(s)
+      && !/state|offline|sync/i.test(profile)) return reject();
     // Availability, explicit or implicit — the user's to state, never AI's.
     if (/\b(start|begin|available|join|chat|call|meet|discuss)\b[^.]*\b(immediately|right away|today|tomorrow|this week|next week)\b/.test(lower)) return reject();
     if (/\bi am available\b|\bi'm available\b|\bmy availability\b/.test(lower)) return reject();
