@@ -8,11 +8,57 @@ function normalize(text: string): string {
 
 // Same-topic unknowns collapse to the first wording we saw.
 const TOPICS: Array<{ key: string; test: RegExp }> = [
-  { key: 'client-history', test: /client (hiring )?history|client reputation|reviews unavailable|hiring history/ },
+  { key: 'client-history', test: /client (hiring )?history|client reputation|reviews unavailable|hiring history|no history provided|payment reliability/ },
   { key: 'budget', test: /budget (unstated|unspecified|not|unknown|missing)|exact budget/ },
   { key: 'competition', test: /competing proposal|competition|interview intensity|proposal count/ },
   { key: 'domain-experience', test: /domain experience|industry experience|fintech experience|not asked in your profile/ },
+  { key: 'backend-docs', test: /backend (api )?(documentation|docs)|api documentation|documentation (availability|exists|available)/ },
+  { key: 'timeline', test: /timeline|deadline/ },
+  { key: 'scope', test: /scope (unclear|unknown|ambiguity)|deliverables? (unclear|unknown)/ },
 ];
+
+export function topicOf(text: string): string | null {
+  const norm = normalize(text);
+  return TOPICS.find((t) => t.test.test(norm))?.key ?? null;
+}
+
+/**
+ * Dedupe across result sections: an unknown topic shown in `unknowns` must
+ * not repeat in `risks` (Watch out) in different words.
+ */
+export function dedupeAcrossSections(sections: {
+  unknowns?: string[] | null;
+  risks?: string[] | null;
+}): { unknowns: string[]; risks: string[] } {
+  const unknowns = dedupeUnknowns(sections.unknowns);
+  const unknownTopics = new Set(unknowns.map(topicOf).filter(Boolean));
+  const unknownNorms = new Set(unknowns.map(normalize));
+  const risks = dedupeUnknowns(sections.risks).filter((r) => {
+    if (unknownNorms.has(normalize(r))) return false;
+    const topic = topicOf(r);
+    return !(topic && unknownTopics.has(topic));
+  });
+  return { unknowns, risks };
+}
+
+/**
+ * Single source of truth for pay numbers: drop AI sentences whose hours or
+ * hourly rate contradict the deterministic economics (e.g. AI says 80h/$31
+ * while the pay card says ~40h/$63).
+ */
+export function scrubPayClaims(
+  items: string[] | undefined | null,
+  econ: { estimatedHours?: number; effectiveHourlyRate?: number | null },
+): string[] {
+  return (items || []).filter((item) => {
+    const text = item || '';
+    const hours = [...text.matchAll(/(\d+(?:\.\d+)?)\s*(?:hours?|hrs?|h)\b/gi)].map((m) => Number(m[1]));
+    const rates = [...text.matchAll(/\$\s*(\d+(?:\.\d+)?)\s*(?:\/\s*h(?:r|our)?|per hour)/gi)].map((m) => Number(m[1]));
+    if (econ.estimatedHours && hours.some((h) => Math.abs(h - (econ.estimatedHours as number)) > 2)) return false;
+    if (econ.effectiveHourlyRate && rates.some((r) => Math.abs(r - (econ.effectiveHourlyRate as number)) > 2)) return false;
+    return true;
+  });
+}
 
 export function dedupeUnknowns(items: string[] | undefined | null): string[] {
   const seen = new Set<string>();
@@ -61,11 +107,35 @@ export function unknownToQuestion(unknown: string): string {
   if (/domain experience|industry experience|fintech|not asked/.test(norm)) {
     return 'Is experience in your industry required, or is strong technical work enough?';
   }
-  // Generic fallback: still a question, never a bare statement.
-  const cleaned = text.replace(/\.$/, '').replace(/^(unknown|missing|unstated)[:\s-]*/i, '');
-  return `Can you confirm: ${cleaned.charAt(0).toLowerCase()}${cleaned.slice(1)}?`;
+  if (/backend|api documentation|documentation/.test(norm)) {
+    return 'Is there documentation for the backend APIs I would connect to?';
+  }
+  // Generic fallback: grammatical question, never a bare statement.
+  const cleaned = text
+    .replace(/\.$/, '')
+    .replace(/\b(availability )?(is )?unknown\b/i, '')
+    .replace(/^(unknown|missing|unstated)[:\s-]*/i, '')
+    .trim();
+  const topic = cleaned.charAt(0).toLowerCase() + cleaned.slice(1);
+  return `Could you share more detail about ${topic}?`;
 }
 
-export function unknownsToQuestions(items: string[] | undefined | null, limit = 3): string[] {
-  return dedupeUnknowns(items).slice(0, limit).map(unknownToQuestion);
+export function unknownsToQuestions(
+  items: string[] | undefined | null,
+  limit = 3,
+  jobText?: string,
+): string[] {
+  // Never ask what the job already states (e.g. deadline when it says 3 weeks).
+  const job = (jobText || '').toLowerCase();
+  const timelineStated = /\b\d+\s*(weeks?|days?|months?)\b/.test(job) || /timeline|deadline/.test(job);
+  const budgetStated = /\$\s?[\d,]+/.test(job) || /budget/.test(job);
+  return dedupeUnknowns(items)
+    .filter((u) => {
+      const topic = topicOf(u);
+      if (topic === 'timeline' && timelineStated) return false;
+      if (topic === 'budget' && budgetStated) return false;
+      return true;
+    })
+    .slice(0, limit)
+    .map(unknownToQuestion);
 }
