@@ -17,7 +17,7 @@ export function estimatedHoursFor(scopeComplexity?: string): number {
 export function canonicalEconomics<T extends Record<string, unknown>>(
   analysis: T,
   input: CanonicalEconomicsInput,
-): T & { estimatedHours: number; effectiveHourlyRate: number; rateBasis: string; status: string; expectedValue: number } {
+): Omit<T, 'estimatedHours' | 'effectiveHourlyRate' | 'rateBasis' | 'status' | 'expectedValue'> & { estimatedHours: number; effectiveHourlyRate: number; rateBasis: string; status: string; expectedValue: number } {
   const { budget, hourlyMin, hourlyMax, pay } = input;
   const estimatedHours = estimatedHoursFor(input.scopeComplexity);
   const symbol = pay?.currency ? `${pay.currency} ` : '$';
