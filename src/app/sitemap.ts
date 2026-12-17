@@ -5,6 +5,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const pages = [
     { path: '', priority: 1 },
     { path: '/analyzer', priority: 0.9 },
+    { path: '/upwork-scam-job-checker', priority: 0.8 },
+    { path: '/freelance-job-checker', priority: 0.8 },
+    { path: '/freelance-job-red-flags', priority: 0.8 },
     { path: '/evals', priority: 0.8 },
     { path: '/privacy', priority: 0.3 },
     { path: '/terms', priority: 0.3 },
