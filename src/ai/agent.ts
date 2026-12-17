@@ -130,6 +130,9 @@ export interface ExecuteOptions<T> {
   timeoutMs?: number;
 
   // Routing hints
+  // Canonical post-processed output for the telemetry trace, so the trace
+  // matches what the UI shows instead of the raw AI payload.
+  telemetryOutput?: (result: any) => unknown;
   taskType?: TaskType;
   complexity?: 'LOW' | 'HIGH';
   costPreference?: 'CHEAP' | 'BALANCED' | 'BEST';
@@ -265,7 +268,7 @@ export class AgentExecutor {
           durationMs,
           estimatedCost,
           inputPayload: JSON.stringify({ prompt: prompt.slice(0, 20000), systemPrompt }),
-          outputPayload: result ? JSON.stringify(result) : null,
+          outputPayload: result ? JSON.stringify(options.telemetryOutput ? options.telemetryOutput(result) : result) : null,
           error: !result ? errorStr : null
         }
       });

@@ -1,9 +1,8 @@
 // Deterministic proposal guardrails: the AI draft must not invent tech,
-// availability, timelines, or past work. Sentences that break a rule are
-// removed; missing proof becomes a placeholder the user fills in.
+// availability, timelines, or past work — including paraphrased capability
+// claims for skills the profile does not verify. Removed sentences are
+// reported so the grounding score can drop; never 100% with contradictions.
 
-// Technologies that must appear in the job or profile before a proposal may
-// claim them. Not exhaustive — covers common invented-stack claims.
 const GUARDED_TECH = [
   'stripe', 'paypal', 'razorpay', 'multi-gateway', 'payment gateway',
   'kubernetes', 'docker', 'aws', 'azure', 'gcp', 'firebase', 'supabase',
@@ -13,44 +12,96 @@ const GUARDED_TECH = [
   'tensorflow', 'pytorch', 'mvp checkout', 'checkout flow',
 ];
 
+// Alias patterns so paraphrases of a missing skill are still caught.
+const SKILL_ALIASES: Record<string, RegExp> = {
+  'rest': /\brest(ful)?\b|\bapi integrations?\b|\bnetwork(ing)? (layer|calls?|requests?)\b/i,
+  'push notification': /\bpush notifications?\b/i,
+  'state management': /\bstate management\b|\bstate handling\b/i,
+  'error handling': /\berror handling\b|\berror states?\b/i,
+  'secure payment': /\bsecure payments?\b|\bpayment security\b|\bsecure checkout\b/i,
+  'payment': /\bsecure payments?\b|\bpayment (flows?|security|integration)\b/i,
+  'deployment': /\bdeployment\b|\bdeploy(ing|ed|s)?\b|\bapp store (release|submission)\b/i,
+  'security': /\bsecurity edge cases\b|\bsecure\b[^.]*\b(handling|flows?|notifications?)\b/i,
+};
+
 export interface ProposalGuardContext {
   jobText: string;
   profileSkills?: string[];
   missingSkills?: string[];
 }
 
+export interface SanitizedProposal {
+  text: string;
+  removedClaims: string[];
+}
+
+/** Grounding score after guard removals: never 100 with removed claims. */
+export function groundingPenalty(score: number, removedClaims: string[]): number {
+  if (!removedClaims.length) return score;
+  return Math.max(20, Math.min(score, 100 - removedClaims.length * 15));
+}
+
 function mentions(text: string, term: string): boolean {
   return text.toLowerCase().includes(term.toLowerCase());
 }
 
-export function sanitizeProposal(text: string, ctx: ProposalGuardContext): string {
+function skillPattern(skill: string): RegExp | null {
+  const core = skill.toLowerCase()
+    .replace(/\b(apis?|experience|development|flows?|skills?)\b/g, '')
+    .replace(/\s+/g, ' ').trim();
+  if (!core) return null;
+  for (const [alias, pattern] of Object.entries(SKILL_ALIASES)) {
+    if (core.includes(alias) || alias.includes(core)) return pattern;
+  }
+  const escaped = core.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+  return new RegExp(`\\b${escaped}\\b`, 'i');
+}
+
+// Capability framing: first person, gerunds, or process claims. Questions to
+// the client and honest negations are not claims.
+function isCapabilityClaim(sentence: string): boolean {
+  const s = sentence.trim();
+  if (s.endsWith('?')) return false;
+  if (/\b(i (do not|don't|cannot|can't|have not|haven't)|not (my|in my)|no experience)\b/i.test(s)) return false;
+  return /\b(i|my|we|our)\b/i.test(s)
+    || /\b(structuring|handling|integrating|building|implementing|managing|delivering|designing|developing|shipping)\b/i.test(s)
+    || /\b(experience|expert|expertise|speciali[sz]e|proficient|skilled)\b/i.test(s)
+    || /\b(standard process|part of my|approach includes|focus on)\b/i.test(s);
+}
+
+export function sanitizeProposalDetailed(text: string, ctx: ProposalGuardContext): SanitizedProposal {
   const job = ctx.jobText || '';
   const profile = (ctx.profileSkills || []).join(', ');
-  const missing = (ctx.missingSkills || []).filter(Boolean);
+  const missingPatterns = (ctx.missingSkills || [])
+    .filter(Boolean)
+    .filter((s) => !mentions(profile, s.replace(/\b(apis?|experience|development)\b/gi, '').trim()))
+    .map(skillPattern)
+    .filter((p): p is RegExp => p !== null);
 
   const sentences = (text || '')
     .split(/(?<=[.!?])\s+|\n+/)
     .map((s) => s.trim())
     .filter(Boolean);
 
+  const removedClaims: string[] = [];
   const kept = sentences.filter((s) => {
     const lower = s.toLowerCase();
-    // Invented tech: guarded term in neither job nor profile.
+    const reject = () => { removedClaims.push(s); return false; };
     for (const tech of GUARDED_TECH) {
-      if (mentions(lower, tech) && !mentions(job, tech) && !mentions(profile, tech)) return false;
+      if (mentions(lower, tech) && !mentions(job, tech) && !mentions(profile, tech)) return reject();
     }
-    // Experience claim for a skill the fit check says is missing.
-    for (const skill of missing) {
-      const core = skill.toLowerCase().replace(/\b(apis?|experience|development)\b/g, '').trim();
-      if (core && lower.includes(core) && /\b(experience|expert|built|integrated|shipped|years)\b/.test(lower)) return false;
-    }
-    // Availability claims are the user's to make, never the AI's.
-    if (/\b(start|begin|available|join)\b[^.]*\b(immediately|right away|today|tomorrow|this week)\b/.test(lower)) return false;
-    if (/\bi am available\b|\bi'm available\b/.test(lower)) return false;
-    // Week-by-week plans invent a schedule; timeline comes from the job.
-    if (/\bweek\s*\d+(\s*[-–]\s*\d+)?\s*[:\-]/i.test(s)) return false;
+    // Any capability claim for a skill not verified in the profile.
+    if (isCapabilityClaim(s) && missingPatterns.some((p) => p.test(s))) return reject();
+    // Availability, explicit or implicit — the user's to state, never AI's.
+    if (/\b(start|begin|available|join|chat|call|meet|discuss)\b[^.]*\b(immediately|right away|today|tomorrow|this week|next week)\b/.test(lower)) return reject();
+    if (/\bi am available\b|\bi'm available\b|\bmy availability\b/.test(lower)) return reject();
+    // Timeline-delivery promises.
+    if (/\b(deliver|finish|complete|ship|done)\b[^.]*\b(within|in|by)\b[^.]*\b(\d+\s*-?\s*(week|day|month)|your timeline|the timeline|deadline)\b/.test(lower)) return reject();
+    if (/\bwithin your\b[^.]*\btimeline\b/.test(lower)) return reject();
+    // Week-by-week plans invent a schedule.
+    if (/\bweek\s*\d+(\s*[-–]\s*\d+)?\s*[:\-]/i.test(s)) return reject();
     // Invented past work.
-    if (/\bi (built|shipped|delivered|developed) (similar|a|an|the)\b/.test(lower) && !mentions(profile, 'similar')) return false;
+    if (/\bi (built|shipped|delivered|developed) (similar|a|an|the)\b/.test(lower) && !mentions(profile, 'similar')) return reject();
     return true;
   });
 
@@ -61,8 +112,10 @@ export function sanitizeProposal(text: string, ctx: ProposalGuardContext): strin
       ? `I work with ${skills} and can help with this project. Happy to discuss the details and confirm the approach before starting.`
       : 'I can help with this project. Happy to discuss the details and confirm the approach before starting.';
   }
+  // Strip an inline greeting/sign-off so formatting below is uniform.
+  body = body.replace(/^(hi|hello)( there)?[,!]?\s+/i, '').replace(/\s*(best|kind) regards,?\s*(\[your name\])?$/i, '').trim();
+  if (body && !/[.!?]$/.test(body)) body += '.';
 
-  // Client asked for examples: placeholder, never invented proof.
   const asksExamples = /\b(share|send|show|provide)\b[^.]*\b(similar|examples?|portfolio|past work|apps? you)/i.test(job)
     || /\b\d+\s+similar\b/i.test(job);
   const countMatch = job.match(/(\d+)\s+similar/i);
@@ -70,10 +123,12 @@ export function sanitizeProposal(text: string, ctx: ProposalGuardContext): strin
     ? `\n\n[add ${countMatch ? countMatch[1] : '2'} similar apps you built — links or short descriptions]`
     : '';
 
-  const greeting = /^hi\b|^hello\b/i.test(body) ? '' : 'Hi there,\n\n';
-  const signOff = /best regards|kind regards|thanks,|thank you,/i.test(body)
-    ? ''
-    : '\n\nBest regards,\n[Your name]';
+  return {
+    text: `Hi there,\n\n${body}${placeholder}\n\nBest regards,\n[Your name]`,
+    removedClaims,
+  };
+}
 
-  return `${greeting}${body}${placeholder}${signOff}`;
+export function sanitizeProposal(text: string, ctx: ProposalGuardContext): string {
+  return sanitizeProposalDetailed(text, ctx).text;
 }

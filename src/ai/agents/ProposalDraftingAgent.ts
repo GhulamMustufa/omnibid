@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { AgentExecutor } from '../agent';
 import { TaskType } from '../router';
 import { RetrievedEvidence } from '../rag/SemanticRetriever';
-import { sanitizeProposal } from '../../lib/proposalGuard';
+import { sanitizeProposalDetailed } from '../../lib/proposalGuard';
 
 /**
  * Clean any accidental bracketed evidence citations (e.g., [Evidence ID: EV-001], [EV-001], [Evidence: 123])
@@ -38,7 +38,7 @@ export class ProposalDraftingAgent {
     feedback?: string,
     userGuidance?: string,
     guardContext?: { profileSkills?: string[]; missingSkills?: string[] }
-  ): Promise<{ content: string; evidenceUsed: string[]; approachSummary?: string; clarifyingQuestions?: string[] }> {
+  ): Promise<{ content: string; evidenceUsed: string[]; approachSummary?: string; clarifyingQuestions?: string[]; removedClaims: string[] }> {
     const evidenceStr = evidence.map(e => 
       `[Evidence ID: ${e.evidenceId || e.id}]\nTitle: ${e.title}\nDescription: ${e.description}\nTech: ${e.technologies}`
     ).join('\n\n');
@@ -83,7 +83,8 @@ export class ProposalDraftingAgent {
        - End with a natural invitation to discuss (e.g. suggesting a brief 10-15 minute technical chat).
     7. HARD RULES — NEVER INVENT:
        - No technology that is in neither the job nor the evidence (no Stripe, gateways, cloud, etc. unless named there).
-       - No availability claims ("start immediately", "available this week") — the freelancer decides that.
+       - No availability claims ("start immediately", "available this week", "chat this week") and no timeline-delivery promises ("deliver within your 3-week timeline") — the freelancer decides that.
+       - No capability claims, even paraphrased ("structuring clean REST API integrations", "handling secure push notifications"), for any skill not in the verified evidence/profile.
        - No week-by-week plan that contradicts the job timeline; do not invent a schedule.
        - If the client asks for similar past work/examples and evidence has none, write the placeholder "[add 2 similar apps you built]" instead of inventing projects.
        - Start with "Hi there," and end with "Best regards," plus "[Your name]".
@@ -109,14 +110,15 @@ export class ProposalDraftingAgent {
     });
 
     // Sanitize any accidental bracketed citation artifacts to ensure pristine client-facing text
-    const sanitizedContent = sanitizeProposal(cleanCitationBrackets(result.draftContent), {
+    const sanitized = sanitizeProposalDetailed(cleanCitationBrackets(result.draftContent), {
       jobText: jobDescription,
       profileSkills: guardContext?.profileSkills,
       missingSkills: guardContext?.missingSkills,
     });
 
     return {
-      content: sanitizedContent,
+      content: sanitized.text,
+      removedClaims: sanitized.removedClaims,
       evidenceUsed: result.evidenceUsed || [],
       approachSummary: result.approachSummary,
       clarifyingQuestions: result.clarifyingQuestions,
