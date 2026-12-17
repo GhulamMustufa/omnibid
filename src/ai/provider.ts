@@ -63,6 +63,9 @@ export class AIProvider {
       prompt,
       system,
       abortSignal,
+      // Low-token cap (Ghulam: cheap models only). Structured results are
+      // small; 2048 is ample headroom without paying for runaway output.
+      maxOutputTokens: 2048,
     });
     
     return { result: object, usage };
@@ -81,6 +84,7 @@ export class AIProvider {
       messages,
       system,
       abortSignal,
+      maxOutputTokens: 1024,
     });
     
     return { text, usage };
