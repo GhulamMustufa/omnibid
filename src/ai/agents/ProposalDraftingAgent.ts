@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { AgentExecutor } from '../agent';
 import { TaskType } from '../router';
 import { RetrievedEvidence } from '../rag/SemanticRetriever';
+import { sanitizeProposal } from '../../lib/proposalGuard';
 
 /**
  * Clean any accidental bracketed evidence citations (e.g., [Evidence ID: EV-001], [EV-001], [Evidence: 123])
@@ -35,7 +36,8 @@ export class ProposalDraftingAgent {
     evidence: RetrievedEvidence[], 
     opportunityId: string, 
     feedback?: string,
-    userGuidance?: string
+    userGuidance?: string,
+    guardContext?: { profileSkills?: string[]; missingSkills?: string[] }
   ): Promise<{ content: string; evidenceUsed: string[]; approachSummary?: string; clarifyingQuestions?: string[] }> {
     const evidenceStr = evidence.map(e => 
       `[Evidence ID: ${e.evidenceId || e.id}]\nTitle: ${e.title}\nDescription: ${e.description}\nTech: ${e.technologies}`
@@ -79,7 +81,13 @@ export class ProposalDraftingAgent {
        - If requirements leave ambiguity, ask 1-2 thoughtful, precise technical questions that demonstrate your senior perspective.
     6. LOW-FRICTION CALL TO ACTION:
        - End with a natural invitation to discuss (e.g. suggesting a brief 10-15 minute technical chat).
-    7. BREVITY & CONCISENESS:
+    7. HARD RULES — NEVER INVENT:
+       - No technology that is in neither the job nor the evidence (no Stripe, gateways, cloud, etc. unless named there).
+       - No availability claims ("start immediately", "available this week") — the freelancer decides that.
+       - No week-by-week plan that contradicts the job timeline; do not invent a schedule.
+       - If the client asks for similar past work/examples and evidence has none, write the placeholder "[add 2 similar apps you built]" instead of inventing projects.
+       - Start with "Hi there," and end with "Best regards," plus "[Your name]".
+    8. BREVITY & CONCISENESS:
        - Keep the proposal tightly focused (roughly 150-280 words). Cut unnecessary fluff.
 
     Job Description:
@@ -101,7 +109,11 @@ export class ProposalDraftingAgent {
     });
 
     // Sanitize any accidental bracketed citation artifacts to ensure pristine client-facing text
-    const sanitizedContent = cleanCitationBrackets(result.draftContent);
+    const sanitizedContent = sanitizeProposal(cleanCitationBrackets(result.draftContent), {
+      jobText: jobDescription,
+      profileSkills: guardContext?.profileSkills,
+      missingSkills: guardContext?.missingSkills,
+    });
 
     return {
       content: sanitizedContent,

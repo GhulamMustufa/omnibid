@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { AgentExecutor } from '../agent';
 import { JobAnalysis } from '../../domain/models';
 import { TaskType } from '../router';
+import { filterNonSkills } from '../../lib/skillFilter';
 
 export const jobIntelligenceSchema = z.object({
   actualProblem: z.string().describe('The underlying problem the client is trying to solve'),
@@ -37,7 +38,7 @@ export class JobIntelligenceAgent {
     
     Extract:
     1. The actual problem they are trying to solve.
-    2. Concrete required technical skills.
+    2. Concrete required technical skills only — never product nouns like 'Fintech App' or 'Payment Screens'.
     3. Seniority level.
     4. Hidden requirements logically necessary.
     5. Specific deliverables (if vague or missing, record as ambiguous).
@@ -56,6 +57,6 @@ export class JobIntelligenceAgent {
       complexity: 'LOW'
     });
 
-    return result as JobAnalysis;
+    return { ...result, technicalRequirements: filterNonSkills(result.technicalRequirements) } as JobAnalysis;
   }
 }
