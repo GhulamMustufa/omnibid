@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAuthUser } from '@/lib/auth';
+import { mergeProfileData, parseList } from '@/lib/profile';
 
 export async function GET() {
   try {
@@ -52,12 +53,12 @@ export async function GET() {
         headline: profile.headline,
         bio: profile.bio,
         experienceYears: profile.experienceYears,
-        skills: profile.skills ? profile.skills.split(',').map(s => s.trim()).filter(Boolean) : [],
-        primarySkills: profile.primarySkills ? profile.primarySkills.split(',').map(s => s.trim()).filter(Boolean) : [],
-        preferredTechnologies: profile.preferredTechnologies ? profile.preferredTechnologies.split(',').map(s => s.trim()).filter(Boolean) : [],
-        excludedTechnologies: profile.excludedTechnologies ? profile.excludedTechnologies.split(',').map(s => s.trim()).filter(Boolean) : [],
-        preferredProjectTypes: profile.preferredProjectTypes ? profile.preferredProjectTypes.split(',').map(s => s.trim()).filter(Boolean) : [],
-        preferredIndustries: profile.preferredIndustries ? profile.preferredIndustries.split(',').map(s => s.trim()).filter(Boolean) : [],
+        skills: parseList(profile.skills),
+        primarySkills: parseList(profile.primarySkills),
+        preferredTechnologies: parseList(profile.preferredTechnologies),
+        excludedTechnologies: parseList(profile.excludedTechnologies),
+        preferredProjectTypes: parseList(profile.preferredProjectTypes),
+        preferredIndustries: parseList(profile.preferredIndustries),
         location: profile.location || '',
         availability: profile.availability || 'Immediate / Full-time',
         targetHourlyRate: profile.targetHourlyRate,
@@ -104,28 +105,10 @@ async function handleSaveProfile(req: NextRequest) {
 
     const nextVersion = existing ? (existing.version || 1) + 1 : 1;
 
-    const skillsStr = Array.isArray(data.skills) ? data.skills.join(', ') : (data.skills || '');
-    const primarySkillsStr = Array.isArray(data.primarySkills) ? data.primarySkills.join(', ') : (data.primarySkills || '');
-    const prefStr = Array.isArray(data.preferredTechnologies) ? data.preferredTechnologies.join(', ') : (data.preferredTechnologies || '');
-    const exclStr = Array.isArray(data.excludedTechnologies) ? data.excludedTechnologies.join(', ') : (data.excludedTechnologies || '');
-    const projectTypesStr = Array.isArray(data.preferredProjectTypes) ? data.preferredProjectTypes.join(', ') : (data.preferredProjectTypes || '');
-    const industriesStr = Array.isArray(data.preferredIndustries) ? data.preferredIndustries.join(', ') : (data.preferredIndustries || '');
-
+    // Only fields in the payload change; missing fields keep old values.
+    // primarySkills is synced into legacy skills so the analyzer sees them.
     const profileData = {
-      name: data.name || 'Senior Freelancer',
-      headline: data.headline || '',
-      bio: data.bio || '',
-      experienceYears: Number(data.experienceYears) || 5,
-      skills: skillsStr,
-      primarySkills: primarySkillsStr,
-      preferredTechnologies: prefStr,
-      excludedTechnologies: exclStr,
-      preferredProjectTypes: projectTypesStr,
-      preferredIndustries: industriesStr,
-      location: data.location || '',
-      availability: data.availability || '',
-      targetHourlyRate: data.targetHourlyRate ? Number(data.targetHourlyRate) : null,
-      minProjectBudget: data.minProjectBudget ? Number(data.minProjectBudget) : null,
+      ...mergeProfileData(existing as any, data),
       version: nextVersion,
       userId: userId,
       isDefault: false
@@ -151,12 +134,12 @@ async function handleSaveProfile(req: NextRequest) {
         headline: profile.headline,
         bio: profile.bio,
         experienceYears: profile.experienceYears,
-        skills: profile.skills ? profile.skills.split(',').map(s => s.trim()).filter(Boolean) : [],
-        primarySkills: profile.primarySkills ? profile.primarySkills.split(',').map(s => s.trim()).filter(Boolean) : [],
-        preferredTechnologies: profile.preferredTechnologies ? profile.preferredTechnologies.split(',').map(s => s.trim()).filter(Boolean) : [],
-        excludedTechnologies: profile.excludedTechnologies ? profile.excludedTechnologies.split(',').map(s => s.trim()).filter(Boolean) : [],
-        preferredProjectTypes: profile.preferredProjectTypes ? profile.preferredProjectTypes.split(',').map(s => s.trim()).filter(Boolean) : [],
-        preferredIndustries: profile.preferredIndustries ? profile.preferredIndustries.split(',').map(s => s.trim()).filter(Boolean) : [],
+        skills: parseList(profile.skills),
+        primarySkills: parseList(profile.primarySkills),
+        preferredTechnologies: parseList(profile.preferredTechnologies),
+        excludedTechnologies: parseList(profile.excludedTechnologies),
+        preferredProjectTypes: parseList(profile.preferredProjectTypes),
+        preferredIndustries: parseList(profile.preferredIndustries),
         location: profile.location || '',
         availability: profile.availability || '',
         targetHourlyRate: profile.targetHourlyRate,

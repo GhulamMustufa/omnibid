@@ -1,3 +1,4 @@
+import { resolveSkills } from '@/lib/profile';
 import { prisma } from '../../lib/prisma';
 import { 
   OpportunityStatus, 
@@ -77,7 +78,7 @@ export class OpportunityPipeline {
           headline: dbProfile.headline,
           bio: dbProfile.bio,
           experienceYears: dbProfile.experienceYears,
-          skills: dbProfile.skills ? dbProfile.skills.split(',').map(s => s.trim()).filter(Boolean) : [],
+          skills: resolveSkills(dbProfile.primarySkills, dbProfile.skills),
           primarySkills: dbProfile.primarySkills ? dbProfile.primarySkills.split(',').map(s => s.trim()).filter(Boolean) : [],
           preferredTechnologies: dbProfile.preferredTechnologies ? dbProfile.preferredTechnologies.split(',').map(s => s.trim()).filter(Boolean) : [],
           excludedTechnologies: dbProfile.excludedTechnologies ? dbProfile.excludedTechnologies.split(',').map(s => s.trim()).filter(Boolean) : [],
@@ -231,7 +232,7 @@ export class OpportunityPipeline {
             headline: dbProfile.headline,
             bio: dbProfile.bio,
             experienceYears: dbProfile.experienceYears,
-            skills: dbProfile.skills ? dbProfile.skills.split(',').map(s => s.trim()).filter(Boolean) : [],
+            skills: resolveSkills(dbProfile.primarySkills, dbProfile.skills),
             primarySkills: dbProfile.primarySkills ? dbProfile.primarySkills.split(',').map(s => s.trim()).filter(Boolean) : [],
             preferredTechnologies: dbProfile.preferredTechnologies ? dbProfile.preferredTechnologies.split(',').map(s => s.trim()).filter(Boolean) : [],
             excludedTechnologies: dbProfile.excludedTechnologies ? dbProfile.excludedTechnologies.split(',').map(s => s.trim()).filter(Boolean) : [],
@@ -759,7 +760,7 @@ export class OpportunityPipeline {
           headline: dbProfile.headline,
           bio: dbProfile.bio,
           experienceYears: dbProfile.experienceYears,
-          skills: dbProfile.skills ? dbProfile.skills.split(',').map(s => s.trim()).filter(Boolean) : [],
+          skills: resolveSkills(dbProfile.primarySkills, dbProfile.skills),
           primarySkills: dbProfile.primarySkills ? dbProfile.primarySkills.split(',').map(s => s.trim()).filter(Boolean) : [],
           preferredTechnologies: dbProfile.preferredTechnologies ? dbProfile.preferredTechnologies.split(',').map(s => s.trim()).filter(Boolean) : [],
           excludedTechnologies: dbProfile.excludedTechnologies ? dbProfile.excludedTechnologies.split(',').map(s => s.trim()).filter(Boolean) : [],

@@ -20,8 +20,8 @@ export default function ProfileClient({ initialProfile, isFallback }: { initialP
     experienceYears: initialProfile?.experienceYears?.toString() || '5',
     targetHourlyRate: initialProfile?.targetHourlyRate?.toString() || '',
     minProjectBudget: initialProfile?.minProjectBudget?.toString() || '',
-    primarySkills: initialProfile?.primarySkills || '',
-    excludedTechnologies: initialProfile?.excludedTechnologies || '',
+    primarySkills: Array.isArray(initialProfile?.primarySkills) ? initialProfile.primarySkills.join(', ') : (initialProfile?.primarySkills || ''),
+    excludedTechnologies: Array.isArray(initialProfile?.excludedTechnologies) ? initialProfile.excludedTechnologies.join(', ') : (initialProfile?.excludedTechnologies || ''),
   });
 
 
@@ -87,7 +87,7 @@ export default function ProfileClient({ initialProfile, isFallback }: { initialP
             My Profile
           </h1>
           <p className="mt-2 text-slate-600 dark:text-slate-400">
-            Define your skills, economics, and constraints. OmniBid uses this exact profile as the ground-truth when evaluating freelance jobs for you.
+            Your skills, pay, and no-go jobs. Every check uses this profile.
           </p>
         </div>
 
@@ -95,9 +95,9 @@ export default function ProfileClient({ initialProfile, isFallback }: { initialP
           <div className="bg-amber-100 dark:bg-amber-900/30 border border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200 p-4 rounded-xl flex items-start gap-3">
             <span className="text-xl">⚠️</span>
             <div>
-              <h3 className="font-bold text-sm">You are currently using the default fallback profile.</h3>
+              <h3 className="font-bold text-sm">This is a sample profile, not yours yet.</h3>
               <p className="text-xs mt-1 opacity-90">
-                The fields below are pre-filled with demo data. OmniBid is currently using these assumptions to evaluate jobs. Please update the fields with your actual skills and click <b>Save Profile</b> to get personalized AI evaluations.
+                Change the fields to your real skills and pay, then click <b>Save Profile</b>. Checks will then match you.
               </p>
             </div>
           </div>
