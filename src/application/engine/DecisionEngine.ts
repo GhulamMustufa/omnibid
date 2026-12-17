@@ -12,7 +12,7 @@ import {
   StructuredEvidenceItem
 } from '../../domain/models';
 import { TaskType } from '../../ai/router';
-import { dedupeUnknowns } from '../../lib/resultText';
+import { dedupeUnknowns, dedupeAcrossSections, scrubPayClaims } from '../../lib/resultText';
 import { claimsBudgetUnstated } from '../../lib/jobBudget';
 
 export const DECISION_POLICY_VERSION = 'decision-policy@v1.1';
@@ -222,6 +222,7 @@ export class DecisionEngine {
     - Expected Value: $${economicAnalysis.expectedValue}
     - Effort Risk: ${economicAnalysis.effortRisk}
     - Rationale: ${economicAnalysis.rationale}
+    - Pay basis (single source of truth — use ONLY these numbers, never invent other hours/rates): ${economicAnalysis.rateBasis || 'not stated'}${economicAnalysis.effectiveHourlyRate ? `, ~$${economicAnalysis.effectiveHourlyRate}/hr` : ''}
     
     Client & Risk Analysis:
     - Quality: ${clientAnalysis.quality}
@@ -333,12 +334,16 @@ export class DecisionEngine {
       confidence: finalConfidence,
       summary: finalSummary,
       reason: result.reason,
-      reasons: result.reasons || [result.reason],
+      reasons: scrubPayClaims(result.reasons || [result.reason], economicAnalysis),
       positiveEvidence: result.positiveEvidence || fitAnalysis.positiveMatches,
       negativeEvidence: result.negativeEvidence || fitAnalysis.missingRequirements,
-      risks: (result.risks || []).filter(
-        (r) => !(budgetKnown && claimsBudgetUnstated(r))
-      ),
+      risks: dedupeAcrossSections({
+        unknowns: allUnknowns,
+        risks: scrubPayClaims(
+          (result.risks || []).filter((r) => !(budgetKnown && claimsBudgetUnstated(r))),
+          economicAnalysis,
+        ),
+      }).risks,
       unknowns: allUnknowns,
       scores: {
         technicalFit,

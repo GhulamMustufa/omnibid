@@ -644,7 +644,8 @@ export class OpportunityPipeline {
           rankedEvidence, 
           opportunityId, 
           lastFeedback,
-          options?.userGuidance
+          options?.userGuidance,
+          { profileSkills: profile.skills }
         );
         const verification = await this.claimVerifier.verify(draft.content, rankedEvidence);
         
