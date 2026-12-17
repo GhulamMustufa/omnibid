@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Benchmarks",
+  title: "Test results",
   description: "How OmniBid — freelance job analyzer performs on its published test cases, including where it gets decisions wrong.",
   alternates: { canonical: "/evals" },
 };

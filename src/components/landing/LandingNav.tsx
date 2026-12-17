@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import Logo from '@/components/Logo';
 import { usePathname } from "next/navigation";
 
 export default function LandingNav() {
@@ -22,8 +22,8 @@ export default function LandingNav() {
 
   const links = [
     { label: "Home", href: "/" },
-    { label: "Analyzer", href: "/analyzer" },
-    { label: "AI Benchmarks", href: "/evals" },
+    { label: "Check a job", href: "/analyzer" },
+    { label: "Test results", href: "/evals" },
     { label: "Pricing", href: "/#pricing" },
   ];
 
@@ -39,7 +39,7 @@ export default function LandingNav() {
         <div className="flex items-center justify-between h-16">
           <Link href="/" className="flex items-center gap-2.5 group">
             <div className="w-8 h-8 rounded-lg overflow-hidden border border-warning/30 bg-slate-900 flex items-center justify-center shadow-md shadow-warning/10 group-hover:border-warning/60 transition-all duration-200">
-              <Image src="/favicon.jpg" alt="OmniBid" width={32} height={32} className="object-cover" />
+              <Logo size={32} />
             </div>
             <span className="text-base font-bold tracking-tight text-slate-900 dark:text-white group-hover:text-warning dark:group-hover:text-warning transition-colors duration-200">
               OmniBid

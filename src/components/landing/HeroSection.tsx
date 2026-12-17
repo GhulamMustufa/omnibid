@@ -7,16 +7,11 @@ function ProductMockup() {
       <div className="absolute inset-0 -z-10 blur-3xl opacity-30 bg-gradient-to-br from-warning/40 via-success/20 to-slate-900 rounded-3xl" />
 
       {/* Main analysis card */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-2xl overflow-hidden shadow-2xl shadow-black/5 dark:shadow-black/60 text-xs font-mono">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-2xl overflow-hidden shadow-2xl shadow-black/5 dark:shadow-black/60 text-xs">
         {/* Card header */}
         <div className="flex items-center justify-between px-4 py-3 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700/60">
           <div className="flex items-center gap-2">
             <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Job check</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-danger/80" />
-            <span className="w-2.5 h-2.5 rounded-full bg-warning/80" />
-            <span className="w-2.5 h-2.5 rounded-full bg-success/80" />
           </div>
         </div>
 
@@ -25,22 +20,22 @@ function ProductMockup() {
           <div className="flex items-start justify-between gap-3">
             <div>
               <div className="text-sm font-bold text-slate-900 dark:text-white leading-tight">Senior React / AI Engineer</div>
-              <div className="text-slate-500 dark:text-slate-400 text-[11px] mt-0.5">Full-Stack · Multi-Agent · Next.js</div>
+              <div className="text-slate-500 dark:text-slate-400 text-[11px] mt-0.5">React · Next.js · AI tools</div>
             </div>
             <div className="flex-shrink-0 text-center">
               <div className="px-3 py-1 bg-success text-white dark:text-slate-950 font-black text-sm rounded-lg shadow-lg shadow-success/30 tracking-wide">
                 APPLY
               </div>
-              <div className="text-[10px] text-success mt-1 font-semibold">91% confidence</div>
+              <div className="text-[10px] text-success mt-1 font-semibold">91% sure</div>
             </div>
           </div>
 
           {/* Score bars */}
           <div className="space-y-2.5">
             {[
-              { label: 'Technical Fit', value: 94, color: 'bg-success' },
-              { label: 'Job Quality', value: 88, color: 'bg-warning' },
-              { label: 'Economics', value: 82, color: 'bg-sky-500' },
+              { label: 'Skills match', value: 94, color: 'bg-success' },
+              { label: 'Job quality', value: 88, color: 'bg-warning' },
+              { label: 'Pay', value: 82, color: 'bg-sky-500' },
             ].map((s) => (
               <div key={s.label}>
                 <div className="flex justify-between mb-1">
@@ -66,7 +61,7 @@ function ProductMockup() {
             {[
               { type: 'pos', text: 'Strong React + TypeScript match' },
               { type: 'pos', text: 'AI integration experience matches' },
-              { type: 'pos', text: 'Budget appears viable ($4,500)' },
+              { type: 'pos', text: 'Pay looks fair ($4,500)' },
               { type: 'unk', text: 'Client history not available — shown, not guessed' },
             ].map((b, i) => (
               <div key={i} className="flex items-start gap-1.5 text-[10px]">
@@ -82,11 +77,10 @@ function ProductMockup() {
           <div className="border-t border-slate-200 dark:border-slate-800 pt-3 space-y-1.5">
             <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Your experience used</div>
             {[
-              { id: 'EV-003', label: 'React SaaS platform' },
-              { id: 'EV-007', label: 'AI integration work' },
+              { label: 'React SaaS platform' },
+              { label: 'AI integration work' },
             ].map((e) => (
-              <div key={e.id} className="flex items-center gap-2">
-                <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-warning/15 text-slate-800 dark:text-warning border border-warning/30 font-bold">{e.id}</span>
+              <div key={e.label} className="flex items-center gap-2">
                 <span className="text-[10px] text-slate-500 dark:text-slate-400">{e.label}</span>
               </div>
             ))}
@@ -143,7 +137,7 @@ export default function HeroSection() {
 
             {/* Sub */}
             <p className="text-lg text-slate-600 dark:text-slate-400 leading-relaxed max-w-lg mx-auto lg:mx-0">
-              OmniBid analyzes a freelance job against your skills, economics, client signals, and job quality —
+              OmniBid analyzes a freelance job against your skills, pay, and signs the client is real, and job quality —
               then tells you whether to{' '}
               <span className="text-success font-semibold">APPLY</span>,{' '}
               <span className="text-warning font-semibold">MAYBE</span>, or{' '}
@@ -154,7 +148,7 @@ export default function HeroSection() {
             <div className="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
               <Link
                 href="/analyzer"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-warning hover:bg-warning text-slate-950 font-bold text-base rounded-xl transition-all shadow-lg shadow-warning/25 hover:shadow-warning/35 hover:-translate-y-px"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-warning hover:bg-warning text-slate-950 font-bold text-base rounded-xl transition-all hover:-translate-y-px"
               >
                 See a sample result
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -171,7 +165,7 @@ export default function HeroSection() {
 
             {/* Friction reducer */}
             <p className="text-sm text-slate-500">
-              No marketplace integration required. Paste a job and get an analysis.
+              No need to connect Upwork. Paste a job and get an analysis.
             </p>
           </div>
 

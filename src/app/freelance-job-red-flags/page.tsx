@@ -4,14 +4,14 @@ import DiscoveryPage from "@/components/landing/DiscoveryPage";
 export const metadata: Metadata = {
   title: "Freelance Job Red Flags — Signs to Skip a Job",
   description:
-    "The red flags that cost freelancers time and money: bad pay, vague scope, scope creep, and scam signs. Check any job post free and get Apply, Maybe, or Skip with reasons.",
+    "The red flags that cost freelancers time and money: bad pay, vague scope, work keeps growing, pay does not, and scam signs. Check any job post free and get Apply, Maybe, or Skip with reasons.",
   alternates: { canonical: "/freelance-job-red-flags" },
   openGraph: {
     title: "Freelance job red flags — check before you apply",
     description:
       "Bad pay, vague scope, scam signs: the red-flag list, plus a free checker for your next job post.",
     url: "/freelance-job-red-flags",
-    images: [{ url: "/logo.png", width: 1280, height: 853, alt: "OmniBid — freelance job analyzer" }],
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "OmniBid — Freelance Job Checker" }],
   },
 };
 
@@ -37,7 +37,7 @@ export default function FreelanceJobRedFlagsPage() {
           },
           {
             heading: "Vague scope, fixed price",
-            text: "“Build an app like Uber” with a fixed budget and no feature list is scope creep waiting to happen.",
+            text: "“Build an app like Uber” with a fixed budget and no feature list is work keeps growing, pay does not waiting to happen.",
           },
           {
             heading: "Pay outside the platform",
@@ -60,7 +60,7 @@ export default function FreelanceJobRedFlagsPage() {
           },
           {
             heading: "Matched to you",
-            text: "Your skills, minimum pay, and dealbreakers decide what counts as a red flag for you. A low budget for one person is fine for another.",
+            text: "Your skills, minimum pay, and jobs you never want decide what counts as a red flag for you. A low budget for one person is fine for another.",
           },
           {
             heading: "One answer, with reasons",
@@ -100,7 +100,7 @@ export default function FreelanceJobRedFlagsPage() {
           {
             label: "Freelance job checker",
             href: "/freelance-job-checker",
-            text: "The full check: skill match, pay, dealbreakers, and a proposal draft.",
+            text: "The full check: skill match, pay, jobs you never want, and a proposal draft.",
           },
         ],
       }}

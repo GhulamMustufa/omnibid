@@ -31,15 +31,10 @@ const PRESETS: Preset[] = [
     badge: 'Sample',
     badgeColor: 'bg-success/10 text-success border-success/30',
     data: {
-      title: 'Full-Stack AI Engineer — Next.js, Multi-Agent Systems & DeepSeek',
-      description: `We are looking for a Senior AI & Full-Stack Engineer to architect an autonomous agent workflow. 
-Requirements:
-- Strong hands-on experience with Next.js App Router, TypeScript, and modern UI.
-- Direct experience integrating LLM APIs (OpenAI, DeepSeek) and multi-agent routing.
-- Knowledge of RAG pipelines, vector search, and anti-hallucination verification loops.
-- Clean code architecture, database persistence (Prisma / SQL), and background worker orchestration.
-
-Please provide examples of production AI systems or pipelines you have built.`,
+      title: 'Build an AI helper with Next.js',
+      description: `We need a developer to build an AI helper that does tasks for our users.
+Work: Next.js, TypeScript, connect to AI services (OpenAI), save data in a database.
+Budget: $4,500 fixed. Please share examples of AI tools you built.`,
       budget: 4500,
       hourlyMin: 60,
       hourlyMax: 85,
@@ -57,9 +52,9 @@ Please provide examples of production AI systems or pipelines you have built.`,
     badgeColor: 'bg-warning/10 text-warning border-warning/30',
     data: {
       title: '',
-      description: `Need a frontend developer to connect our webhook endpoints to a responsive React dashboard. 
-The backend is already running on Node.js. Your job is to format tables, handle optimistic updates, and display real-time status notifications.
-Budget is fixed at $800. Timeline is approximately 2 weeks.`,
+      description: `Need a frontend developer to connect our dashboard to live data.
+The backend is ready (Node.js). Your job: show tables clearly and update the screen when new data arrives.
+Budget: $800 fixed. Timeline: about 2 weeks.`,
       budget: 800,
       hourlyMin: undefined,
       hourlyMax: undefined,
@@ -71,8 +66,8 @@ Budget is fixed at $800. Timeline is approximately 2 weeks.`,
     badge: 'Sample',
     badgeColor: 'bg-danger/10 text-danger border-danger/30',
     data: {
-      title: 'Need complete WordPress custom plugin in 24 hours cheap',
-      description: `Need an expert in PHP and WordPress to build a custom membership plugin with payment gateway. Total budget is $30. Must be finished by tomorrow morning. Do not bid higher or you will be reported.`,
+      title: 'WordPress plugin in 24 hours, cheap',
+      description: `Need a WordPress plugin that takes payments and manages members. Total budget is $30. Must be finished by tomorrow morning. Do not bid higher or you will be reported.`,
       budget: 30,
       hourlyMin: undefined,
       hourlyMax: undefined,
@@ -92,11 +87,11 @@ const DEMO_RESULT = {
   score: 85,
   decision: {
     status: 'APPLY',
-    rationale: 'This is a perfect match for your AI and Full-Stack background. The client has an excellent history and a realistic budget. It requires the exact stack you are an expert in (Next.js, TypeScript, AI APIs).',
+    rationale: 'Good match: the job needs Next.js, TypeScript, and AI tools — your main skills. The client has a strong history and pay is fair.',
     risks: ['Timeline is not explicitly stated', 'May require managing multiple AI providers'],
     missingSkills: [],
     redFlags: [],
-    opportunities: ['High potential for a long-term contract', 'Bleeding edge technology stack'],
+    opportunities: ['Long-term work possible', 'Skills match well'],
     confidence: 0.92,
   },
   economics: {
@@ -106,11 +101,20 @@ const DEMO_RESULT = {
     recommendedRate: '$85/hr',
     expectedTotalValue: '$15,000+',
     competitiveness: 'MEDIUM',
-    notes: 'The client has spent over $62k with a strong average rate, indicating they are willing to pay premium rates for verified experts.',
+    notes: 'The client has spent over $62k before, so they pay well for good work.',
   },
   proposal: {
-    content: `Hi there,\n\nI noticed you're looking for an AI & Full-Stack Engineer to architect an autonomous agent workflow using Next.js and DeepSeek. This is exactly what I specialize in.\n\nRecently, I built a multi-agent orchestration pipeline using the Next.js App Router and Prisma, integrating OpenAI and DeepSeek to handle complex reasoning tasks and background verification loops. I understand the specific challenges around vector search, anti-hallucination guardrails, and managing streaming API states.\n\nGiven your requirements, I'd propose starting with a lightweight MVP to validate the multi-agent routing logic before scaling out the full feature set.\n\nI'd love to jump on a quick 15-minute call to discuss your specific architecture and see if I'm the right fit to bring this pipeline to life.\n\nBest,\n[Your name] (sample)`,
-    strategy: 'Focus on your specific experience with Next.js App Router and DeepSeek. Mention anti-hallucination loops explicitly since they asked for it. End with a soft call-to-action for a technical chat.',
+    content: `Hi there,
+
+I can build your AI helper with Next.js and TypeScript, and connect it to AI services.
+
+[add 2 similar tools you built]
+
+Happy to do a short call this week to talk about the plan.
+
+Best,
+[Your name] (sample)`,
+    strategy: 'Show real examples. Keep it short. End with a short call offer.',
   },
   trace: {
     logs: [
@@ -466,9 +470,9 @@ export default function ManualJobAnalyzer() {
                   className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-2.5 text-base sm:text-sm text-slate-900 dark:text-slate-200 focus:outline-none focus:border-warning" />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">2. Minimum pay per project ($)</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">2. Lowest pay you accept for one job ($)</label>
                 <input type="number" min="0" value={setupMinPay} onChange={(e) => setSetupMinPay(e.target.value)}
-                  placeholder="e.g. 500"
+                  placeholder="e.g. 500 for one job (not per hour)"
                   className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-2.5 text-base sm:text-sm text-slate-900 dark:text-slate-200 focus:outline-none focus:border-warning" />
               </div>
               <div>
@@ -557,11 +561,23 @@ export default function ManualJobAnalyzer() {
                 />
               </div>
 
-              {/* Optional Quick Fields */}
+
+              {/* Collapsible Advanced Info (Client / Hourly) */}
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setShowAdvanced(!showAdvanced)}
+                  className="text-xs text-slate-600 dark:text-slate-400 hover:text-warning dark:hover:text-warning flex items-center gap-1 font-medium transition-colors"
+                >
+                  <span>{showAdvanced ? '▾ Hide details' : '▸ Add details (optional)'}</span>
+                </button>
+
+                {showAdvanced && (
+                  <div className="mt-3 p-3 bg-slate-50 dark:bg-slate-950/60 rounded-xl border border-slate-200 dark:border-slate-800/80 space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
-                    Job Title (Optional)
+                    Job title (optional)
                   </label>
                   <input
                     type="text"
@@ -573,7 +589,7 @@ export default function ManualJobAnalyzer() {
                 </div>
                 <div>
                   <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
-                    Stated Fixed Budget ($)
+                    Budget in the job ($, if stated)
                   </label>
                   <input
                     type="number"
@@ -584,19 +600,6 @@ export default function ManualJobAnalyzer() {
                   />
                 </div>
               </div>
-
-              {/* Collapsible Advanced Info (Client / Hourly) */}
-              <div>
-                <button
-                  type="button"
-                  onClick={() => setShowAdvanced(!showAdvanced)}
-                  className="text-xs text-slate-600 dark:text-slate-400 hover:text-warning dark:hover:text-warning flex items-center gap-1 font-medium transition-colors"
-                >
-                  <span>{showAdvanced ? '▾ Hide' : '▸ Add'} client or hourly pay (optional)</span>
-                </button>
-
-                {showAdvanced && (
-                  <div className="mt-3 p-3 bg-slate-50 dark:bg-slate-950/60 rounded-xl border border-slate-200 dark:border-slate-800/80 space-y-3">
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <label className="block text-[10px] text-slate-500 dark:text-slate-400 mb-1">Hourly Min ($/hr)</label>
@@ -658,19 +661,21 @@ export default function ManualJobAnalyzer() {
 
               {error && (
                 <div className="p-3 rounded-lg bg-danger/10 border border-danger/30 text-danger dark:text-rose-300 text-xs">
-                  {error}
+                  {error}{' '}
+                  <button type="submit" className="underline font-bold">Try again</button>
                 </div>
               )}
 
               {!isSignedIn && (
                 <p className="text-xs text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg px-3 py-2">
                   Sample only: without sign-in you will see an example result, not a check of this job.
+                  {description.trim() && <> <Link href="/sign-in" className="underline font-bold">Sign in to check THIS job</Link></>}
                 </p>
               )}
               <button
                 type="submit"
                 disabled={isAnalyzing}
-                className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-extrabold text-sm shadow-lg shadow-warning/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
+                className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-extrabold text-sm disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
               >
                 {isAnalyzing ? (
                   <>
@@ -678,12 +683,12 @@ export default function ManualJobAnalyzer() {
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                     </svg>
-                    <span>Checking… about 1–2 minutes</span>
+                    <span>Checking… about 1–2 minutes. Saved in My checks when done.</span>
                   </>
                 ) : (
                   <>
-                    <span>⚡</span>
-                    <span>{isSignedIn ? 'Check this job (about 1–2 minutes)' : 'See a sample result'}</span>
+                    <span></span>
+                    <span>{isSignedIn ? 'Check this job (about 1–2 minutes)' : 'See sample (sign in for your job)'}</span>
                   </>
                 )}
               </button>
@@ -697,7 +702,7 @@ export default function ManualJobAnalyzer() {
             {!result && !isAnalyzing && (
               <div className="bg-white/60 dark:bg-slate-900/40 border border-dashed border-slate-300 dark:border-slate-800 rounded-2xl p-12 text-center space-y-4 shadow-sm dark:shadow-none">
                 <div className="w-14 h-14 mx-auto rounded-2xl bg-warning/10 border border-warning/20 text-warning flex items-center justify-center text-2xl font-bold shadow-inner">
-                  ⚡
+                  
                 </div>
                 <div className="max-w-md mx-auto space-y-2">
                   <h3 className="text-lg font-bold text-slate-900 dark:text-white">
@@ -741,7 +746,7 @@ export default function ManualJobAnalyzer() {
                 {result.isDemo && (
                   <div className="bg-amber-100 dark:bg-warning/10 border-b border-amber-200 dark:border-warning/20 px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
-                      <span className="text-2xl">✨</span>
+                      <span className="text-2xl"></span>
                       <p className="text-sm text-amber-800 dark:text-amber-300 font-medium">
                         <strong>Sample result — not your job.</strong> This example does not use the text you pasted or your profile. Sign in, then run the check again for a real result.
                       </p>
@@ -793,7 +798,7 @@ export default function ManualJobAnalyzer() {
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
-                    {result.proposal || recommendation !== 'SKIP' ? '3. How we decided' : '2. How we decided'}
+                    {result.proposal || recommendation !== 'SKIP' ? '3. Why' : '2. Why'}
                   </button>
                 </div>
 
@@ -1015,7 +1020,7 @@ export default function ManualJobAnalyzer() {
                     </div>
 
                     {/* Proposal Body */}
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Edit it here, then copy:</label>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Fill the [brackets] before sending. Edit here, then copy:</label>
                     <textarea
                       value={proposalText}
                       onChange={(e) => setProposalText(e.target.value)}

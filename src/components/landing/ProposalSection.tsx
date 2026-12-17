@@ -1,14 +1,12 @@
 export default function ProposalSection() {
   const claims = [
     {
-      text: '"I built a React + TypeScript SaaS platform with AI-powered workflow orchestration..."',
-      evidence: 'EV-003',
+      text: '"I built a React + TypeScript SaaS platform with AI-powered tools..."',
       evidenceLabel: 'React SaaS Platform',
       status: 'VERIFIED',
     },
     {
-      text: '"I implemented multi-agent AI pipelines and real-time streaming integrations..."',
-      evidence: 'EV-007',
+      text: '"I implemented AI tools and live data updates..."',
       evidenceLabel: 'AI Integration System',
       status: 'VERIFIED',
     },

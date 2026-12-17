@@ -1,7 +1,7 @@
 export default function TrustStrip() {
   const capabilities = [
-    { icon: '⚡', label: 'AI opportunity analysis' },
-    { icon: '🛡️', label: 'Deterministic dealbreaker detection' },
+    { icon: '', label: 'AI opportunity analysis' },
+    { icon: '🛡️', label: 'Jobs you never want are skipped' },
     { icon: '📎', label: 'Evidence-grounded proposals' },
     { icon: '🔍', label: 'Transparent decision reasoning' },
     { icon: '📊', label: 'Execution telemetry trace' },

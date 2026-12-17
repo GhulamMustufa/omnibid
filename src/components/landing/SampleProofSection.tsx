@@ -29,7 +29,7 @@ export default function SampleProofSection() {
           One clear answer, with reasons
         </h2>
         <p className="text-slate-600 dark:text-slate-400 text-center mt-2 max-w-xl mx-auto">
-          Every check ends in one of three answers. No long report to decode.
+          Every check ends in one of three answers. No long report to read.
         </p>
 
         <div className="grid sm:grid-cols-3 gap-4 mt-8">

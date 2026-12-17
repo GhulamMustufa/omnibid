@@ -15,7 +15,7 @@ export class FreelancerFitAgent {
   constructor(private executor: AgentExecutor) {}
 
   async analyze(jobAnalysis: JobAnalysis, profile: FreelancerProfile): Promise<FitAnalysis> {
-    // 1. DETERMINISTIC RULE: Excluded Technologies are immediate dealbreakers
+    // 1. DETERMINISTIC RULE: Excluded Technologies are immediate jobs you never want
     // Boundary-aware matching with aliases to prevent false positives (e.g. C vs CSS, Go vs Django)
     const violation = checkExcludedTechnologyViolation(
       jobAnalysis.technicalRequirements,

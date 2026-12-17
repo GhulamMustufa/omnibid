@@ -91,7 +91,7 @@ describe('Phase 3 Decision Intelligence & Calibration Engine', () => {
     assert.strictEqual(decision.recommendation, 'SKIP');
     assert.strictEqual(decision.confidence, 1.0);
     assert.ok(decision.reason.includes('Deterministic Constraint'));
-    assert.ok(decision.reasons?.some(r => r.includes('Excluded Technology Dealbreaker')));
+    assert.ok(decision.reasons?.some(r => r.includes('Job you never want')));
   });
 
   it('2. Scam warning deterministic gate triggers instant SKIP with 0.98 confidence', async () => {

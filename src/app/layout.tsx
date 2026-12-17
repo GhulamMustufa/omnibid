@@ -21,11 +21,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || BASE_URL),
   alternates: { canonical: "/" },
   title: {
-    default: "OmniBid — AI Freelance Job Analyzer & Opportunity Intelligence",
+    default: "OmniBid — Freelance Job Checker",
     template: "%s | OmniBid",
   },
   description:
-    "Analyze freelance opportunities with AI. OmniBid evaluates fit, job quality, client signals, economics, risks and unknowns — then tells you APPLY, MAYBE, or SKIP before helping you build a grounded proposal.",
+    "Paste a freelance job. OmniBid checks your skills, the pay, and signs the client is real — then says Apply, Maybe, or Skip, with reasons and a proposal draft.",
   keywords: [
     "AI freelance job analyzer",
     "freelance opportunity analysis",
@@ -56,9 +56,9 @@ export const metadata: Metadata = {
   },
 
   icons: {
-    icon: "/favicon.jpg",
-    shortcut: "/favicon.jpg",
-    apple: "/favicon.jpg",
+    icon: "/icon.svg",
+    shortcut: "/icon.svg",
+    apple: "/icon.svg",
   },
 
   openGraph: {
@@ -68,23 +68,16 @@ export const metadata: Metadata = {
     siteName: "OmniBid",
     title: "OmniBid — Know which freelance jobs are worth your time",
     description:
-      "Analyze freelance opportunities with AI. OmniBid evaluates fit, job quality, client signals, economics, risks and unknowns — then tells you APPLY, MAYBE, or SKIP.",
-    images: [
-      {
-        url: "/logo.png",
-        width: 1280,
-        height: 853,
-        alt: "OmniBid — AI Freelance Opportunity Intelligence",
-      },
-    ],
+      "Paste a freelance job. OmniBid checks skills, pay, and the client — then says Apply, Maybe, or Skip.",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "OmniBid — Freelance Job Checker" }],
   },
 
   twitter: {
     card: "summary_large_image",
     title: "OmniBid — Know which freelance jobs are worth your time",
     description:
-      "Analyze freelance opportunities with AI. APPLY, MAYBE, or SKIP — with transparent reasoning, evidence-grounded proposals, and deterministic protection.",
-    images: ["/logo.png"],
+      "Paste a freelance job. Get Apply, Maybe, or Skip with clear reasons and a proposal draft.",
+    images: ["/opengraph-image"],
     creator: "@GhulamMustufa",
   },
 };
@@ -97,7 +90,7 @@ const jsonLd = {
   applicationCategory: "BusinessApplication",
   operatingSystem: "Web",
   description:
-    "AI Opportunity Decision Intelligence Engine for freelancers. Analyzes job quality, technical fit, client signals, and economics to deliver APPLY / MAYBE / SKIP decisions with grounded proposals.",
+    "Check a freelance job before you apply. OmniBid reads the job, your skills, and the pay, then says Apply, Maybe, or Skip with reasons and a proposal draft.",
   author: {
     "@type": "Person",
     name: "Ghulam Mustufa",

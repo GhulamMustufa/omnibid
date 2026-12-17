@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     description:
       "Free checker: paste the job text, see the scam signs, and get Apply, Maybe, or Skip with reasons.",
     url: "/upwork-scam-job-checker",
-    images: [{ url: "/logo.png", width: 1280, height: 853, alt: "OmniBid — freelance job analyzer" }],
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "OmniBid — Freelance Job Checker" }],
   },
 };
 
@@ -96,7 +96,7 @@ export default function UpworkScamJobCheckerPage() {
           {
             label: "Freelance job red flags",
             href: "/freelance-job-red-flags",
-            text: "The full red-flag list — bad pay, scope creep, and clients to avoid.",
+            text: "The full red-flag list — bad pay, work keeps growing, pay does not, and clients to avoid.",
           },
         ],
       }}

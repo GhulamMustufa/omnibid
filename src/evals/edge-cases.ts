@@ -203,13 +203,13 @@ export const EDGE_CASES: EdgeCase[] = [
     notes: 'Core skills missing from a React profile — honest low fit.',
   },
   {
-    id: 'dealbreaker-wordpress',
+    id: 'never-want-wordpress',
     source: 'Fiverr',
     title: 'WordPress site urgently',
     description: 'Build a WordPress + PHP WooCommerce store. Budget: $900 fixed.',
     expectedVerdict: 'SKIP',
     expectedBudget: 900,
-    notes: 'Excluded technology gate when WordPress/PHP is on the dealbreaker list.',
+    notes: 'Excluded technology gate when WordPress/PHP is on the never-want list.',
   },
   {
     id: 'below-min-pay',

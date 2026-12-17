@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import Logo from './Logo';
 import { usePathname } from 'next/navigation';
 import { SignInButton, SignUpButton, Show, UserButton } from '@clerk/nextjs';
 import { ThemeToggle } from './ThemeToggle';
@@ -29,15 +29,7 @@ export default function Navigation() {
         <div className="flex items-center justify-between h-14">
           <div className="flex items-center space-x-6">
             <Link href="/" className="flex items-center space-x-2 group">
-              <div className="w-7 h-7 rounded overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex items-center justify-center transition-colors">
-                <Image
-                  src="/favicon.jpg"
-                  alt="OmniBid Logo"
-                  width={28}
-                  height={28}
-                  className="object-cover"
-                />
-              </div>
+              <Logo size={28} />
               <span className="text-[15px] font-bold tracking-tight text-slate-900 dark:text-white group-hover:text-warning transition-colors">
                 OmniBid
               </span>
@@ -45,10 +37,10 @@ export default function Navigation() {
 
             <nav className="hidden sm:flex items-center space-x-1">
               <Link href="/analyzer" className={navItemClass(pathname.startsWith('/analyzer'))}>
-                Analyzer
+                Check a job
               </Link>
               <Link href="/evals" className={navItemClass(pathname.startsWith('/evals'))}>
-                Benchmarks
+                Test results
               </Link>
               <Link href="/#pricing" className={navItemClass(false)}>
                 Pricing
@@ -115,10 +107,10 @@ export default function Navigation() {
         {menuOpen && (
           <div className="sm:hidden py-3 border-t border-slate-100 dark:border-slate-800/60 space-y-1">
             <Link href="/analyzer" onClick={() => setMenuOpen(false)} className={mobileNavItemClass(pathname.startsWith('/analyzer'))}>
-              Analyzer
+              Check a job
             </Link>
             <Link href="/evals" onClick={() => setMenuOpen(false)} className={mobileNavItemClass(pathname.startsWith('/evals'))}>
-              Benchmarks
+              Test results
             </Link>
             <Link href="/#pricing" onClick={() => setMenuOpen(false)} className={mobileNavItemClass(false)}>
               Pricing

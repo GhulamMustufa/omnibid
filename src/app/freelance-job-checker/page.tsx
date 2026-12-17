@@ -4,14 +4,14 @@ import DiscoveryPage from "@/components/landing/DiscoveryPage";
 export const metadata: Metadata = {
   title: "Freelance Job Checker — Should You Apply?",
   description:
-    "Paste any freelance job post and get Apply, Maybe, or Skip with reasons — matched to your skills, minimum pay, and dealbreakers. Free, with a proposal draft when it fits.",
+    "Paste any freelance job post and get Apply, Maybe, or Skip with reasons — matched to your skills, minimum pay, and jobs you never want. Free, with a proposal draft when it fits.",
   alternates: { canonical: "/freelance-job-checker" },
   openGraph: {
     title: "Should you apply to this freelance job?",
     description:
       "Free checker: paste the job, answer 3 quick questions, get Apply, Maybe, or Skip with reasons.",
     url: "/freelance-job-checker",
-    images: [{ url: "/logo.png", width: 1280, height: 853, alt: "OmniBid — freelance job analyzer" }],
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "OmniBid — Freelance Job Checker" }],
   },
 };
 
@@ -36,7 +36,7 @@ export default function FreelanceJobCheckerPage() {
             text: "Budget and rate compared with the minimum you set — including “budget not stated”, which is its own warning.",
           },
           {
-            heading: "Your dealbreakers",
+            heading: "Your jobs you never want",
             text: "Jobs you never want — certain tech, industries, or work types — are flagged before you apply, not after.",
           },
           {
@@ -96,7 +96,7 @@ export default function FreelanceJobCheckerPage() {
           {
             label: "Freelance job red flags",
             href: "/freelance-job-red-flags",
-            text: "Bad pay, scope creep, ghost clients — the red flags that cost freelancers money.",
+            text: "Bad pay, work keeps growing, pay does not, clients who disappear — the red flags that cost freelancers money.",
           },
         ],
       }}
