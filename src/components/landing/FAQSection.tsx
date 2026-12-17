@@ -9,23 +9,15 @@ const faqs = [
   },
   {
     q: "What if client information isn't available?",
-    a: "OmniBid marks it as UNKNOWN rather than treating it as a negative signal. Missing information is preserved explicitly — not filled with assumptions. You'll see exactly what the system knows vs. what it doesn't.",
+    a: "OmniBid says so plainly instead of guessing. Missing pay or client history usually means Maybe, with the questions to ask the client.",
   },
   {
     q: "Does OmniBid write the proposal?",
-    a: "Yes — but only when the opportunity is worth pursuing. When analysis recommends APPLY or MAYBE, OmniBid generates a proposal grounded in relevant verified portfolio evidence, with each claim traced back to a real project.",
+    a: "Yes — when the answer is Apply or Maybe, you get a proposal draft on the same page. You can edit it and copy it. OmniBid never sends it for you.",
   },
   {
     q: "Can OmniBid invent my experience?",
-    a: "The evidence-grounding and claim-verification pipeline is specifically designed to prevent unsupported portfolio claims. Claims in your proposal are traced to real evidence items from your knowledge base before the draft is returned.",
-  },
-  {
-    q: "Does it automatically apply for me?",
-    a: "No. OmniBid focuses on helping you make the right decision before you apply. The proposal is a draft for you to review and send — you stay in full control of what goes out.",
-  },
-  {
-    q: "Who is OmniBid built for?",
-    a: "Experienced freelancers and independent professionals who receive many opportunities, work with competitive marketplaces, and want to spend less time evaluating bad opportunities — and more time winning the right ones.",
+    a: "It is built to stick to the skills and experience you gave it. Always read the draft before sending — you are responsible for what goes out.",
   },
 ];
 
@@ -33,9 +25,9 @@ export default function FAQSection() {
   const [open, setOpen] = useState<number | null>(null);
 
   return (
-    <section className="py-24 bg-slate-50 dark:bg-slate-950" id="faq">
+    <section className="py-10 sm:py-14 bg-slate-50 dark:bg-slate-950" id="faq">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center space-y-4 mb-14">
+        <div className="text-center space-y-4 mb-8">
           <h2 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
             Questions?
           </h2>

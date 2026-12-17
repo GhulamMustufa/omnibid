@@ -11,7 +11,7 @@ function ProductMockup() {
         {/* Card header */}
         <div className="flex items-center justify-between px-4 py-3 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700/60">
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Opportunity Analysis</span>
+            <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Job check</span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-danger/80" />
@@ -65,9 +65,9 @@ function ProductMockup() {
           <div className="space-y-1.5 pt-1 border-t border-slate-200 dark:border-slate-800">
             {[
               { type: 'pos', text: 'Strong React + TypeScript match' },
-              { type: 'pos', text: 'AI integration experience verified' },
+              { type: 'pos', text: 'AI integration experience matches' },
               { type: 'pos', text: 'Budget appears viable ($4,500)' },
-              { type: 'unk', text: 'Client history unavailable — preserved as UNKNOWN' },
+              { type: 'unk', text: 'Client history not available — shown, not guessed' },
             ].map((b, i) => (
               <div key={i} className="flex items-start gap-1.5 text-[10px]">
                 <span className={b.type === 'pos' ? 'text-success mt-0.5' : 'text-slate-400 dark:text-slate-500 mt-0.5'}>
@@ -80,10 +80,10 @@ function ProductMockup() {
 
           {/* Evidence citations */}
           <div className="border-t border-slate-200 dark:border-slate-800 pt-3 space-y-1.5">
-            <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Portfolio Evidence</div>
+            <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Your experience used</div>
             {[
-              { id: 'EV-003', label: 'React SaaS Platform — Verified' },
-              { id: 'EV-007', label: 'AI Integration System — Verified' },
+              { id: 'EV-003', label: 'React SaaS platform' },
+              { id: 'EV-007', label: 'AI integration work' },
             ].map((e) => (
               <div key={e.id} className="flex items-center gap-2">
                 <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-warning/15 text-slate-800 dark:text-warning border border-warning/30 font-bold">{e.id}</span>
@@ -95,7 +95,7 @@ function ProductMockup() {
           {/* CTA */}
           <div className="pt-1">
             <div className="w-full text-center py-2 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg text-[11px] font-semibold text-slate-800 dark:text-warning cursor-pointer transition-colors">
-              View Grounded Proposal →
+              See the proposal →
             </div>
           </div>
         </div>
@@ -106,7 +106,7 @@ function ProductMockup() {
 
 export default function HeroSection() {
   return (
-    <section className="relative pt-20 lg:pt-24 pb-16 overflow-hidden bg-slate-50 dark:bg-slate-950">
+    <section className="relative pt-10 lg:pt-14 pb-10 overflow-hidden bg-slate-50 dark:bg-slate-950">
       {/* Background */}
       <div className="absolute inset-0 -z-10">
         <div className="absolute inset-0 bg-slate-50 dark:bg-slate-950" />
@@ -124,14 +124,14 @@ export default function HeroSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
           {/* Left: Copy */}
-          <div className="text-center lg:text-left space-y-8">
+          <div className="text-center lg:text-left space-y-6">
             {/* Eyebrow */}
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-warning/30 bg-warning/8 text-warning text-xs font-semibold tracking-wide">
               <span className="relative flex h-1.5 w-1.5">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-warning opacity-75" />
                 <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-warning" />
               </span>
-              AI Opportunity Decision Intelligence
+              Freelance job checker
             </div>
 
             {/* Headline */}
