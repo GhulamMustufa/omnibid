@@ -4,6 +4,7 @@ import { getAuthUser } from '@/lib/auth';
 import { OpportunityPipeline } from '@/application/pipeline/OpportunityPipeline';
 import { Platform, NormalizedOpportunity, FreelancerProfile } from '@/domain/models';
 import { checkRateLimit } from '@/lib/rateLimit';
+import { resolveSkills } from '@/lib/profile';
 
 const requestSchema = z.object({
   title: z.string().max(300, 'Title cannot exceed 300 characters').optional(),
@@ -31,10 +32,11 @@ const requestSchema = z.object({
     bio: z.string().max(5000).optional(),
     experienceYears: z.number().min(0).max(100).optional(),
     skills: z.array(z.string().max(100)).max(100).optional(),
+    primarySkills: z.array(z.string().max(100)).max(100).optional(),
     preferredTechnologies: z.array(z.string().max(100)).max(100).optional(),
     excludedTechnologies: z.array(z.string().max(100)).max(100).optional(),
-    targetHourlyRate: z.number().min(0).max(10000).optional(),
-    minProjectBudget: z.number().min(0).max(10000000).optional(),
+    targetHourlyRate: z.number().min(0).max(10000).nullable().optional(),
+    minProjectBudget: z.number().min(0).max(10000000).nullable().optional(),
   }).optional(),
   forceProposal: z.boolean().default(false),
 });
@@ -144,7 +146,9 @@ export async function POST(req: NextRequest) {
         headline: data.profile.headline || 'Software Engineer',
         bio: data.profile.bio || '',
         experienceYears: data.profile.experienceYears ?? 5,
-        skills: data.profile.skills || [],
+        // Skills the user typed in Profile are primarySkills; use those.
+        skills: resolveSkills(data.profile.primarySkills, data.profile.skills),
+        primarySkills: resolveSkills(data.profile.primarySkills, data.profile.skills),
         preferredTechnologies: data.profile.preferredTechnologies || [],
         excludedTechnologies: data.profile.excludedTechnologies || [],
         targetHourlyRate: data.profile.targetHourlyRate ?? 75,

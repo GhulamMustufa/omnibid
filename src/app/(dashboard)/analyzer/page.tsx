@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import Navigation from '@/components/Navigation';
 import { useAuth, SignInButton } from '@clerk/nextjs';
@@ -26,8 +26,8 @@ interface Preset {
 
 const PRESETS: Preset[] = [
   {
-    label: 'AI & Next.js Systems Engineer',
-    badge: 'High Fit (APPLY)',
+    label: 'Sample job 1 — AI engineer',
+    badge: 'Sample',
     badgeColor: 'bg-success/10 text-success border-success/30',
     data: {
       title: 'Full-Stack AI Engineer — Next.js, Multi-Agent Systems & DeepSeek',
@@ -51,8 +51,8 @@ Please provide examples of production AI systems or pipelines you have built.`,
     }
   },
   {
-    label: 'React Webhook Integration (JD Only)',
-    badge: 'Marginal (MAYBE)',
+    label: 'Sample job 2 — React dashboard',
+    badge: 'Sample',
     badgeColor: 'bg-warning/10 text-warning border-warning/30',
     data: {
       title: '',
@@ -66,8 +66,8 @@ Budget is fixed at $800. Timeline is approximately 2 weeks.`,
     }
   },
   {
-    label: 'Excluded Tech: WordPress Task ($30)',
-    badge: 'Dealbreaker (SKIP)',
+    label: 'Sample job 3 — WordPress, $30',
+    badge: 'Sample',
     badgeColor: 'bg-danger/10 text-danger border-danger/30',
     data: {
       title: 'Need complete WordPress custom plugin in 24 hours cheap',
@@ -141,6 +141,16 @@ export default function ManualJobAnalyzer() {
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [activeTab, setActiveTab] = useState<'decision' | 'proposal' | 'trace'>('decision');
+  const [setupSkills, setSetupSkills] = useState('');
+  const [setupMinPay, setSetupMinPay] = useState('');
+  const [setupNever, setSetupNever] = useState('');
+  const [setupSkipped, setSetupSkipped] = useState(false);
+  const [savingSetup, setSavingSetup] = useState(false);
+  const [setupError, setSetupError] = useState<string | null>(null);
+  const [elapsed, setElapsed] = useState(0);
+  const [proposalText, setProposalText] = useState('');
+  const resultRef = useRef<HTMLDivElement>(null);
+  const setupRef = useRef<HTMLDivElement>(null);
 
   // Paywall state
   const { isSignedIn } = useAuth();
@@ -165,6 +175,22 @@ export default function ManualJobAnalyzer() {
   useEffect(() => {
     fetchProfile();
   }, [fetchProfile]);
+
+  // Honest progress while checking (about 10 seconds, sometimes longer).
+  useEffect(() => {
+    if (!isAnalyzing) return;
+    setElapsed(0);
+    const t = setInterval(() => setElapsed((e) => e + 1), 1000);
+    return () => clearInterval(t);
+  }, [isAnalyzing]);
+
+  // Bring the answer into view, especially on mobile.
+  useEffect(() => {
+    if (result && !isAnalyzing) {
+      setProposalText(result.proposal?.content || '');
+      resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [result, isAnalyzing]);
 
   // Check for benchmark inspection
   useEffect(() => {    try {
@@ -276,14 +302,51 @@ export default function ManualJobAnalyzer() {
     setError(null);
   };
 
-  async function executeTriage(customPayload?: any) {
+  const needsSetup = Boolean(isSignedIn && profileLoaded && (!profile || profile.isDefault));
+
+  async function saveSetup(thenCheck: boolean) {
+    if (!setupSkills.trim()) {
+      setSetupError('Add at least one skill, for example: React, TypeScript.');
+      return;
+    }
+    setSavingSetup(true);
+    setSetupError(null);
+    try {
+      const res = await fetch('/api/profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          primarySkills: setupSkills.split(',').map((x) => x.trim()).filter(Boolean),
+          minProjectBudget: setupMinPay ? parseFloat(setupMinPay) : null,
+          excludedTechnologies: setupNever.split(',').map((x) => x.trim()).filter(Boolean),
+        }),
+      });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error || 'Could not save. Please try again.');
+      setProfile(data.profile);
+      setSetupSkipped(false);
+      if (thenCheck && description.trim()) {
+        setTimeout(() => executeTriage(undefined, data.profile), 50);
+      }
+    } catch (err: any) {
+      setSetupError(err.message || 'Could not save. Please try again.');
+    } finally {
+      setSavingSetup(false);
+    }
+  }
+
+  async function executeTriage(customPayload?: any, profileOverride?: any) {
     const targetDesc = customPayload?.description ?? description;
     if (!targetDesc || !targetDesc.trim()) {
       setError('Please paste a job description.');
       return;
     }
 
-
+    if (needsSetup && !setupSkipped && !profileOverride) {
+      setError('First, answer the 3 quick questions above — or tap "Skip for now".');
+      setupRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
 
     setIsAnalyzing(true);
     setError(null);
@@ -312,7 +375,7 @@ export default function ManualJobAnalyzer() {
           totalSpend: clientSpend ? Number(clientSpend) : undefined,
           feedbackScore: clientRating ? Number(clientRating) : undefined
         } : undefined,
-        profile: profile ? profile : undefined,
+        profile: profileOverride || profile || undefined,
       };
 
       const res = await fetch('/api/opportunities/analyze', {
@@ -326,7 +389,7 @@ export default function ManualJobAnalyzer() {
         throw new Error(data.error || 'Pipeline execution failed');
       }
 
-      setResult(data);
+      setResult({ ...data, usedSampleProfile: needsSetup && setupSkipped && !profileOverride });
       setActiveTab('decision');
     } catch (err: any) {
       setError(err.message || 'An error occurred during analysis');
@@ -341,8 +404,8 @@ export default function ManualJobAnalyzer() {
   };
 
   const copyProposalToClipboard = () => {
-    if (result?.proposal?.content) {
-      navigator.clipboard.writeText(result.proposal.content);
+    if (proposalText) {
+      navigator.clipboard.writeText(proposalText);
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     }
@@ -354,21 +417,21 @@ export default function ManualJobAnalyzer() {
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 selection:bg-warning selection:text-slate-950 transition-colors duration-200">
       <Navigation />
 
-      <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
+      <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col gap-6 sm:gap-8">
         {/* Top Header & Active Profile Banner */}
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white dark:bg-slate-900/80 p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-xl backdrop-blur-md">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-warning bg-warning/10 px-2.5 py-0.5 rounded-full border border-warning/20">
-                Zero-Friction Decision Engine
+                Check a job
               </span>
-              <span className="text-xs text-slate-500 dark:text-slate-400">Zero integrations required</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">Paste text. Get a clear answer.</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Opportunity Intelligence Workspace
+              Should you apply to this job?
             </h1>
             <p className="text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
-              Paste any job description to determine whether it is worth your time, understand why, and generate an evidence-grounded proposal.
+              Paste a job. OmniBid checks it against your skills and pay, then says Apply, Maybe, or Skip — and why.
             </p>
           </div>
 
@@ -381,16 +444,64 @@ export default function ManualJobAnalyzer() {
           )}
           {profileLoaded && isSignedIn && (!profile || profile.isDefault) && (
             <div className="text-xs font-semibold text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/30 px-3 py-2 rounded-xl border border-amber-200 dark:border-amber-800 mt-3">
-              Add your skills and rates so checks match you, not a sample profile.{' '}
-              <Link href="/profile" className="underline">Set up your profile</Link>
+              Answer 3 quick questions below so checks match you, not a sample profile.
             </div>
           )}
         </div>
 
-        {/* Demo Presets Row */}
-        <div className="space-y-2">
+
+        {/* 60-second setup for signed-in users without a profile */}
+        {needsSetup && !setupSkipped && (
+          <div ref={setupRef} className="order-2 bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-800 rounded-2xl p-4 sm:p-6 shadow-sm space-y-4">
+            <div>
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">3 quick questions (about 60 seconds)</h2>
+              <p className="text-sm text-slate-600 dark:text-slate-400">So the check matches you — your skills, your pay, your no-go jobs.</p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">1. Your main skills</label>
+                <input type="text" value={setupSkills} onChange={(e) => setSetupSkills(e.target.value)}
+                  placeholder="React, TypeScript, Node.js"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-2.5 text-base sm:text-sm text-slate-900 dark:text-slate-200 focus:outline-none focus:border-warning" />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">2. Minimum pay per project ($)</label>
+                <input type="number" min="0" value={setupMinPay} onChange={(e) => setSetupMinPay(e.target.value)}
+                  placeholder="e.g. 500"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-2.5 text-base sm:text-sm text-slate-900 dark:text-slate-200 focus:outline-none focus:border-warning" />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">3. Jobs you never want</label>
+                <input type="text" value={setupNever} onChange={(e) => setSetupNever(e.target.value)}
+                  placeholder="WordPress, PHP"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-2.5 text-base sm:text-sm text-slate-900 dark:text-slate-200 focus:outline-none focus:border-warning" />
+              </div>
+            </div>
+            {setupError && <p className="text-xs text-danger dark:text-rose-300">{setupError}</p>}
+            <div className="flex flex-col sm:flex-row gap-2">
+              <button type="button" disabled={savingSetup} onClick={() => saveSetup(true)}
+                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-warning text-slate-950 font-bold text-sm disabled:opacity-50">
+                {savingSetup ? 'Saving…' : description.trim() ? 'Save and check this job' : 'Save my answers'}
+              </button>
+              <button type="button" onClick={() => setSetupSkipped(true)}
+                className="min-h-[44px] px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-sm">
+                Skip for now
+              </button>
+            </div>
+            <p className="text-xs text-slate-500 dark:text-slate-400">If you skip, the check uses a sample profile and the result will say so.</p>
+          </div>
+        )}
+        {needsSetup && setupSkipped && (
+          <div className="order-2 text-xs font-semibold text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/30 px-3 py-2 rounded-xl border border-amber-200 dark:border-amber-800">
+            Using a sample profile for now.{' '}
+            <button type="button" className="underline" onClick={() => setSetupSkipped(false)}>Answer the 3 questions</button>
+          </div>
+        )}
+
+        {/* Sample jobs — below the paste box */}
+        <div className="order-4 space-y-2">
           <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-2">
-            <span>⚡ Test with 1-Click Golden Presets:</span>
+            <span>Or try a sample job:</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {PRESETS.map((p, idx) => (
@@ -414,7 +525,7 @@ export default function ManualJobAnalyzer() {
                   </p>
                 </div>
                 <span className="text-[11px] text-warning/80 font-medium mt-2 flex items-center gap-1">
-                  Load into analyzer →
+                  Use this sample →
                 </span>
               </button>
             ))}
@@ -422,25 +533,25 @@ export default function ManualJobAnalyzer() {
         </div>
 
         {/* Main Workspace Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="order-3 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
           {/* LEFT: Input Form (5 cols) */}
           <div className="lg:col-span-5 bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-sm dark:shadow-xl space-y-5">
             <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center justify-between">
-              <span>Paste Job Description</span>
+              <span>Paste the job</span>
               <span className="text-xs text-slate-500 dark:text-slate-400 font-normal">Paste text only</span>
             </h2>
 
             <form onSubmit={handleAnalyze} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
-                  Job Description (Required)
+                  Job text (needed)
                 </label>
                 <textarea
                   rows={8}
                   value={description}
                   onChange={e => setDescription(e.target.value)}
-                  placeholder="Paste the full job posting text here. You can include budget, requirements, or client text directly..."
+                  placeholder="Paste the full job post here — text only, not a link."
                   className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl p-3.5 text-base sm:text-sm text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:border-warning font-mono leading-relaxed"
                 />
               </div>
@@ -480,7 +591,7 @@ export default function ManualJobAnalyzer() {
                   onClick={() => setShowAdvanced(!showAdvanced)}
                   className="text-xs text-slate-600 dark:text-slate-400 hover:text-warning dark:hover:text-warning flex items-center gap-1 font-medium transition-colors"
                 >
-                  <span>{showAdvanced ? '▾ Hide' : '▸ Add'} Optional Client / Hourly Info</span>
+                  <span>{showAdvanced ? '▾ Hide' : '▸ Add'} client or hourly pay (optional)</span>
                 </button>
 
                 {showAdvanced && (
@@ -566,12 +677,12 @@ export default function ManualJobAnalyzer() {
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                     </svg>
-                    <span>Synthesizing Multi-Agent Intelligence...</span>
+                    <span>Checking… about 10 seconds</span>
                   </>
                 ) : (
                   <>
                     <span>⚡</span>
-                    <span>{isSignedIn ? 'Check this job' : 'See a sample result'}</span>
+                    <span>{isSignedIn ? 'Check this job (about 10 seconds)' : 'See a sample result'}</span>
                   </>
                 )}
               </button>
@@ -589,32 +700,41 @@ export default function ManualJobAnalyzer() {
                 </div>
                 <div className="max-w-md mx-auto space-y-2">
                   <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                    Ready to Triage
+                    Your answer will show here
                   </h3>
                   <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    Paste any job description on the left or select a golden preset above. OmniBid will synthesize technical fit, client risk, economics, and generate a grounded proposal.
+                    Paste a job and tap Check. You will get Apply, Maybe, or Skip — with the reasons in plain words.
                   </p>
                 </div>
               </div>
             )}
 
-            {/* Loading Skeleton */}
+            {/* Progress steps */}
             {isAnalyzing && (
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 space-y-6 animate-pulse shadow-sm dark:shadow-none">
-                <div className="h-14 bg-slate-200 dark:bg-slate-800 rounded-xl w-3/4"></div>
-                <div className="grid grid-cols-4 gap-3">
-                  <div className="h-20 bg-slate-200 dark:bg-slate-800 rounded-xl"></div>
-                  <div className="h-20 bg-slate-200 dark:bg-slate-800 rounded-xl"></div>
-                  <div className="h-20 bg-slate-200 dark:bg-slate-800 rounded-xl"></div>
-                  <div className="h-20 bg-slate-200 dark:bg-slate-800 rounded-xl"></div>
-                </div>
-                <div className="h-28 bg-slate-200 dark:bg-slate-800 rounded-xl"></div>
+              <div ref={resultRef} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4 shadow-sm" aria-live="polite">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">Checking this job…</h3>
+                <ol className="space-y-2.5 text-sm">
+                  {['Reading the job', 'Checking fit with your skills', 'Checking client and pay', 'Writing your answer'].map((step, i) => {
+                    const active = Math.min(3, Math.floor(elapsed / 3));
+                    return (
+                      <li key={step} className={i < active ? 'text-success font-semibold' : i === active ? 'text-slate-900 dark:text-white font-semibold' : 'text-slate-400 dark:text-slate-500'}>
+                        {i < active ? '✓ ' : i === active ? '… ' : '○ '}{step}
+                      </li>
+                    );
+                  })}
+                </ol>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Usually about 10 seconds. Sometimes longer — please keep this page open.</p>
               </div>
             )}
 
             {/* Complete Result View */}
             {result && !isAnalyzing && (
-              <div className="space-y-6">
+              <div ref={resultRef} className="space-y-6 scroll-mt-24">
+                {result.usedSampleProfile && (
+                  <div className="text-xs font-semibold text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/30 px-3 py-2 rounded-xl border border-amber-200 dark:border-amber-800">
+                    This check used a <strong>sample profile</strong>, not your skills and pay. Answer the 3 quick questions above for a check that matches you.
+                  </div>
+                )}
 
                 {/* DEMO BANNER */}
                 {result.isDemo && (
@@ -643,7 +763,7 @@ export default function ManualJobAnalyzer() {
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
-                    🎯 1. Decision & Scorecard
+                    1. Answer
                   </button>
 
                   {result.proposal && (
@@ -655,7 +775,7 @@ export default function ManualJobAnalyzer() {
                           : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
                       }`}
                     >
-                      <span>📝 2. Grounded Proposal</span>
+                      <span>2. Proposal</span>
                       <span className="text-[10px] bg-success/20 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.2 rounded border border-success/30">
                         Verified
                       </span>
@@ -670,7 +790,7 @@ export default function ManualJobAnalyzer() {
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
-                    🔍 3. Agent Execution Trace
+                    3. How we decided
                   </button>
                 </div>
 
@@ -698,7 +818,7 @@ export default function ManualJobAnalyzer() {
                           </span>
                           <div>
                             <div className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-                              Recommendation Confidence
+                              How sure we are
                             </div>
                             <div className="text-xl font-extrabold text-slate-900 dark:text-white">
                               {Math.round((result.confidence || 0.9) * 100)}% Confidence
@@ -711,7 +831,7 @@ export default function ManualJobAnalyzer() {
                             onClick={() => setActiveTab('proposal')}
                             className="px-4 py-2 bg-success hover:bg-success text-slate-950 rounded-xl text-xs font-bold transition-all shadow-md shadow-success/20"
                           >
-                            View Verified Proposal →
+                            See your proposal →
                           </button>
                         )}
                       </div>
@@ -721,11 +841,34 @@ export default function ManualJobAnalyzer() {
                       </p>
                     </div>
 
-                    {/* 4-Pillar Scorecard Grid */}
+
+                    {/* Clear next step */}
+                    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-2 shadow-sm">
+                      <h4 className="text-sm font-bold text-slate-900 dark:text-white">Your next step</h4>
+                      {recommendation === 'APPLY' && (
+                        <p className="text-sm text-slate-700 dark:text-slate-300">This job looks worth it. {result.proposal ? 'Open the Proposal tab, make it yours, copy it, and apply.' : 'Apply soon — good jobs fill fast.'}</p>
+                      )}
+                      {recommendation === 'MAYBE' && (
+                        <div className="text-sm text-slate-700 dark:text-slate-300 space-y-2">
+                          <p>Not clear yet. Ask the client these before you spend time or connects:</p>
+                          <ul className="list-disc pl-5 space-y-1">
+                            {(result.unknowns?.length > 0 ? result.unknowns.slice(0, 2) : ['What is the exact budget?', 'What does finished work look like?']).map((q: string, i: number) => (
+                              <li key={i}>{q}</li>
+                            ))}
+                          </ul>
+                          {result.proposal && <p>If the answers look good, your proposal draft is in the Proposal tab.</p>}
+                        </div>
+                      )}
+                      {recommendation === 'SKIP' && (
+                        <p className="text-sm text-slate-700 dark:text-slate-300">Skip this one and save your time and connects. Paste the next job to check it.</p>
+                      )}
+                    </div>
+
+                    {/* Score cards */}
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                      {/* Technical Fit */}
+                      {/* Skills match */}
                       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-xl space-y-1 shadow-sm">
-                        <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">Technical Fit</div>
+                        <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">Skills match</div>
                         <div className="text-2xl font-black text-warning">
                           {result.scores?.technicalFit ?? 0}
                           <span className="text-xs text-slate-400 dark:text-slate-500 font-normal"> / 100</span>
@@ -737,7 +880,7 @@ export default function ManualJobAnalyzer() {
 
                       {/* Economic Quality */}
                       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-xl space-y-1 shadow-sm">
-                        <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">Economics</div>
+                        <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">Pay</div>
                         <div className="text-xl font-black text-success">
                           {result.economics?.status === 'OBSERVED' ? 'OBSERVED' : (result.economics?.status || 'ESTIMATED')}
                         </div>
@@ -746,7 +889,7 @@ export default function ManualJobAnalyzer() {
                         </div>
                       </div>
 
-                      {/* Client Risk */}
+                      {/* Client risk */}
                       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-xl space-y-1 shadow-sm">
                         <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">Client Risk</div>
                         <div className={`text-xl font-black ${
@@ -756,18 +899,18 @@ export default function ManualJobAnalyzer() {
                           {result.scores?.clientRisk || 'UNKNOWN'}
                         </div>
                         <div className="text-[11px] text-slate-600 dark:text-slate-400">
-                          {result.scores?.clientRisk === 'UNKNOWN' ? 'No history provided' : 'Verified score'}
+                          {result.scores?.clientRisk === 'UNKNOWN' ? 'No history provided' : 'From client history'}
                         </div>
                       </div>
 
-                      {/* Scope Clarity */}
+                      {/* Job clarity */}
                       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-xl space-y-1 shadow-sm">
                         <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">Scope Clarity</div>
                         <div className="text-xl font-black text-blue-600 dark:text-blue-400">
                           {result.scores?.scopeClarity || 'MEDIUM'}
                         </div>
                         <div className="text-[11px] text-slate-600 dark:text-slate-400">
-                          Deliverable definition
+                          Is the work clear?
                         </div>
                       </div>
                     </div>
@@ -777,7 +920,7 @@ export default function ManualJobAnalyzer() {
                       {/* WHY Drivers */}
                       <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-2 shadow-sm">
                         <h4 className="text-xs font-bold uppercase tracking-wider text-success flex items-center gap-1.5">
-                          <span>✓</span> Why This Recommendation:
+                          <span>✓</span> Why:
                         </h4>
                         <ul className="space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
                           {(result.positiveEvidence?.length > 0 ? result.positiveEvidence : result.reasons || [result.reason]).map((r: string, idx: number) => (
@@ -793,7 +936,7 @@ export default function ManualJobAnalyzer() {
                       {result.unknowns && result.unknowns.length > 0 && (
                         <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-2 shadow-sm">
                           <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
-                            <span>ℹ️</span> Unknown Variables (Preserved Without Penalties):
+                            <span>ℹ️</span> What we do not know yet:
                           </h4>
                           <ul className="space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
                             {result.unknowns.map((u: string, idx: number) => (
@@ -810,7 +953,7 @@ export default function ManualJobAnalyzer() {
                       {result.risks && result.risks.length > 0 && (
                         <div className="bg-white dark:bg-slate-900/90 border border-rose-300 dark:border-danger/20 rounded-xl p-5 space-y-2 shadow-sm">
                           <h4 className="text-xs font-bold uppercase tracking-wider text-danger flex items-center gap-1.5">
-                            <span>⚠️</span> Project Risks & Watchouts:
+                            <span>⚠️</span> Watch out for:
                           </h4>
                           <ul className="space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
                             {result.risks.map((risk: string, idx: number) => (
@@ -833,12 +976,12 @@ export default function ManualJobAnalyzer() {
                       <div>
                         <div className="flex items-center gap-2">
                           <span className="text-xs font-bold text-emerald-700 dark:text-success bg-success/10 px-2.5 py-0.5 rounded border border-success/20">
-                            ✓ Anti-Hallucination Verified
+                            Checked against your profile
                           </span>
-                          <span className="text-xs text-slate-500 dark:text-slate-400">Strictly grounded in your portfolio</span>
+                          <span className="text-xs text-slate-500 dark:text-slate-400">Only claims we can support</span>
                         </div>
                         <h3 className="text-lg font-bold text-slate-900 dark:text-white mt-1">
-                          Tailored Bidding Proposal
+                          Your proposal
                         </h3>
                       </div>
 
@@ -846,26 +989,30 @@ export default function ManualJobAnalyzer() {
                         onClick={copyProposalToClipboard}
                         className="px-4 py-2 bg-warning hover:bg-warning text-slate-950 font-bold text-xs rounded-xl transition-all shadow-md shadow-warning/10 flex items-center gap-1.5 self-start sm:self-auto"
                       >
-                        {copied ? '✓ Copied to Clipboard!' : '📋 Copy Proposal Text'}
+                        {copied ? '✓ Copied!' : 'Copy proposal'}
                       </button>
                     </div>
 
                     {/* Proposal Body */}
-                    <div className="bg-slate-50 dark:bg-slate-950 p-5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-mono whitespace-pre-wrap leading-relaxed shadow-inner">
-                      {result.proposal.content}
-                    </div>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Edit it here, then copy:</label>
+                    <textarea
+                      value={proposalText}
+                      onChange={(e) => setProposalText(e.target.value)}
+                      rows={14}
+                      className="w-full bg-slate-50 dark:bg-slate-950 p-5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-base sm:text-sm leading-relaxed shadow-inner focus:outline-none focus:border-warning"
+                    />
 
                     {/* Evidence & Human Approval Link */}
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-slate-50 dark:bg-slate-950/60 rounded-xl border border-slate-200 dark:border-slate-800/80 text-xs">
                       <div className="text-slate-600 dark:text-slate-400">
-                        <span className="font-bold text-slate-800 dark:text-slate-200">Human-in-the-Loop:</span> OmniBid never automatically sends proposals. You have full control to edit and approve.
+                        <span className="font-bold text-slate-800 dark:text-slate-200">You stay in control:</span> OmniBid never sends anything for you.
                       </div>
                       {result.opportunityId && result.opportunityId !== 'demo' && (
                         <Link
                           href={`/traces/${result.opportunityId}`}
                           className="px-3.5 py-1.5 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-900 dark:text-white font-bold rounded-lg transition-all self-start sm:self-auto shrink-0 flex items-center gap-1"
                         >
-                          Review, Edit & Compare Revisions ›
+                          See saved versions ›
                         </Link>
                       )}
                     </div>
@@ -878,17 +1025,17 @@ export default function ManualJobAnalyzer() {
                     <div className="border-b border-slate-200 dark:border-slate-800 pb-3 flex items-center justify-between">
                       <div>
                         <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                          Multi-Agent Telemetry Audit
+                          How we decided
                         </h3>
                         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                          Inspect reasoning latency, model routing, and token metrics for each pipeline step.
+                          The checks behind this answer, step by step.
                         </p>
                       </div>
                       <Link
                         href={`/traces/${result.opportunityId}`}
                         className="text-xs text-warning hover:underline font-semibold"
                       >
-                        View Full Trace Page →
+                        See full details →
                       </Link>
                     </div>
 
