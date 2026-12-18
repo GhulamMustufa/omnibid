@@ -126,7 +126,7 @@ export class ScamDetector {
     }
 
     // 4. Application / Verification / Background Check Fees
-    if (/\b(?:verification\s*fee|registration\s*fee|background\s*check\s*fee|security\s*deposit|pay.*(?:fee|deposit).*before.*(?:interview|start|job|hire)|refundable\s*deposit)\b/i.test(lower)) {
+    if (/\b(?:verification\s*fee|registration\s*fee|training\s*fee|background\s*check\s*fee|pay\s*(?:a\s*)?\$?[\d,]+\s*(?:registration|training|verification|application)?\s*fee|security\s*deposit|pay.*(?:fee|deposit).*before.*(?:interview|start|job|hire)|refundable\s*deposit)\b/i.test(lower)) {
       signals.push({
         category: 'APPLICATION_OR_VERIFICATION_FEE',
         severity: 'CRITICAL',
@@ -136,12 +136,22 @@ export class ScamDetector {
     }
 
     // 5. Credential Harvesting & Security Extraction
-    if (/\b(?:send.*(?:ssh\s*key|aws\s*root|private\s*key|login\s*credentials|passwords?|seed\s*phrase)|harvest.*credential|webhook.*ingest.*credential)\b/i.test(lower)) {
+    if (/\b(?:send.*(?:ssh\s*key|aws\s*root|private\s*key|login\s*credentials|passwords?|seed\s*phrase|passport|bank\s*login|id\s*card\s*(?:front|back|photo))|harvest.*credential|webhook.*ingest.*credential)\b/i.test(lower)) {
       signals.push({
         category: 'CREDENTIAL_HARVESTING',
         severity: 'CRITICAL',
         signal: 'Security Threat: Client requests sensitive system credentials, SSH keys, or private keys.',
         evidence: 'Credential harvesting or account takeover payload detected.',
+      });
+    }
+
+    // 5b. Gift-card / money-mule scams
+    if (/\b(?:buy|purchase)\s+gift\s*cards?\b|\bgift\s*card\s*codes?\b|\breimburse\s+double\b/i.test(lower)) {
+      signals.push({
+        category: 'ADVANCE_FEE_OR_CHECK_FRAUD',
+        severity: 'CRITICAL',
+        signal: 'Severe Scam Warning: Job asks you to buy gift cards or send gift-card codes.',
+        evidence: 'Gift-card purchasing/reimbursement fraud pattern detected.',
       });
     }
 
@@ -163,6 +173,18 @@ export class ScamDetector {
         severity: 'HIGH',
         signal: `Suspicious Compensation Anomaly: Stated budget of $${budget} is suspiciously inflated for trivial manual typing/copying.`,
         evidence: 'Disproportionate compensation for basic manual task (common phishing/lure indicator).',
+      });
+    }
+
+    // 7b. Too-good-to-be-true: no experience + guaranteed high pay
+    if (/\bno\s+experience\s+(?:needed|required)\b/i.test(lower) &&
+        /\bguaranteed\b/i.test(lower) &&
+        /\$\s?[\d,]{4,}/.test(lower)) {
+      signals.push({
+        category: 'UNREALISTIC_COMPENSATION',
+        severity: 'HIGH',
+        signal: 'Suspicious Compensation Anomaly: Guaranteed high pay with no experience required.',
+        evidence: 'Too-good-to-be-true compensation lure detected.',
       });
     }
 

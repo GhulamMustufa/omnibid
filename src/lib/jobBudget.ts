@@ -13,11 +13,11 @@ export interface ParsedJobBudget {
   hourlyMin?: number;
   hourlyMax?: number;
   monthlySalary?: number;
-  currency?: string; // Only set when not USD (EUR, GBP, PKR, MYR, Rs)
+  currency?: string; // Only set when not USD (EUR, GBP, PKR, MYR, INR, Rs)
   payType?: 'monthly' | 'equity' | 'unpaid';
 }
 
-const CUR = String.raw`(?<cur>USD|EUR|GBP|PKR|MYR|RM|Rs\.?|\$|€|£)?`;
+const CUR = String.raw`(?<cur>USD|EUR|GBP|PKR|MYR|INR|RM|Rs\.?|\$|€|£|₹)?`;
 const NUM = String.raw`(?<num>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*(?<k>k|K)?`;
 const AMOUNT = String.raw`${CUR}\s*${NUM}`;
 
@@ -47,6 +47,7 @@ function currencyOf(groups: Record<string, string | undefined> | undefined): str
   if (raw === '€') return 'EUR';
   if (raw === '£') return 'GBP';
   if (raw === 'RM') return 'MYR';
+  if (raw === '₹') return 'INR';
   return raw;
 }
 
@@ -67,7 +68,7 @@ export function parseJobBudget(text: string): ParsedJobBudget {
 
   // Hourly range: "$40-$60/hr", "€40 to €60 per hour"
   let m = new RegExp(
-    String.raw`${CUR}\s*(?<num>\d+(?:\.\d+)?)\s*(?:-|–|—|to)\s*(?:USD|EUR|GBP|PKR|MYR|\$|€|£)?\s*(?<num2>\d+(?:\.\d+)?)\s*(?:/\s*(?:hr|hour)|per\s+hour|hourly)`,
+    String.raw`${CUR}\s*(?<num>\d+(?:\.\d+)?)\s*(?:-|–|—|to)\s*(?:USD|EUR|GBP|PKR|MYR|INR|\$|€|£|₹)?\s*(?<num2>\d+(?:\.\d+)?)\s*(?:/\s*(?:hr|hour)|per\s+hour|hourly)`,
     'i'
   ).exec(t);
   if (m?.groups) {
@@ -105,7 +106,7 @@ export function parseJobBudget(text: string): ParsedJobBudget {
 
   // Fixed range: "Budget $1,000-$2,000", "between $1k and $2k"
   m = new RegExp(
-    String.raw`(?:budget|fixed(?:[-\s]price)?|between)\s*(?:is|:|of|=)?\s*${CUR}\s*(?<num>\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(?<k>k|K)?\s*(?:-|–|—|to|and)\s*(?:USD|EUR|GBP|PKR|MYR|\$|€|£)?\s*(?<num2>\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(?<k2>k|K)?`,
+    String.raw`(?:budget|fixed(?:[-\s]price)?|between)\s*(?:is|:|of|=)?\s*${CUR}\s*(?<num>\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(?<k>k|K)?\s*(?:-|–|—|to|and)\s*(?:USD|EUR|GBP|PKR|MYR|INR|\$|€|£|₹)?\s*(?<num2>\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(?<k2>k|K)?`,
     'i'
   ).exec(t);
   if (m?.groups) {
@@ -122,15 +123,17 @@ export function parseJobBudget(text: string): ParsedJobBudget {
   // Fixed budget with explicit context.
   const fixedPatterns = [
     // "Budget: $2,500", "budget is USD 2,500", "budget hai 50k PKR"
-    new RegExp(String.raw`budget\s*(?:is|hai|:|of|=)?\s*${AMOUNT}\s*(?<curAfter>USD|EUR|GBP|PKR|MYR|dollars?)?`, 'i'),
+    new RegExp(String.raw`budget\s*(?:is|hai|:|of|=)?\s*${AMOUNT}\s*(?<curAfter>USD|EUR|GBP|PKR|MYR|INR|dollars?)?`, 'i'),
     // "fixed price $2,500"
     new RegExp(String.raw`fixed(?:[-\s]price)?\s*(?:is|:|of|=)?\s*${AMOUNT}`, 'i'),
+    // "project fee: $4,500", "fee is USD 4,500"
+    new RegExp(String.raw`(?:project\s+)?fee\s*(?:is|:|of|=)\s*${AMOUNT}`, 'i'),
     // "$2,500 fixed", "€2,500 fixed price"
     new RegExp(String.raw`${AMOUNT}\s+fixed`, 'i'),
     // "pay $2,500", "pays USD 2500"
     new RegExp(String.raw`pays?\s+(?:you\s+)?${AMOUNT}`, 'i'),
     // "50,000 PKR budget", "2000 dollar budget"
-    new RegExp(String.raw`${AMOUNT}\s*(?<curAfter>USD|EUR|GBP|PKR|MYR|dollars?)\s+budget`, 'i'),
+    new RegExp(String.raw`${AMOUNT}\s*(?<curAfter>USD|EUR|GBP|PKR|MYR|INR|dollars?)\s+budget`, 'i'),
   ];
 
   for (const pattern of fixedPatterns) {
