@@ -24,12 +24,20 @@ const BASE_URL = "https://omnibid.ghulam-mustafa.com";
 
 function CheckCta({ className = "" }: { className?: string }) {
   return (
-    <Link
-      href="/analyzer"
-      className={`inline-flex items-center justify-center min-h-[48px] px-6 py-3 rounded-xl bg-warning text-slate-950 font-black text-sm hover:opacity-90 transition-opacity ${className}`}
-    >
-      Check a job free →
-    </Link>
+    <span className={`inline-flex flex-col sm:flex-row items-center gap-2 ${className}`}>
+      <Link
+        href="/sign-in"
+        className="inline-flex items-center justify-center min-h-[48px] px-6 py-3 rounded-xl bg-warning text-slate-950 font-black text-sm hover:opacity-90 transition-opacity"
+      >
+        Sign in — 5 free checks a day
+      </Link>
+      <Link
+        href="/analyzer"
+        className="inline-flex items-center justify-center min-h-[48px] px-6 py-3 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-sm hover:bg-slate-100 dark:hover:bg-slate-800/40 transition-colors"
+      >
+        See a sample
+      </Link>
+    </span>
   );
 }
 

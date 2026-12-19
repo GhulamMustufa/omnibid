@@ -37,7 +37,7 @@ export default function FreelanceJobRedFlagsPage() {
           },
           {
             heading: "Vague scope, fixed price",
-            text: "“Build an app like Uber” with a fixed budget and no feature list is work keeps growing, pay does not waiting to happen.",
+            text: "“Build an app like Uber” with a fixed budget and no feature list usually means work keeps growing but pay does not.",
           },
           {
             heading: "Pay outside the platform",

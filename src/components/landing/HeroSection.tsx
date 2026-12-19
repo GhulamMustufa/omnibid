@@ -137,7 +137,7 @@ export default function HeroSection() {
 
             {/* Sub */}
             <p className="text-lg text-slate-600 dark:text-slate-400 leading-relaxed max-w-lg mx-auto lg:mx-0">
-              OmniBid analyzes a freelance job against your skills, pay, and signs the client is real, and job quality —
+              Paste a job. OmniBid checks your skills, the pay, and if the client looks real —
               then tells you whether to{' '}
               <span className="text-success font-semibold">APPLY</span>,{' '}
               <span className="text-warning font-semibold">MAYBE</span>, or{' '}
@@ -147,25 +147,25 @@ export default function HeroSection() {
             {/* CTAs */}
             <div className="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
               <Link
-                href="/analyzer"
+                href="/sign-in"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-warning hover:bg-warning text-slate-950 font-bold text-base rounded-xl transition-all hover:-translate-y-px"
               >
-                See a sample result
+                Sign in — 5 free checks a day
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                 </svg>
               </Link>
-              <a
-                href="#how-it-works"
+              <Link
+                href="/analyzer"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 border border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white font-semibold text-base rounded-xl transition-all hover:bg-slate-100 dark:hover:bg-slate-800/40"
               >
-                See How It Works
-              </a>
+                See a sample result
+              </Link>
             </div>
 
             {/* Friction reducer */}
             <p className="text-sm text-slate-500">
-              No need to connect Upwork. Paste a job and get an analysis.
+              No need to connect Upwork. Sign in, paste a job, get a clear answer.
             </p>
           </div>
 
