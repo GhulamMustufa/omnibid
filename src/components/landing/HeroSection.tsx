@@ -6,91 +6,38 @@ function ProductMockup() {
       {/* Glow behind card */}
       <div className="absolute inset-0 -z-10 blur-3xl opacity-30 bg-gradient-to-br from-warning/40 via-success/20 to-slate-900 rounded-3xl" />
 
-      {/* Main analysis card */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-2xl overflow-hidden shadow-2xl shadow-black/5 dark:shadow-black/60 text-xs">
-        {/* Card header */}
-        <div className="flex items-center justify-between px-4 py-3 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700/60">
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Job check</span>
-          </div>
+      {/* Sample result card: one answer, three reasons */}
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-2xl overflow-hidden shadow-2xl shadow-black/5 dark:shadow-black/60">
+        <div className="flex items-center justify-between px-5 py-3 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700/60">
+          <span className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Sample job check</span>
         </div>
 
-        <div className="p-4 space-y-4">
-          {/* Title + Decision */}
+        <div className="p-5 space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <div className="text-sm font-bold text-slate-900 dark:text-white leading-tight">Senior React / AI Engineer</div>
-              <div className="text-slate-500 dark:text-slate-400 text-[11px] mt-0.5">React · Next.js · AI tools</div>
+              <div className="text-base font-bold text-slate-900 dark:text-white leading-tight">Senior React / AI Engineer</div>
+              <div className="text-slate-500 dark:text-slate-400 text-sm mt-0.5">React · Next.js · AI tools</div>
             </div>
-            <div className="flex-shrink-0 text-center">
-              <div className="px-3 py-1 bg-success text-white dark:text-slate-950 font-black text-sm rounded-lg shadow-lg shadow-success/30 tracking-wide">
-                APPLY
-              </div>
-              <div className="text-[10px] text-success mt-1 font-semibold">91% sure</div>
+            <div className="flex-shrink-0 px-4 py-1.5 bg-success text-white dark:text-slate-950 font-black text-base rounded-lg shadow-lg shadow-success/30 tracking-wide">
+              APPLY
             </div>
           </div>
 
-          {/* Score bars */}
-          <div className="space-y-2.5">
+          <ul className="space-y-2.5 pt-1 border-t border-slate-200 dark:border-slate-800">
             {[
-              { label: 'Skills match', value: 94, color: 'bg-success' },
-              { label: 'Job quality', value: 88, color: 'bg-warning' },
-              { label: 'Pay', value: 82, color: 'bg-sky-500' },
-            ].map((s) => (
-              <div key={s.label}>
-                <div className="flex justify-between mb-1">
-                  <span className="text-slate-500 dark:text-slate-400 text-[10px]">{s.label}</span>
-                  <span className="text-slate-900 dark:text-white text-[10px] font-bold">{s.value}/100</span>
-                </div>
-                <div className="h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                  <div
-                    className={`h-full rounded-full ${s.color} motion-safe:animate-[scoreIn_1s_ease-out_forwards]`}
-                    style={{ width: `${s.value}%` }}
-                  />
-                </div>
-              </div>
+              { ok: true, text: 'Strong React + TypeScript match' },
+              { ok: true, text: 'Pay looks fair ($4,500)' },
+              { ok: false, text: 'Client history not known — shown, not guessed' },
+            ].map((r) => (
+              <li key={r.text} className="flex items-start gap-2 text-sm">
+                <span className={r.ok ? 'text-success mt-0.5' : 'text-slate-400 dark:text-slate-500 mt-0.5'}>{r.ok ? '✓' : 'ℹ'}</span>
+                <span className={r.ok ? 'text-slate-700 dark:text-slate-200' : 'text-slate-500 dark:text-slate-400'}>{r.text}</span>
+              </li>
             ))}
-            <div className="flex justify-between items-center py-0.5">
-              <span className="text-slate-500 dark:text-slate-400 text-[10px]">Client</span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">UNKNOWN</span>
-            </div>
-          </div>
+          </ul>
 
-          {/* Evidence bullets */}
-          <div className="space-y-1.5 pt-1 border-t border-slate-200 dark:border-slate-800">
-            {[
-              { type: 'pos', text: 'Strong React + TypeScript match' },
-              { type: 'pos', text: 'AI integration experience matches' },
-              { type: 'pos', text: 'Pay looks fair ($4,500)' },
-              { type: 'unk', text: 'Client history not available — shown, not guessed' },
-            ].map((b, i) => (
-              <div key={i} className="flex items-start gap-1.5 text-[10px]">
-                <span className={b.type === 'pos' ? 'text-success mt-0.5' : 'text-slate-400 dark:text-slate-500 mt-0.5'}>
-                  {b.type === 'pos' ? '✓' : 'ℹ'}
-                </span>
-                <span className={b.type === 'pos' ? 'text-slate-700 dark:text-slate-200' : 'text-slate-500'}>{b.text}</span>
-              </div>
-            ))}
-          </div>
-
-          {/* Evidence citations */}
-          <div className="border-t border-slate-200 dark:border-slate-800 pt-3 space-y-1.5">
-            <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Your experience used</div>
-            {[
-              { label: 'React SaaS platform' },
-              { label: 'AI integration work' },
-            ].map((e) => (
-              <div key={e.label} className="flex items-center gap-2">
-                <span className="text-[10px] text-slate-500 dark:text-slate-400">{e.label}</span>
-              </div>
-            ))}
-          </div>
-
-          {/* CTA */}
-          <div className="pt-1">
-            <div className="w-full text-center py-2 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg text-[11px] font-semibold text-slate-800 dark:text-warning cursor-pointer transition-colors">
-              See the proposal →
-            </div>
+          <div className="w-full text-center py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-semibold text-slate-800 dark:text-warning">
+            See the proposal →
           </div>
         </div>
       </div>

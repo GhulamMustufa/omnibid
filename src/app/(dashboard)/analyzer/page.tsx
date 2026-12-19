@@ -555,7 +555,7 @@ export default function ManualJobAnalyzer() {
                     <span className="text-xs font-bold text-slate-900 dark:text-slate-200 group-hover:text-warning dark:group-hover:text-warning transition-colors">
                       {p.label}
                     </span>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${p.badgeColor}`}>
+                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full border ${p.badgeColor}`}>
                       {p.badge}
                     </span>
                   </div>
@@ -563,7 +563,7 @@ export default function ManualJobAnalyzer() {
                     {p.data.description.substring(0, 100)}...
                   </p>
                 </div>
-                <span className="text-[11px] text-warning/80 font-medium mt-2 flex items-center gap-1">
+                <span className="text-xs text-warning/80 font-medium mt-2 flex items-center gap-1">
                   Use this sample →
                 </span>
               </button>
@@ -601,7 +601,7 @@ export default function ManualJobAnalyzer() {
                 <button
                   type="button"
                   onClick={() => setShowAdvanced(!showAdvanced)}
-                  className="text-xs text-slate-600 dark:text-slate-400 hover:text-warning dark:hover:text-warning flex items-center gap-1 font-medium transition-colors"
+                  className="min-h-[44px] text-sm text-slate-600 dark:text-slate-400 hover:text-warning dark:hover:text-warning flex items-center gap-1 font-medium transition-colors"
                 >
                   <span>{showAdvanced ? '▾ Hide details' : '▸ Add details (optional)'}</span>
                 </button>
@@ -610,7 +610,7 @@ export default function ManualJobAnalyzer() {
                   <div className="mt-3 p-3 bg-slate-50 dark:bg-slate-950/60 rounded-xl border border-slate-200 dark:border-slate-800/80 space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
+                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
                     Job title (optional)
                   </label>
                   <input
@@ -622,7 +622,7 @@ export default function ManualJobAnalyzer() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
+                  <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
                     Budget in the job ($, if stated)
                   </label>
                   <input
@@ -636,56 +636,56 @@ export default function ManualJobAnalyzer() {
               </div>
                     <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-[10px] text-slate-500 dark:text-slate-400 mb-1">Hourly Min ($/hr)</label>
+                        <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Hourly Min ($/hr)</label>
                         <input
                           type="number"
                           value={hourlyMin}
                           onChange={e => setHourlyMin(e.target.value)}
                           placeholder="45"
-                          className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-200"
+                          className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg px-2.5 py-2 text-base sm:text-sm text-slate-900 dark:text-slate-200"
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] text-slate-500 dark:text-slate-400 mb-1">Hourly Max ($/hr)</label>
+                        <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Hourly Max ($/hr)</label>
                         <input
                           type="number"
                           value={hourlyMax}
                           onChange={e => setHourlyMax(e.target.value)}
                           placeholder="80"
-                          className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-200"
+                          className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg px-2.5 py-2 text-base sm:text-sm text-slate-900 dark:text-slate-200"
                         />
                       </div>
                     </div>
                     <div className="grid grid-cols-1 min-[480px]:grid-cols-3 gap-2">
                       <div>
-                        <label className="block text-[10px] text-slate-500 dark:text-slate-400 mb-1">Client Location</label>
+                        <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Client Location</label>
                         <input
                           type="text"
                           value={clientLocation}
                           onChange={e => setClientLocation(e.target.value)}
                           placeholder="USA"
-                          className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-200"
+                          className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg px-2.5 py-2 text-base sm:text-sm text-slate-900 dark:text-slate-200"
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] text-slate-500 dark:text-slate-400 mb-1">Client Spend ($)</label>
+                        <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Client Spend ($)</label>
                         <input
                           type="number"
                           value={clientSpend}
                           onChange={e => setClientSpend(e.target.value)}
                           placeholder="25000"
-                          className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-200"
+                          className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg px-2.5 py-2 text-base sm:text-sm text-slate-900 dark:text-slate-200"
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] text-slate-500 dark:text-slate-400 mb-1">Rating (1-5)</label>
+                        <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Rating (1-5)</label>
                         <input
                           type="number"
                           step="0.1"
                           value={clientRating}
                           onChange={e => setClientRating(e.target.value)}
                           placeholder="4.9"
-                          className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-200"
+                          className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg px-2.5 py-2 text-base sm:text-sm text-slate-900 dark:text-slate-200"
                         />
                       </div>
                     </div>
@@ -812,7 +812,7 @@ export default function ManualJobAnalyzer() {
                   </div>
                 )}
 
-                {/* Tabs: Decision | Grounded Proposal | Agent Trace */}
+                {/* Tabs: Answer | Proposal | How we checked */}
                 <div className="flex items-center gap-1.5 sm:gap-2 border-b border-slate-200 dark:border-slate-800 pb-3 overflow-x-auto scrollbar-thin">
                   <button
                     onClick={() => setActiveTab('decision')}
@@ -836,7 +836,7 @@ export default function ManualJobAnalyzer() {
                     >
                       <span>2. Proposal</span>
                       {result.proposal && (
-                        <span className="text-[10px] bg-success/20 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.2 rounded border border-success/30">
+                        <span className="text-xs bg-success/20 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.2 rounded border border-success/30">
                           Draft ready
                         </span>
                       )}
@@ -851,7 +851,7 @@ export default function ManualJobAnalyzer() {
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
-                    {result.proposal || recommendation !== 'SKIP' ? '3. Why' : '2. Why'}
+                    {result.proposal || recommendation !== 'SKIP' ? '3. How we checked' : '2. How we checked'}
                   </button>
                 </div>
 
@@ -929,25 +929,25 @@ export default function ManualJobAnalyzer() {
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                       {/* Skills match */}
                       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-xl space-y-1 shadow-sm">
-                        <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">Skills match</div>
+                        <div className="text-xs uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">Skills match</div>
                         <div className="text-2xl font-black text-warning">
                           {result.scores?.technicalFit ?? 0}
                           <span className="text-xs text-slate-400 dark:text-slate-500 font-normal"> / 100</span>
                         </div>
-                        <div className="text-[11px] text-slate-600 dark:text-slate-400">
-                          {result.scores?.technicalFit > 75 ? 'Strong Match' : (result.scores?.technicalFit > 40 ? 'Moderate' : 'Disjoint')}
+                        <div className="text-xs text-slate-600 dark:text-slate-400">
+                          {result.scores?.technicalFit > 75 ? 'Strong match' : (result.scores?.technicalFit > 40 ? 'Okay match' : 'Weak match')}
                         </div>
                       </div>
 
                       {/* Economic Quality */}
                       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-xl space-y-1 shadow-sm">
-                        <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">Pay</div>
+                        <div className="text-xs uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">Pay</div>
                         <div className="text-xl font-black text-success">
                           {result.economics?.budget
                             ? `${result.economics.currency ? result.economics.currency + ' ' : '$'}${Number(result.economics.budget).toLocaleString()}`
                             : result.economics?.status === 'OBSERVED' ? 'Rate stated' : 'Estimate'}
                         </div>
-                        <div className="text-[11px] text-slate-600 dark:text-slate-400">
+                        <div className="text-xs text-slate-600 dark:text-slate-400">
                           {result.economics?.effectiveHourlyRate ? `~$${result.economics.effectiveHourlyRate}/hr` : 'Pay not stated'}
                           {result.economics?.rateBasis && (
                             <span className="block mt-0.5">{result.economics.rateBasis}</span>
@@ -957,25 +957,25 @@ export default function ManualJobAnalyzer() {
 
                       {/* Client risk */}
                       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-xl space-y-1 shadow-sm">
-                        <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">Client Risk</div>
+                        <div className="text-xs uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">Client risk</div>
                         <div className={`text-xl font-black ${
                           result.scores?.clientRisk === 'UNKNOWN' ? 'text-slate-500 dark:text-slate-400' :
                           result.scores?.clientRisk === 'HIGH' ? 'text-danger' : 'text-success'
                         }`}>
                           {result.scores?.clientRisk || 'UNKNOWN'}
                         </div>
-                        <div className="text-[11px] text-slate-600 dark:text-slate-400">
+                        <div className="text-xs text-slate-600 dark:text-slate-400">
                           {result.scores?.clientRisk === 'UNKNOWN' ? 'No history provided' : 'From client history'}
                         </div>
                       </div>
 
                       {/* Job clarity */}
                       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-xl space-y-1 shadow-sm">
-                        <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">Scope Clarity</div>
+                        <div className="text-xs uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">Work clear?</div>
                         <div className="text-xl font-black text-blue-600 dark:text-blue-400">
                           {result.scores?.scopeClarity || 'MEDIUM'}
                         </div>
-                        <div className="text-[11px] text-slate-600 dark:text-slate-400">
+                        <div className="text-xs text-slate-600 dark:text-slate-400">
                           Is the work clear?
                         </div>
                       </div>
@@ -1098,13 +1098,13 @@ export default function ManualJobAnalyzer() {
                   </div>
                 )}
 
-                {/* TAB 3: AGENT EXECUTION TRACE */}
+                {/* TAB 3: HOW WE CHECKED */}
                 {activeTab === 'trace' && (
                   <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5 shadow-sm">
                     <div className="border-b border-slate-200 dark:border-slate-800 pb-3 flex items-center justify-between">
                       <div>
                         <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                          How we decided
+                          How we checked
                         </h3>
                         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                           The checks behind this answer, step by step.
@@ -1124,11 +1124,10 @@ export default function ManualJobAnalyzer() {
                         <div key={agent.id} className="p-3 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs">
                           <div>
                             <span className="font-bold text-slate-900 dark:text-white">{agent.agentName}</span>
-                            <span className="ml-2 text-[11px] text-slate-500 dark:text-slate-400 font-mono">({agent.model})</span>
+                            <span className="ml-2 text-xs text-slate-500 dark:text-slate-400 font-mono">({agent.model})</span>
                           </div>
-                          <div className="flex items-center gap-4 text-slate-500 dark:text-slate-400 font-mono text-[11px]">
-                            {agent.durationMs && <span>⏱️ {agent.durationMs}ms</span>}
-                            {agent.promptTokens && <span>🔤 {agent.promptTokens + (agent.completionTokens || 0)} tokens</span>}
+                          <div className="flex items-center gap-4 text-slate-500 dark:text-slate-400 font-mono text-xs">
+                            {agent.durationMs && <span>took {(agent.durationMs / 1000).toFixed(1)}s</span>}
                             <span className="text-success">✓ OK</span>
                           </div>
                         </div>
