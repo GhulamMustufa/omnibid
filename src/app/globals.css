@@ -173,3 +173,7 @@
     animation: none;
   }
 }
+
+/* Mobile safety: decorative glows/tables must never push the page sideways. */
+html, body { overflow-x: clip; }
+img, video { max-width: 100%; }

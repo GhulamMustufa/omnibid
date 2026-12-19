@@ -80,7 +80,7 @@ export default function UpworkScamJobCheckerPage() {
           },
           {
             q: "Is the checker free?",
-            a: "Yes, checking a job is free. Paid plans are planned for later and are waitlist-only today — nothing is charged now.",
+            a: "Yes — 5 free checks a day when you sign in. Paid plans are planned for later and are waitlist-only today — nothing is charged now.",
           },
           {
             q: "What if the job looks fine but pay is not stated?",
