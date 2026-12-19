@@ -84,7 +84,7 @@ export default function FreelanceJobCheckerPage() {
           },
           {
             q: "Is it free?",
-            a: "Yes, checking jobs is free today. Paid plans are planned and waitlist-only — nothing is charged now.",
+            a: "Yes — 5 free checks a day when you sign in. Paid plans are planned and waitlist-only — nothing is charged now.",
           },
         ],
         related: [

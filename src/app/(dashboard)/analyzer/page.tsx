@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import Navigation from '@/components/Navigation';
 import { dedupeUnknowns, dedupeAcrossSections, unknownsToQuestions } from '@/lib/resultText';
+import { profileNudgeText } from '@/lib/profileCompleteness';
 import { useAuth, SignInButton } from '@clerk/nextjs';
 
 interface Preset {
@@ -329,6 +330,8 @@ export default function ManualJobAnalyzer() {
   };
 
   const needsSetup = Boolean(isSignedIn && profileLoaded && (!profile || profile.isDefault));
+  // Good profile = relevant answer. Nudge, never block checking.
+  const profileNudge = isSignedIn && profileLoaded && profile && !profile.isDefault ? profileNudgeText(profile) : null;
 
   async function saveSetup(thenCheck: boolean) {
     if (!setupSkills.trim()) {
@@ -475,6 +478,12 @@ export default function ManualJobAnalyzer() {
           {profileLoaded && isSignedIn && (!profile || profile.isDefault) && (
             <div className="text-xs font-semibold text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/30 px-3 py-2 rounded-xl border border-amber-200 dark:border-amber-800 mt-3">
               Answer 3 quick questions below so checks match you, not a sample profile.
+            </div>
+          )}
+          {profileNudge && (
+            <div className="text-xs font-semibold text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/30 px-3 py-2 rounded-xl border border-amber-200 dark:border-amber-800 mt-3">
+              {profileNudge}{' '}
+              <Link href="/profile" className="underline">Complete your profile</Link>
             </div>
           )}
         </div>
@@ -625,7 +634,7 @@ export default function ManualJobAnalyzer() {
                   />
                 </div>
               </div>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
                       <div>
                         <label className="block text-[10px] text-slate-500 dark:text-slate-400 mb-1">Hourly Min ($/hr)</label>
                         <input
@@ -647,7 +656,7 @@ export default function ManualJobAnalyzer() {
                         />
                       </div>
                     </div>
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-1 min-[480px]:grid-cols-3 gap-2">
                       <div>
                         <label className="block text-[10px] text-slate-500 dark:text-slate-400 mb-1">Client Location</label>
                         <input
@@ -774,6 +783,12 @@ export default function ManualJobAnalyzer() {
             {/* Complete Result View */}
             {result && !isAnalyzing && (
               <div ref={resultRef} className="space-y-6 scroll-mt-24">
+                {profileNudge && !result.isDemo && (
+                  <div className="text-xs font-semibold text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/30 px-3 py-2 rounded-xl border border-amber-200 dark:border-amber-800">
+                    {profileNudge}{' '}
+                    <Link href="/profile" className="underline">Complete your profile</Link>
+                  </div>
+                )}
                 {result.usedSampleProfile && (
                   <div className="text-xs font-semibold text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/30 px-3 py-2 rounded-xl border border-amber-200 dark:border-amber-800">
                     This check used a <strong>sample profile</strong>, not your skills and pay. Answer the 3 quick questions above for a check that matches you.

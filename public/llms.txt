@@ -1,0 +1,21 @@
+# OmniBid — Freelance Job Checker
+
+> OmniBid checks a freelance job before you apply. Paste the job text and it says Apply, Maybe, or Skip, with reasons matched to your skills, minimum pay, and jobs you never want, plus a proposal draft when the job fits.
+
+Note: this OmniBid (omnibid.ghulam-mustafa.com) is a freelance job checker. It is different from omnibid.com, an unrelated auction/bidding business.
+
+## Main pages
+- [Check a job](https://omnibid.ghulam-mustafa.com/analyzer): paste a job, get Apply / Maybe / Skip with reasons and a proposal draft.
+- [Upwork scam job checker](https://omnibid.ghulam-mustafa.com/upwork-scam-job-checker): scam signs in freelance job posts and how to check one.
+- [Freelance job checker](https://omnibid.ghulam-mustafa.com/freelance-job-checker): should you apply to this freelance job?
+- [Freelance job red flags](https://omnibid.ghulam-mustafa.com/freelance-job-red-flags): bad pay, vague scope, and scam signs that cost freelancers money.
+- [Test results](https://omnibid.ghulam-mustafa.com/evals): honest test numbers — 96.4% on 28 jobs, 80% on a harder set of 125 jobs.
+
+## Honest limits
+- Paste job text only. OmniBid does not log in to Upwork or any job site for you.
+- No tool can guarantee a job is safe. OmniBid shows reasons and unknowns, never invented facts.
+- 5 free checks a day when you sign in. Paid plans are planned and waitlist-only today — nothing is charged now.
+- A good profile (skills, minimum pay, jobs you never want) gives a more accurate answer.
+
+## Contact
+ghulammustafa.mf@gmail.com

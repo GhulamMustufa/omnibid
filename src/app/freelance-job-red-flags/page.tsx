@@ -88,7 +88,7 @@ export default function FreelanceJobRedFlagsPage() {
           },
           {
             q: "Is the check free?",
-            a: "Yes, checking a job is free today. Paid plans are planned for later and are waitlist-only — nothing is charged now.",
+            a: "Yes — 5 free checks a day when you sign in. Paid plans are planned for later and are waitlist-only — nothing is charged now.",
           },
         ],
         related: [
