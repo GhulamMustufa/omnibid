@@ -1,5 +1,6 @@
 import { resolveSkills } from '@/lib/profile';
 import { parseJobBudget } from '@/lib/jobBudget';
+import { quickVerdict } from '@/lib/quickVerdict';
 import { prisma } from '../../lib/prisma';
 import { 
   OpportunityStatus, 
@@ -459,6 +460,36 @@ export class OpportunityPipeline {
     const effectiveBudget = opp.jobPosting.budget ?? parsedBudget.budget;
     const effectiveHourlyMin = opp.jobPosting.hourlyMin ?? parsedBudget.hourlyMin;
     const effectiveHourlyMax = opp.jobPosting.hourlyMax ?? parsedBudget.hourlyMax;
+
+    // Instant rules SKIP (<2s, $0): scam / unpaid / far-below-minimum /
+    // excluded tech never wait 1-2 minutes for AI. Full AI still runs for
+    // every other job; quick look never says APPLY.
+    const quick = quickVerdict(opp.jobPosting.title, opp.jobPosting.description, {
+      skills: profile.skills,
+      minProjectBudget: profile.minProjectBudget,
+      excludedTechnologies: profile.excludedTechnologies,
+    });
+    if (quick.hardSkip) {
+      const decision: any = {
+        recommendation: 'SKIP', confidence: 0.95,
+        summary: 'Quick check: skip this job.',
+        reason: quick.reasons[0] || 'Rules check flagged this job.',
+        reasons: quick.reasons, positiveEvidence: [], negativeEvidence: quick.reasons,
+        risks: quick.reasons, unknowns: [],
+        scores: { technicalFit: 0, economicQuality: 20, clientRisk: 'HIGH', scopeClarity: 'LOW' },
+        economics: { status: 'OBSERVED', budget: effectiveBudget, currency: parsedBudget.currency },
+        evidenceSufficiency: 'SUFFICIENT', policyVersion: 'quick-rules@v1',
+      };
+      await prisma.$transaction(async (tx) => {
+        await tx.opportunityDecision.upsert({
+          where: { opportunityId: id },
+          update: { recommendation: 'SKIP', reason: decision.reason, confidence: 0.95, summary: decision.summary, negativeEvidence: JSON.stringify(quick.reasons), risks: JSON.stringify(quick.reasons), scoresJson: JSON.stringify(decision.scores), economicDetails: JSON.stringify(decision.economics), policyVersion: 'quick-rules@v1' },
+          create: { opportunityId: id, recommendation: 'SKIP', reason: decision.reason, confidence: 0.95, summary: decision.summary, negativeEvidence: JSON.stringify(quick.reasons), risks: JSON.stringify(quick.reasons), scoresJson: JSON.stringify(decision.scores), economicDetails: JSON.stringify(decision.economics), policyVersion: 'quick-rules@v1' },
+        });
+        await tx.opportunity.update({ where: { id }, data: { status: 'DECIDED' } });
+      });
+      return { jobAnalysis: { actualProblem: opp.jobPosting.title, technicalRequirements: [], seniority: 'MID', hiddenRequirements: [], deliverables: [], ambiguity: 'HIGH', projectMaturity: 'MVP', scopeComplexity: 'LOW' }, decision };
+    }
 
     try {
       // 1. Parallel Independent Intelligence Agents

@@ -200,7 +200,7 @@ export default function ManualJobAnalyzer() {
     fetchProfile();
   }, [fetchProfile]);
 
-  // Honest progress while checking (about 1–2 minutes on the lite model).
+  // Honest progress while checking (about 10–30 seconds on the lite model).
   useEffect(() => {
     if (!isAnalyzing) return;
     setElapsed(0);
@@ -721,12 +721,12 @@ export default function ManualJobAnalyzer() {
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                     </svg>
-                    <span>Checking… about 1–2 minutes. Saved in My checks when done.</span>
+                    <span>Checking… about 10–30 seconds. Saved in My checks when done.</span>
                   </>
                 ) : (
                   <>
                     <span></span>
-                    <span>{isSignedIn ? 'Check this job (about 1–2 minutes)' : 'See sample (sign in for your job)'}</span>
+                    <span>{isSignedIn ? 'Check this job (about 10–30 seconds)' : 'See sample (sign in for your job)'}</span>
                   </>
                 )}
               </button>
@@ -767,7 +767,7 @@ export default function ManualJobAnalyzer() {
                     );
                   })}
                 </ol>
-                <p className="text-xs text-slate-500 dark:text-slate-400">Usually about 1–2 minutes. Please keep this page open while we check.</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Usually 10–30 seconds. Clear skip jobs answer instantly.</p>
               </div>
             )}
 
