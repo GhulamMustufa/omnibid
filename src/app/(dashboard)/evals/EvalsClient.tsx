@@ -67,7 +67,7 @@ export default function EvalsClient({ initialSummary, initialCases }: { initialS
     const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeModalCase, setActiveModalCase] = useState<BenchmarkCase | null>(null);
-  const [showCount, setShowCount] = useState(10);
+  const [showCount, setShowCount] = useState(6);
 
 
   const filteredCases = cases.filter(c => {
@@ -169,17 +169,17 @@ export default function EvalsClient({ initialSummary, initialCases }: { initialS
             </div>
           </div>
 
-          {/* Card 4: Average check time */}
+          {/* Card 4: Check time */}
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 rounded-2xl shadow-sm dark:shadow-lg space-y-2">
             <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center justify-between">
-              <span>Average check time</span>
+              <span>Check time</span>
               <span className="text-blue-600 dark:text-blue-400 text-xs">Per job</span>
             </div>
             <div className="text-3xl font-black text-blue-600 dark:text-blue-400">
-              {summary?.avgLatencyMs != null ? `${(summary.avgLatencyMs / 1000).toFixed(1)}s` : '—'}
+              10–30s
             </div>
             <div className="text-xs text-slate-500 dark:text-slate-400">
-              From paste to answer, on average
+              10–30 seconds, clear skips instant
             </div>
           </div>
         </div>
@@ -196,7 +196,7 @@ export default function EvalsClient({ initialSummary, initialCases }: { initialS
                   <button
                     key={key}
                     type="button"
-                    onClick={() => setSelectedCategory(key)}
+                    onClick={() => { setSelectedCategory(key); setShowCount(6); }}
                     className={`text-xs font-bold px-3 py-1.5 rounded-xl border transition-all shrink-0 whitespace-nowrap min-h-[38px] flex items-center justify-center ${
                       isActive
                         ? 'bg-warning text-slate-950 border-warning shadow-md shadow-warning/20'
@@ -214,7 +214,7 @@ export default function EvalsClient({ initialSummary, initialCases }: { initialS
               <input
                 type="text"
                 value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
+                onChange={e => { setSearchQuery(e.target.value); setShowCount(6); }}
                 placeholder="Search test jobs or skills..."
                 className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2 text-base sm:text-xs text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-warning"
               />
@@ -225,7 +225,7 @@ export default function EvalsClient({ initialSummary, initialCases }: { initialS
         {/* Benchmark Results Table Header & Hint */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-1">
           <span className="text-xs font-semibold text-slate-400">
-            Showing {filteredCases.length} test jobs
+            Showing {Math.min(showCount, filteredCases.length)} of {filteredCases.length} test jobs
           </span>
           <span className="text-xs text-warning/90 font-medium flex items-center gap-1.5">
             <span></span> Tap any job to see details.
@@ -236,21 +236,21 @@ export default function EvalsClient({ initialSummary, initialCases }: { initialS
         <div className="grid gap-3 sm:hidden">
           {filteredCases.slice(0, showCount).map((testCase) => (
             <button key={testCase.id} type="button" onClick={() => setActiveModalCase(testCase)} className="text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2">
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full border bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">{CATEGORY_LABELS[testCase.category]?.name || testCase.category}</span>
+              <span className="text-xs font-semibold px-2 py-0.5 rounded-full border bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">{CATEGORY_LABELS[testCase.category]?.name || testCase.category}</span>
               <span className="block font-bold text-sm text-slate-900 dark:text-white">{testCase.title}</span>
               <span className="block text-xs text-slate-500 dark:text-slate-400">Right answer: {testCase.expectedRecommendation} · OmniBid said: {testCase.actualRecommendation}</span>
               <span className="block text-xs text-slate-600 dark:text-slate-300">{testCase.reason}</span>
             </button>
           ))}
           {filteredCases.length > showCount && (
-            <button type="button" onClick={() => setShowCount(showCount + 10)} className="min-h-[44px] rounded-xl border border-slate-300 dark:border-slate-700 font-semibold text-sm">See more test jobs</button>
+            <button type="button" onClick={() => setShowCount(showCount + 6)} className="min-h-[44px] rounded-xl border border-slate-300 dark:border-slate-700 font-semibold text-sm">See more test jobs</button>
           )}
         </div>
         {/* Test results table (larger screens) */}
         <div className="hidden sm:block bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm dark:shadow-xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
-              <thead className="bg-slate-50 dark:bg-slate-950/80 text-slate-500 dark:text-slate-400 font-semibold border-b border-slate-200 dark:border-slate-800 uppercase tracking-wider text-[10px]">
+              <thead className="bg-slate-50 dark:bg-slate-950/80 text-slate-500 dark:text-slate-400 font-semibold border-b border-slate-200 dark:border-slate-800 uppercase tracking-wider text-xs">
                 <tr>
                   <th className="py-4 px-4 sm:px-6">Type</th>
                   <th className="py-4 px-4">The job</th>
@@ -278,7 +278,7 @@ export default function EvalsClient({ initialSummary, initialCases }: { initialS
                   </tr>
                 )}
 
-                {filteredCases.map((testCase, idx) => {
+                {filteredCases.slice(0, showCount).map((testCase, idx) => {
                   return (
                     <tr
                       key={testCase.id || idx}
@@ -289,11 +289,11 @@ export default function EvalsClient({ initialSummary, initialCases }: { initialS
                       {/* Column 1: Case ID & Category */}
                       <td className="py-4 px-4 sm:px-6 align-top">
                         <div className="space-y-1">
-                          <span className="font-mono text-[11px] font-bold text-slate-500 dark:text-slate-400 group-hover:text-warning dark:group-hover:text-warning transition-colors">
+                          <span className="font-mono text-xs font-bold text-slate-500 dark:text-slate-400 group-hover:text-warning dark:group-hover:text-warning transition-colors">
                             {testCase.id}
                           </span>
                           <div>
-                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full border bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700">
+                            <span className="text-xs font-semibold px-2 py-0.5 rounded-full border bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700">
                               {CATEGORY_LABELS[testCase.category]?.name || testCase.category}
                             </span>
                           </div>
@@ -306,10 +306,10 @@ export default function EvalsClient({ initialSummary, initialCases }: { initialS
                           <div className="font-bold text-slate-900 dark:text-white text-xs line-clamp-1 group-hover:text-warning dark:group-hover:text-amber-300 transition-colors">
                             {testCase.title}
                           </div>
-                          <div className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2">
+                          <div className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">
                             {testCase.description}
                           </div>
-                          <div className="flex items-center gap-2 text-[10px] text-amber-700 dark:text-warning/90 font-medium">
+                          <div className="flex items-center gap-2 text-xs text-amber-700 dark:text-warning/90 font-medium">
                             {testCase.budget ? (
                               <span>Fixed: ${testCase.budget.toLocaleString()}</span>
                             ) : testCase.hourlyMin ? (
@@ -328,7 +328,7 @@ export default function EvalsClient({ initialSummary, initialCases }: { initialS
 
                       {/* Column 3: Right answer Recommendation */}
                       <td className="py-4 px-4 align-top text-center">
-                        <span className={`inline-block text-[11px] font-extrabold px-2.5 py-1 rounded-lg border ${
+                        <span className={`inline-block text-xs font-extrabold px-2.5 py-1 rounded-lg border ${
                           testCase.expectedRecommendation === 'APPLY'
                             ? 'bg-success/10 text-emerald-700 dark:text-emerald-300 border-success/30'
                             : testCase.expectedRecommendation === 'MAYBE'
@@ -342,7 +342,7 @@ export default function EvalsClient({ initialSummary, initialCases }: { initialS
                       {/* Column 4: Actual OmniBid Decision */}
                       <td className="py-4 px-4 align-top text-center">
                         <div className="space-y-1">
-                          <span className={`inline-block text-[11px] font-extrabold px-2.5 py-1 rounded-lg border ${
+                          <span className={`inline-block text-xs font-extrabold px-2.5 py-1 rounded-lg border ${
                             testCase.actualRecommendation === 'APPLY'
                               ? 'bg-success text-slate-950 border-success font-black shadow-sm'
                               : testCase.actualRecommendation === 'MAYBE'
@@ -351,7 +351,7 @@ export default function EvalsClient({ initialSummary, initialCases }: { initialS
                           }`}>
                             {testCase.actualRecommendation}
                           </span>
-                          <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
+                          <div className="text-xs text-slate-500 dark:text-slate-400 font-mono">
                             {Math.round(testCase.confidence * 100)}% sure
                           </div>
                         </div>
@@ -360,15 +360,15 @@ export default function EvalsClient({ initialSummary, initialCases }: { initialS
                       {/* Column 5: Right answer? Badge */}
                       <td className="py-4 px-4 align-top text-center">
                         {testCase.alignment === 'EXACT_MATCH' ? (
-                          <span className="inline-flex items-center gap-1 whitespace-nowrap text-[10px] font-bold px-2 py-0.5 rounded-md bg-success/10 text-emerald-700 dark:text-emerald-300 border border-success/30">
+                          <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-bold px-2 py-0.5 rounded-md bg-success/10 text-emerald-700 dark:text-emerald-300 border border-success/30">
                             <span>✓</span> Right
                           </span>
                         ) : testCase.alignment === 'CONSERVATIVE_REVIEW' ? (
-                          <span className="inline-flex items-center gap-1 whitespace-nowrap text-[10px] font-bold px-2 py-0.5 rounded-md bg-warning/10 text-amber-700 dark:text-amber-300 border border-warning/30">
+                          <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-bold px-2 py-0.5 rounded-md bg-warning/10 text-amber-700 dark:text-amber-300 border border-warning/30">
                             <span></span> Careful Maybe
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 whitespace-nowrap text-[10px] font-bold px-2 py-0.5 rounded-md bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/30">
+                          <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-bold px-2 py-0.5 rounded-md bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/30">
                             <span></span> Needs a look
                           </span>
                         )}
@@ -401,6 +401,11 @@ export default function EvalsClient({ initialSummary, initialCases }: { initialS
               </tbody>
             </table>
           </div>
+          {filteredCases.length > showCount && (
+            <div className="p-4 border-t border-slate-200 dark:border-slate-800 text-center">
+              <button type="button" onClick={() => setShowCount(showCount + 6)} className="min-h-[44px] px-5 rounded-xl border border-slate-300 dark:border-slate-700 font-semibold text-sm">See more test jobs</button>
+            </div>
+          )}
         </div>
 
         {/* Modal: Full Case Details */}
@@ -435,8 +440,8 @@ export default function EvalsClient({ initialSummary, initialCases }: { initialS
                 {/* Right answer vs Actual Decision Comparison */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 space-y-1">
-                    <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
-                      Right answer Benchmark Target:
+                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
+                      Right answer:
                     </span>
                     <div className="flex items-center gap-2 mt-1">
                       <span className={`text-base font-black px-3 py-1 rounded-xl border ${
@@ -452,8 +457,8 @@ export default function EvalsClient({ initialSummary, initialCases }: { initialS
                   </div>
 
                   <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 space-y-1">
-                    <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
-                      OmniBid Multi-Agent Triage:
+                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
+                      OmniBid said:
                     </span>
                     <div className="flex items-center gap-2 mt-1">
                       <span className={`text-base font-black px-3 py-1 rounded-xl border ${
@@ -470,7 +475,7 @@ export default function EvalsClient({ initialSummary, initialCases }: { initialS
                       </span>
                       {activeModalCase.latencyMs > 0 && (
                         <span className="text-slate-400 dark:text-slate-500">
-                          ({(activeModalCase.latencyMs / 1000).toFixed(1)}s latency)
+                          (took {(activeModalCase.latencyMs / 1000).toFixed(1)}s)
                         </span>
                       )}
                     </div>
@@ -479,7 +484,7 @@ export default function EvalsClient({ initialSummary, initialCases }: { initialS
 
                 {/* AI Rationale */}
                 <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 space-y-2">
-                  <span className="text-[11px] font-bold text-amber-700 dark:text-warning uppercase tracking-wider flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-amber-700 dark:text-warning uppercase tracking-wider flex items-center gap-1.5">
                     <span></span> Why OmniBid said this:
                   </span>
                   <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
@@ -490,12 +495,12 @@ export default function EvalsClient({ initialSummary, initialCases }: { initialS
                 {/* Skills Chips */}
                 {activeModalCase.skills && activeModalCase.skills.length > 0 && (
                   <div className="space-y-1.5">
-                    <span className="text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider block text-[10px]">
-                      Required Skills & Stack:
+                    <span className="text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider block text-xs">
+                      Skills needed:
                     </span>
                     <div className="flex flex-wrap gap-1.5">
                       {activeModalCase.skills.map((skill, i) => (
-                        <span key={i} className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-[11px] font-medium">
+                        <span key={i} className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium">
                           {skill}
                         </span>
                       ))}
@@ -506,28 +511,28 @@ export default function EvalsClient({ initialSummary, initialCases }: { initialS
                 {/* Opportunity Economics & Client Profile */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 dark:bg-slate-950/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-800/80">
                   <div>
-                    <span className="text-slate-500 dark:text-slate-400 block text-[10px] uppercase font-semibold">Stated Budget</span>
+                    <span className="text-slate-500 dark:text-slate-400 block text-xs uppercase font-semibold">Budget in the job</span>
                     <span className="text-sm font-bold text-slate-900 dark:text-white">
-                      {activeModalCase.budget ? `$${activeModalCase.budget.toLocaleString()}` : (activeModalCase.hourlyMin ? `$${activeModalCase.hourlyMin}-${activeModalCase.hourlyMax}/hr` : 'Unspecified')}
+                      {activeModalCase.budget ? `$${activeModalCase.budget.toLocaleString()}` : (activeModalCase.hourlyMin ? `$${activeModalCase.hourlyMin}-${activeModalCase.hourlyMax}/hr` : 'Not stated')}
                     </span>
                   </div>
 
                   <div>
-                    <span className="text-slate-500 dark:text-slate-400 block text-[10px] uppercase font-semibold">Client Total Spend</span>
+                    <span className="text-slate-500 dark:text-slate-400 block text-xs uppercase font-semibold">Client Total Spend</span>
                     <span className="text-sm font-bold text-slate-900 dark:text-white">
                       {activeModalCase.client?.totalSpend !== undefined ? `$${activeModalCase.client.totalSpend.toLocaleString()}` : 'No history'}
                     </span>
                   </div>
 
                   <div>
-                    <span className="text-slate-500 dark:text-slate-400 block text-[10px] uppercase font-semibold">Client Hires</span>
+                    <span className="text-slate-500 dark:text-slate-400 block text-xs uppercase font-semibold">Client Hires</span>
                     <span className="text-sm font-bold text-slate-900 dark:text-white">
                       {activeModalCase.client?.hires !== undefined ? `${activeModalCase.client.hires} hires` : '0 hires'}
                     </span>
                   </div>
 
                   <div>
-                    <span className="text-slate-500 dark:text-slate-400 block text-[10px] uppercase font-semibold">Feedback Score</span>
+                    <span className="text-slate-500 dark:text-slate-400 block text-xs uppercase font-semibold">Client rating</span>
                     <span className="text-sm font-bold text-warning">
                       {activeModalCase.client?.feedbackScore !== undefined ? `★ ${activeModalCase.client.feedbackScore.toFixed(1)} / 5.0` : 'No reviews'}
                     </span>
@@ -536,8 +541,8 @@ export default function EvalsClient({ initialSummary, initialCases }: { initialS
 
                 {/* Raw Job Description */}
                 <div className="space-y-1.5">
-                  <span className="text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider block text-[10px]">
-                    Raw Job Posting Text:
+                  <span className="text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider block text-xs">
+                    Job post text:
                   </span>
                   <div className="bg-slate-50 dark:bg-slate-950 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 leading-relaxed font-mono whitespace-pre-wrap max-h-48 overflow-y-auto">
                     {activeModalCase.description}
@@ -546,13 +551,13 @@ export default function EvalsClient({ initialSummary, initialCases }: { initialS
 
                 {/* Pre-Computed Offline Evaluation Result */}
                 <div className="space-y-1.5 pt-2">
-                  <span className="text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider block text-[10px]">
-                    Offline Evaluation Result:
+                  <span className="text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider block text-xs">
+                    Test result:
                   </span>
                   <div className="bg-slate-900 dark:bg-slate-950 p-4 rounded-2xl border border-slate-700 dark:border-slate-800 flex flex-col gap-3">
                     <div className="flex gap-4 items-center">
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] text-slate-400 uppercase font-semibold">Decision:</span>
+                        <span className="text-xs text-slate-400 uppercase font-semibold">Decision:</span>
                         <span className={`px-2 py-0.5 rounded text-xs font-bold ${
                           activeModalCase.actualRecommendation === 'APPLY' ? 'bg-green-500/20 text-green-400' :
                           activeModalCase.actualRecommendation === 'SKIP' ? 'bg-rose-500/20 text-rose-400' :
@@ -562,14 +567,14 @@ export default function EvalsClient({ initialSummary, initialCases }: { initialS
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] text-slate-400 uppercase font-semibold">Confidence:</span>
+                        <span className="text-xs text-slate-400 uppercase font-semibold">Confidence:</span>
                         <span className="text-xs font-bold text-white">
                           {(activeModalCase.confidence * 100).toFixed(0)}%
                         </span>
                       </div>
                     </div>
                     <div>
-                      <span className="text-[10px] text-slate-400 uppercase font-semibold block mb-1">Why:</span>
+                      <span className="text-xs text-slate-400 uppercase font-semibold block mb-1">Why:</span>
                       <p className="text-sm text-slate-300">
                         {activeModalCase.reason}
                       </p>
@@ -580,8 +585,8 @@ export default function EvalsClient({ initialSummary, initialCases }: { initialS
 
               {/* Modal Actions */}
               <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Clicking below will run live 4-pillar analysis & proposal generation.
+                <span className="text-xs text-slate-500 dark:text-slate-400">
+                  Below opens this job in the checker.
                 </span>
                 <div className="flex items-center gap-3 w-full sm:w-auto">
                   <button

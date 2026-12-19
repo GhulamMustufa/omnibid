@@ -71,7 +71,7 @@ export default function DiscoveryPage({ data }: { data: DiscoveryPageData }) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="min-h-screen pb-20 sm:pb-0 bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -240,6 +240,9 @@ export default function DiscoveryPage({ data }: { data: DiscoveryPageData }) {
       </main>
 
       <LandingFooter />
+      <div className="fixed bottom-0 inset-x-0 z-40 sm:hidden bg-white/95 dark:bg-slate-950/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 p-3 pb-[env(safe-area-inset-bottom)]">
+        <Link href="/sign-in" className="flex items-center justify-center min-h-[48px] rounded-xl bg-warning text-slate-950 font-black text-sm">Sign in — 5 free checks a day</Link>
+      </div>
     </div>
   );
 }

@@ -24,7 +24,7 @@ export default function FreelanceJobCheckerPage() {
         eyebrow: "Freelance job checker",
         title: "Should you apply to this freelance job?",
         intro:
-          "Every application costs time, connects, or both. OmniBid reads the job post against your skills and rates, then gives one clear answer — Apply, Maybe, or Skip — with the reasons in plain words.",
+          "Every application costs time, connects (the credits you spend to apply on Upwork), or both. OmniBid reads the job post against your skills and rates, then gives one clear answer — Apply, Maybe, or Skip — with the reasons in plain words.",
         checklistTitle: "What a good check looks at",
         checklist: [
           {

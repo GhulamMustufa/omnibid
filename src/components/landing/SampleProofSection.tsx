@@ -17,7 +17,7 @@ const examples = [
     verdict: 'SKIP',
     classes: 'bg-danger/10 text-danger border-danger/30',
     job: '“Easy job, pay outside the platform”',
-    why: 'Classic scam signs. Do not waste your time or connects.',
+    why: 'Classic scam signs. Do not waste your time or connects (the credits you spend to apply on Upwork).',
   },
 ];
 
