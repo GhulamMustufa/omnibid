@@ -143,10 +143,10 @@ export class AgentExecutor {
   private readonly defaultTimeoutMs: number;
 
   constructor(
-    private defaultConfig: AIProviderConfig = { provider: 'openai', model: 'gpt-4o-mini' },
+    private defaultConfig: AIProviderConfig = { provider: 'google', model: 'gemini-3.5-flash-lite' },
     timeoutMs?: number
   ) {
-    this.defaultTimeoutMs = timeoutMs || parseInt(process.env.AI_TIMEOUT_MS || '25000', 10);
+    this.defaultTimeoutMs = timeoutMs || parseInt(process.env.AI_TIMEOUT_MS || '15000', 10);
   }
 
   setOpportunityContext(id: string) {
@@ -199,7 +199,7 @@ export class AgentExecutor {
 
     for (let configIndex = 0; configIndex < configsToTry.length; configIndex++) {
       activeConfig = configsToTry[configIndex];
-      const maxAttemptsPerConfig = 2; // Try up to twice per config before fallback
+      const maxAttemptsPerConfig = 1; // One try, then next provider — retrying same provider is slow
 
       for (let attempt = 0; attempt < maxAttemptsPerConfig; attempt++) {
         const controller = new AbortController();
@@ -253,9 +253,8 @@ export class AgentExecutor {
     const normalizedUsage = normalizeUsage(usage);
     const estimatedCost = calculateCost(activeConfig.model, normalizedUsage.promptTokens, normalizedUsage.completionTokens);
 
-    // Resilient, awaited telemetry logging
-    try {
-      await prisma.agentRun.create({
+    // Fire-and-forget telemetry: never make the user wait for a log row.
+    prisma.agentRun.create({
         data: {
           opportunityId,
           agentName,
@@ -272,10 +271,9 @@ export class AgentExecutor {
           outputPayload: result ? JSON.stringify(options.telemetryOutput ? options.telemetryOutput(result) : result) : null,
           error: !result ? errorStr : null
         }
-      });
-    } catch (telemetryErr) {
-      console.error(`[AgentExecutor] Failed to record telemetry run for ${agentName}:`, telemetryErr);
-    }
+      }).catch((telemetryErr: unknown) =>
+        console.error(`[AgentExecutor] Failed to record telemetry run for ${agentName}:`, telemetryErr)
+      );
 
     if (!result) {
       // Detail for server logs/telemetry only — users get the plain message.

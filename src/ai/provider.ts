@@ -1,10 +1,10 @@
 import { deepseek } from '@ai-sdk/deepseek';
 import { google } from '@ai-sdk/google';
-import { openai } from '@ai-sdk/openai';
+import { openai, createOpenAI } from '@ai-sdk/openai';
 import { generateObject, generateText, LanguageModel } from 'ai';
 import { z } from 'zod';
 
-export type AIProviderName = 'deepseek' | 'openai' | 'google';
+export type AIProviderName = 'deepseek' | 'openai' | 'google' | 'groq' | 'cloudflare';
 
 export interface AIProviderConfig {
   provider: AIProviderName;
@@ -16,6 +16,8 @@ export const PROVIDER_API_KEY_ENV: Record<AIProviderName, string> = {
   openai: 'OPENAI_API_KEY',
   deepseek: 'DEEPSEEK_API_KEY',
   google: 'GOOGLE_GENERATIVE_AI_API_KEY',
+  groq: 'GROQ_API_KEY',
+  cloudflare: 'CLOUDFLARE_API_TOKEN',
 };
 
 export function isProviderConfigured(
@@ -23,7 +25,10 @@ export function isProviderConfigured(
   env: Record<string, string | undefined> = process.env
 ): boolean {
   const value = env[PROVIDER_API_KEY_ENV[provider]];
-  return typeof value === 'string' && value.trim().length > 0;
+  if (!(typeof value === 'string' && value.trim().length > 0)) return false;
+  // Cloudflare also needs the account id for its endpoint.
+  if (provider === 'cloudflare') return Boolean(env.CLOUDFLARE_ACCOUNT_ID?.trim());
+  return true;
 }
 
 /** Drop configs whose API key is missing — they must never be attempted. */
@@ -43,6 +48,15 @@ export class AIProvider {
         return openai(config.model);
       case 'google':
         return google(config.model);
+      case 'groq':
+        // Free tier, OpenAI-compatible. Key added by Ghulam in Vercel.
+        return createOpenAI({ baseURL: 'https://api.groq.com/openai/v1', apiKey: process.env.GROQ_API_KEY })(config.model);
+      case 'cloudflare':
+        // Workers AI free neurons, OpenAI-compatible endpoint.
+        return createOpenAI({
+          baseURL: `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/ai/v1`,
+          apiKey: process.env.CLOUDFLARE_API_TOKEN,
+        })(config.model);
       default:
         throw new Error(`Unsupported AI Provider: ${config.provider}`);
     }
@@ -65,7 +79,12 @@ export class AIProvider {
       abortSignal,
       // Low-token cap (Ghulam: cheap models only). Structured results are
       // small; 2048 is ample headroom without paying for runaway output.
-      maxOutputTokens: 2048,
+      maxOutputTokens: 1024,
+      // Thinking minimal on Gemini: structured extraction does not need it,
+      // and thinking tokens are the slow part.
+      ...(config.provider === 'google'
+        ? { providerOptions: { google: { thinkingConfig: { thinkingLevel: 'minimal' } } } }
+        : {}),
     });
     
     return { result: object, usage };
