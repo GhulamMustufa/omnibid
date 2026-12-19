@@ -63,7 +63,7 @@ test('evals: show 6 + See more, honest timing copy', () => {
 import { existsSync } from 'node:fs';
 test('discovery sticky mobile CTA + sign-in branding + dead assets gone', () => {
   const disc = read('src/components/landing/DiscoveryPage.tsx');
-  assert.match(disc, /fixed bottom-0.*sm:hidden|sm:hidden.*fixed bottom-0/s);
+  assert.match(disc, /fixed bottom-0[\s\S]*sm:hidden|sm:hidden[\s\S]*fixed bottom-0/);
   const signin = read('src/app/sign-in/[[...sign-in]]/page.tsx');
   assert.match(signin, /OmniBid/);
   assert.match(signin, /5 free checks a day/);
