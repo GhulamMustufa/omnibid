@@ -472,7 +472,7 @@ export default function ManualJobAnalyzer() {
           {profileLoaded && !isSignedIn && (
             <div className="text-xs font-semibold text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/30 px-3 py-2 rounded-xl border border-amber-200 dark:border-amber-800 mt-3">
               You are not signed in, so this page shows a <strong>sample result</strong> — not a check of your job.{' '}
-              <Link href="/sign-in" className="underline">Sign in for a real check</Link>
+              <Link href="/sign-in" className="underline font-bold">Sign in — 5 free checks a day</Link>
             </div>
           )}
           {profileLoaded && isSignedIn && (!profile || profile.isDefault) && (
@@ -537,10 +537,10 @@ export default function ManualJobAnalyzer() {
           </div>
         )}
 
-        {/* Sample jobs — below the paste box */}
-        <div className="order-4 space-y-2">
+        {/* Sample jobs — above the paste box for guests, below for signed-in */}
+        <div className={`${isSignedIn ? 'order-4' : 'order-2'} space-y-2`}>
           <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-2">
-            <span>Or try a sample job:</span>
+            <span>{isSignedIn ? 'Or try a sample job:' : 'Try a sample job first — no sign-in needed:'}</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {PRESETS.map((p, idx) => (
@@ -735,7 +735,7 @@ export default function ManualJobAnalyzer() {
                 ) : (
                   <>
                     <span></span>
-                    <span>{isSignedIn ? 'Check this job (about 10–30 seconds)' : 'See sample (sign in for your job)'}</span>
+                    <span>{isSignedIn ? 'Check this job (about 10–30 seconds)' : 'See a sample result'}</span>
                   </>
                 )}
               </button>
