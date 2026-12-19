@@ -159,6 +159,25 @@ export default function ManualJobAnalyzer() {
 
   // Paywall state
   const { isSignedIn } = useAuth();
+  // Free checks left today (5 a day, resets midnight UTC). Null = not loaded.
+  const [freeLeft, setFreeLeft] = useState<number | null>(null);
+  const [freeLabel, setFreeLabel] = useState<string | null>(null);
+  const analyzingRef = useRef(false);
+
+  const applyFreeChecks = useCallback((data: any) => {
+    if (data?.freeChecks) {
+      setFreeLeft(data.freeChecks.remaining);
+      setFreeLabel(data.freeChecksLabel || null);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isSignedIn) return;
+    fetch('/api/opportunities/analyze')
+      .then((res) => res.json())
+      .then(applyFreeChecks)
+      .catch(() => {});
+  }, [isSignedIn, applyFreeChecks]);
 
   const fetchProfile = useCallback(async () => {
     try {
@@ -257,14 +276,15 @@ export default function ManualJobAnalyzer() {
           })
             .then((res) => res.json())
             .then((data) => {
+              applyFreeChecks(data);
               if (!data.success) {
-                throw new Error('Check failed. Please try again in a minute.');
+                throw new Error(data.error || 'Check failed. Please try again in a minute.');
               }
               setResult(data);
               setActiveTab('decision');
             })
-            .catch(() => {
-              setError('Check failed. Please try again in a minute.');
+            .catch((err) => {
+              setError(err?.message || 'Check failed. Please try again in a minute.');
             })
             .finally(() => {
               setIsAnalyzing(false);
@@ -275,6 +295,7 @@ export default function ManualJobAnalyzer() {
       // ignore
     }
   }, [
+    applyFreeChecks,
     budget,
     clientLocation,
     clientRating,
@@ -341,6 +362,7 @@ export default function ManualJobAnalyzer() {
   }
 
   async function executeTriage(customPayload?: any, profileOverride?: any) {
+    if (analyzingRef.current) return; // double-tap
     const targetDesc = customPayload?.description ?? description;
     if (!targetDesc || !targetDesc.trim()) {
       setError('Please paste a job description.');
@@ -353,16 +375,17 @@ export default function ManualJobAnalyzer() {
       return;
     }
 
+    analyzingRef.current = true;
     setIsAnalyzing(true);
     setError(null);
     setResult(null);
     setCopied(false);
 
     if (!isSignedIn) {
-      setIsAnalyzing(true);
       setTimeout(() => {
         setResult(DEMO_RESULT);
         setActiveTab('decision');
+        analyzingRef.current = false;
         setIsAnalyzing(false);
       }, 1500);
       return;
@@ -390,15 +413,17 @@ export default function ManualJobAnalyzer() {
       });
 
       const data = await res.json();
+      applyFreeChecks(data);
       if (!res.ok || !data.success) {
-        throw new Error('Check failed. Please try again in a minute.');
+        throw new Error(data.error || 'Check failed. Please try again in a minute.');
       }
 
       setResult({ ...data, usedSampleProfile: needsSetup && setupSkipped && !profileOverride });
       setActiveTab('decision');
-    } catch {
-      setError('Check failed. Please try again in a minute.');
+    } catch (err: any) {
+      setError(err?.message || 'Check failed. Please try again in a minute.');
     } finally {
+      analyzingRef.current = false;
       setIsAnalyzing(false);
     }
   }
@@ -672,9 +697,22 @@ export default function ManualJobAnalyzer() {
                   {description.trim() && <> <Link href="/sign-in" className="underline font-bold">Sign in to check THIS job</Link></>}
                 </p>
               )}
+              {isSignedIn && freeLabel && (
+                <p className="text-center text-xs font-semibold text-slate-600 dark:text-slate-300" aria-live="polite">
+                  {freeLabel}
+                  {freeLeft === 0 && (
+                    <>
+                      {' — come back tomorrow, or '}
+                      <a href="mailto:ghulammustafa.mf@gmail.com?subject=OmniBid%20waitlist%3A%20more%20checks" className="underline font-bold">
+                        join the waitlist for more checks
+                      </a>
+                    </>
+                  )}
+                </p>
+              )}
               <button
                 type="submit"
-                disabled={isAnalyzing}
+                disabled={isAnalyzing || (isSignedIn && freeLeft === 0)}
                 className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-extrabold text-sm disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
               >
                 {isAnalyzing ? (

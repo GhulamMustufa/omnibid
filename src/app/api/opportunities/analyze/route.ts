@@ -6,6 +6,37 @@ import { Platform, NormalizedOpportunity, FreelancerProfile } from '@/domain/mod
 import { checkRateLimit } from '@/lib/rateLimit';
 import { resolveSkills } from '@/lib/profile';
 import { parseJobBudget } from '@/lib/jobBudget';
+import { prisma } from '@/lib/prisma';
+import {
+  startOfUtcDay,
+  freeChecksState,
+  freeChecksLabel,
+  limitReachedMessage,
+  tryStartCheck,
+  finishCheck,
+  WAITLIST_HREF,
+} from '@/lib/freeLimit';
+
+/** Finished checks today (UTC). Failed checks never count. */
+async function usedFreeChecksToday(userId: string): Promise<number> {
+  return prisma.opportunity.count({
+    where: { userId, status: 'DECIDED', createdAt: { gte: startOfUtcDay() } },
+  });
+}
+
+/** How many free checks are left today — for the counter in the UI. */
+export async function GET() {
+  const { userId } = await getAuthUser();
+  if (!userId) {
+    return NextResponse.json({ success: false, error: 'Sign in for a real check.' }, { status: 401 });
+  }
+  const freeChecks = freeChecksState(await usedFreeChecksToday(userId));
+  return NextResponse.json({
+    success: true,
+    freeChecks,
+    freeChecksLabel: freeChecksLabel(freeChecks.remaining),
+  });
+}
 
 const requestSchema = z.object({
   title: z.string().max(300, 'Title cannot exceed 300 characters').optional(),
@@ -43,6 +74,7 @@ const requestSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  let guardUserId: string | null = null;
   try {
     // 1. Authentication check
     const { userId } = await getAuthUser();
@@ -98,6 +130,36 @@ export async function POST(req: NextRequest) {
     }
 
     const data = parsed.data;
+
+    // 3b. Free plan: 5 finished checks a day (resets midnight UTC).
+    const usedToday = await usedFreeChecksToday(userId);
+    const before = freeChecksState(usedToday);
+    if (before.limitReached) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: limitReachedMessage(),
+          freeChecks: before,
+          freeChecksLabel: freeChecksLabel(0),
+          waitlistHref: WAITLIST_HREF,
+        },
+        { status: 429 }
+      );
+    }
+
+    // Double-tap guard: one running check per user.
+    if (!tryStartCheck(userId)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Your last check is still running. Please wait for it to finish.',
+          freeChecks: before,
+          freeChecksLabel: freeChecksLabel(before.remaining),
+        },
+        { status: 409 }
+      );
+    }
+    guardUserId = userId;
 
     // 4. Derive title if only description is provided
     let title = data.title?.trim();
@@ -200,6 +262,9 @@ export async function POST(req: NextRequest) {
       negativeEvidence: parsedNegative,
       proposal: result?.proposal,
       opportunity: result,
+      // This finished check counts; show what is left today.
+      freeChecks: freeChecksState(usedToday + 1),
+      freeChecksLabel: freeChecksLabel(freeChecksState(usedToday + 1).remaining),
     }, {
       headers: {
         'X-RateLimit-Limit': String(rateLimit.limit),
@@ -218,5 +283,7 @@ export async function POST(req: NextRequest) {
       },
       { status: 500 }
     );
+  } finally {
+    if (guardUserId) finishCheck(guardUserId);
   }
 }

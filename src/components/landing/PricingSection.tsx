@@ -7,7 +7,7 @@ const plans = [
     note: 'Available now',
     features: [
       'See a sample result, no account',
-      'Sign in for real checks against your skills',
+      '5 free checks a day when you sign in',
       'Apply / Maybe / Skip with reasons',
       'Proposal draft after a real check',
     ],
