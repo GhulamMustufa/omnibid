@@ -28,11 +28,12 @@ export interface FreeChecksState {
   resetsAt: string;
 }
 
-export function freeChecksState(usedToday: number, now: Date = new Date()): FreeChecksState {
+export function freeChecksState(usedToday: number, now: Date = new Date(), limit: number = FREE_DAILY_LIMIT): FreeChecksState {
   const used = Math.max(0, Math.floor(usedToday) || 0);
-  const remaining = Math.max(0, FREE_DAILY_LIMIT - used);
+  const safeLimit = Math.max(1, Math.floor(limit) || FREE_DAILY_LIMIT);
+  const remaining = Math.max(0, safeLimit - used);
   return {
-    limit: FREE_DAILY_LIMIT,
+    limit: safeLimit,
     used,
     remaining,
     limitReached: remaining === 0,
@@ -47,8 +48,8 @@ export function freeChecksLabel(remaining: number): string {
   return `${remaining} free checks left today`;
 }
 
-export function limitReachedMessage(): string {
-  return `You have used your ${FREE_DAILY_LIMIT} free checks for today. Come back tomorrow for ${FREE_DAILY_LIMIT} more, or join the waitlist for more checks.`;
+export function limitReachedMessage(limit: number = FREE_DAILY_LIMIT): string {
+  return `You have used your ${limit} free checks for today. Come back tomorrow for ${limit} more, or join the waitlist for more checks.`;
 }
 
 /** Only a finished check (DECIDED) uses up a free check. */

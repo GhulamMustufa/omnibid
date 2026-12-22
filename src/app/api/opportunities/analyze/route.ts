@@ -7,6 +7,8 @@ import { checkRateLimit } from '@/lib/rateLimit';
 import { resolveSkills } from '@/lib/profile';
 import { parseJobBudget } from '@/lib/jobBudget';
 import { prisma } from '@/lib/prisma';
+import { getUserLimitInfo } from '@/lib/appSettings';
+import { BLOCKED_MESSAGE } from '@/lib/admin';
 import {
   startOfUtcDay,
   freeChecksState,
@@ -30,7 +32,8 @@ export async function GET() {
   if (!userId) {
     return NextResponse.json({ success: false, error: 'Sign in for a real check.' }, { status: 401 });
   }
-  const freeChecks = freeChecksState(await usedFreeChecksToday(userId));
+  const { limit } = await getUserLimitInfo(userId);
+  const freeChecks = freeChecksState(await usedFreeChecksToday(userId), new Date(), limit);
   return NextResponse.json({
     success: true,
     freeChecks,
@@ -131,14 +134,19 @@ export async function POST(req: NextRequest) {
 
     const data = parsed.data;
 
-    // 3b. Free plan: 5 finished checks a day (resets midnight UTC).
+    // 3b. Free plan: finished checks a day (resets midnight UTC).
+    // Limit comes from admin setting (default 5) plus any bonus today.
+    const { limit, blocked } = await getUserLimitInfo(userId);
+    if (blocked) {
+      return NextResponse.json({ success: false, error: BLOCKED_MESSAGE }, { status: 403 });
+    }
     const usedToday = await usedFreeChecksToday(userId);
-    const before = freeChecksState(usedToday);
+    const before = freeChecksState(usedToday, new Date(), limit);
     if (before.limitReached) {
       return NextResponse.json(
         {
           success: false,
-          error: limitReachedMessage(),
+          error: limitReachedMessage(limit),
           freeChecks: before,
           freeChecksLabel: freeChecksLabel(0),
           waitlistHref: WAITLIST_HREF,
@@ -263,8 +271,8 @@ export async function POST(req: NextRequest) {
       proposal: result?.proposal,
       opportunity: result,
       // This finished check counts; show what is left today.
-      freeChecks: freeChecksState(usedToday + 1),
-      freeChecksLabel: freeChecksLabel(freeChecksState(usedToday + 1).remaining),
+      freeChecks: freeChecksState(usedToday + 1, new Date(), limit),
+      freeChecksLabel: freeChecksLabel(freeChecksState(usedToday + 1, new Date(), limit).remaining),
     }, {
       headers: {
         'X-RateLimit-Limit': String(rateLimit.limit),

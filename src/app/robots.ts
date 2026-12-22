@@ -1,6 +1,6 @@
 import { MetadataRoute } from 'next';
 
-const PRIVATE = ['/dashboard', '/history', '/profile', '/traces', '/sign-in', '/sign-up', '/success', '/api/'];
+const PRIVATE = ['/dashboard', '/history', '/profile', '/traces', '/sign-in', '/sign-up', '/success', '/admin', '/api/'];
 // AI tools may read public pages so they describe OmniBid correctly.
 // Private/app pages stay blocked for every crawler, AI included.
 const AI_CRAWLERS = ['GPTBot', 'ChatGPT-User', 'ClaudeBot', 'PerplexityBot', 'Google-Extended', 'Bingbot'];
