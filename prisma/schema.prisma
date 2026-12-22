@@ -342,3 +342,21 @@ model UserFeedback {
   updatedAt           DateTime    @updatedAt
 }
 
+
+// ----------------------------------------------------------------------------
+// ADMIN: small settings + per-user admin state (bonus checks, block)
+// ----------------------------------------------------------------------------
+
+model AppSetting {
+  key       String   @id // e.g. "freeDailyLimit", "paymentOn"
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model UserAdminState {
+  userId      String   @id // Clerk user id
+  bonusChecks Int      @default(0) // extra checks for bonusDate only
+  bonusDate   String?  // UTC day "YYYY-MM-DD" the bonus was given
+  blocked     Boolean  @default(false)
+  updatedAt   DateTime @updatedAt
+}
