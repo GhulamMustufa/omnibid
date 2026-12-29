@@ -12,7 +12,7 @@ import {
   StructuredEvidenceItem
 } from '../../domain/models';
 import { TaskType } from '../../ai/router';
-import { dedupeUnknowns, dedupeAcrossSections, scrubPayClaims } from '../../lib/resultText';
+import { dedupeUnknowns, dedupeAcrossSections, scrubPayClaims, dedupeReasons } from '../../lib/resultText';
 import { claimsBudgetUnstated } from '../../lib/jobBudget';
 import { buildEvidenceTaxonomy } from '../../lib/evidenceTaxonomy';
 
@@ -321,8 +321,8 @@ export class DecisionEngine {
       confidence: finalConfidence,
       summary: finalSummary,
       reason: result.reason,
-      reasons: scrubPayClaims(result.reasons || [result.reason], economicAnalysis),
-      positiveEvidence: result.positiveEvidence || fitAnalysis.positiveMatches,
+      reasons: dedupeReasons(scrubPayClaims(result.reasons || [result.reason], economicAnalysis)),
+      positiveEvidence: dedupeReasons(result.positiveEvidence || fitAnalysis.positiveMatches),
       negativeEvidence: result.negativeEvidence || fitAnalysis.missingRequirements,
       risks: dedupeAcrossSections({
         unknowns: allUnknowns,

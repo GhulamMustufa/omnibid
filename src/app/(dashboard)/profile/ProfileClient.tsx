@@ -10,18 +10,16 @@ export default function ProfileClient({ initialProfile, isFallback }: { initialP
   const [saving, setSaving] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
   
-  const [isEdited, setIsEdited] = useState(false);
-  
   const [formData, setFormData] = useState({
     id: isFallback ? '' : (initialProfile?.id || ''),
-    name: initialProfile?.name || '',
-    headline: initialProfile?.headline || '',
-    bio: initialProfile?.bio || '',
-    experienceYears: initialProfile?.experienceYears?.toString() || '5',
-    targetHourlyRate: initialProfile?.targetHourlyRate?.toString() || '',
-    minProjectBudget: initialProfile?.minProjectBudget?.toString() || '',
-    primarySkills: Array.isArray(initialProfile?.primarySkills) ? initialProfile.primarySkills.join(', ') : (initialProfile?.primarySkills || ''),
-    excludedTechnologies: Array.isArray(initialProfile?.excludedTechnologies) ? initialProfile.excludedTechnologies.join(', ') : (initialProfile?.excludedTechnologies || ''),
+    name: isFallback ? '' : (initialProfile?.name || ''),
+    headline: isFallback ? '' : (initialProfile?.headline || ''),
+    bio: isFallback ? '' : (initialProfile?.bio || ''),
+    experienceYears: isFallback ? '' : (initialProfile?.experienceYears?.toString() || ''),
+    targetHourlyRate: isFallback ? '' : (initialProfile?.targetHourlyRate?.toString() || ''),
+    minProjectBudget: isFallback ? '' : (initialProfile?.minProjectBudget?.toString() || ''),
+    primarySkills: isFallback ? '' : (Array.isArray(initialProfile?.primarySkills) ? initialProfile.primarySkills.join(', ') : (initialProfile?.primarySkills || '')),
+    excludedTechnologies: isFallback ? '' : (Array.isArray(initialProfile?.excludedTechnologies) ? initialProfile.excludedTechnologies.join(', ') : (initialProfile?.excludedTechnologies || '')),
   });
 
 
@@ -63,7 +61,6 @@ export default function ProfileClient({ initialProfile, isFallback }: { initialP
   }
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
-    setIsEdited(true);
     setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
   }
 
@@ -91,13 +88,13 @@ export default function ProfileClient({ initialProfile, isFallback }: { initialP
           </p>
         </div>
 
-        {isFallback && !isEdited && (
+        {isFallback && (
           <div className="bg-amber-100 dark:bg-amber-900/30 border border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200 p-4 rounded-xl flex items-start gap-3">
             <span className="text-xl">⚠️</span>
             <div>
-              <h3 className="font-bold text-sm">This is a sample profile, not yours yet.</h3>
+              <h3 className="font-bold text-sm">Start your profile — the fields are empty.</h3>
               <p className="text-xs mt-1 opacity-90">
-                Change the fields to your real skills and pay, then click <b>Save my answers</b>. Checks will then match you.
+                No sample profile is saved as yours. Add your real skills and pay, then click <b>Save my answers</b>.
               </p>
             </div>
           </div>
@@ -179,7 +176,6 @@ export default function ProfileClient({ initialProfile, isFallback }: { initialP
                   type="text" name="name" value={formData.name} onChange={handleChange}
                   className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-base sm:text-sm focus:ring-2 focus:ring-warning/50 outline-none transition-all"
                   placeholder="e.g. Jane Doe"
-                  required
                 />
               </div>
               <div className="space-y-2">

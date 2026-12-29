@@ -4,6 +4,8 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import Logo from '@/components/Logo';
 import { usePathname } from "next/navigation";
+import { Show, SignInButton, UserButton } from '@clerk/nextjs';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 export default function LandingNav() {
   const pathname = usePathname();
@@ -69,7 +71,12 @@ export default function LandingNav() {
             })}
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <ThemeToggle />
+            <Show when="signed-in"><UserButton /></Show>
+            <Show when="signed-out">
+              <SignInButton mode="modal"><button className="hidden sm:inline-flex min-h-[44px] items-center px-3 text-sm font-semibold text-slate-700 dark:text-slate-200">Sign in</button></SignInButton>
+            </Show>
             <Link href="/analyzer" className="btn-main hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 font-bold text-sm rounded-lg transition-all duration-150">
               Try OmniBid
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -108,6 +115,7 @@ export default function LandingNav() {
                 </Link>
               );
             })}
+            <Show when="signed-out"><div className="px-4 pt-2"><SignInButton mode="modal"><button className="flex min-h-[44px] w-full items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 font-semibold" onClick={() => setMenuOpen(false)}>Sign in</button></SignInButton></div></Show>
             <div className="pt-2 px-4">
               <Link href="/analyzer" className="btn-main flex items-center justify-center gap-2 w-full px-4 py-2.5 font-bold text-sm rounded-lg transition-all" onClick={() => setMenuOpen(false)}>
                 Try OmniBid →
