@@ -14,7 +14,7 @@ test('APPLY filter matches stored verdict case and spaces',()=>{
 
 test('expanded My checks proposal has Copy button',()=>{
   const s=read('src/app/(dashboard)/history/HistoryClient.tsx');
-  assert.match(s,/navigator\.clipboard\.writeText\(opp\.proposal\.content\)/);
+  assert.match(s,/navigator\.clipboard\.writeText\(opp\.proposal\?\.content/);
   assert.match(s,/Copy proposal/);
   assert.match(s,/Copied!/);
   assert.match(s,/e\.stopPropagation\(\)/);

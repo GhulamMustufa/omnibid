@@ -221,7 +221,7 @@ export default function HistoryClient({ initialData }: { initialData: Opportunit
                                 onClick={async (e) => {
                                   e.stopPropagation();
                                   try {
-                                    await navigator.clipboard.writeText(opp.proposal.content);
+                                    await navigator.clipboard.writeText(opp.proposal?.content ?? '');
                                     toast.success('Copied!');
                                   } catch {
                                     toast.error('Copy failed — select the text and copy it.');
