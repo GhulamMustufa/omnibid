@@ -139,13 +139,13 @@ export default async function TraceDetailPage({ params }: { params: { id: string
       <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
         <Navigation />
         <div className="p-8 max-w-6xl mx-auto text-center py-20 space-y-3">
-          <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200">Trace Not Found</h2>
+          <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200">Check not found</h2>
           <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-            The requested opportunity trace does not exist, has been archived, or you do not have permission to view it.
+            This check does not exist, or it is not yours to view.
           </p>
           <div className="pt-2">
             <Link href="/history" className="text-sm text-warning hover:underline font-semibold">
-              ← Return to Opportunity History
+              ← Back to My checks
             </Link>
           </div>
         </div>
@@ -158,11 +158,11 @@ export default async function TraceDetailPage({ params }: { params: { id: string
       <Navigation />
       <div className="p-3 sm:p-6 lg:p-8 max-w-6xl mx-auto">
         <div className="mb-6 flex items-center justify-between">
-          <Link href="/" className="text-blue-600 dark:text-blue-400 hover:underline text-sm font-semibold">
-            &larr; Back to Dashboard
+          <Link href="/history" className="text-blue-600 dark:text-blue-400 hover:underline text-sm font-semibold">
+            &larr; Back to My checks
           </Link>
           <Link href="/analyzer" className="text-warning hover:underline text-sm font-semibold">
-             Analyze Another Job →
+             Check another job →
           </Link>
         </div>
 
@@ -170,24 +170,24 @@ export default async function TraceDetailPage({ params }: { params: { id: string
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
           <div>
             <div className="flex items-center flex-wrap gap-3">
-              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">{opportunity.jobPosting?.title || 'Unknown Job'}</h1>
+              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">Check details</h1>
               {opportunity.id === 'demo' && (
                 <span className="px-2.5 py-0.5 bg-blue-500/20 border border-blue-500/50 text-blue-600 dark:text-blue-400 font-bold text-[10px] tracking-wider uppercase rounded-md shadow-sm">
-                  Demo Mode
+                  Sample
                 </span>
               )}
             </div>
-            <p className="text-slate-500 dark:text-slate-400 text-xs font-mono mt-1">Opportunity ID: {opportunity.id}</p>
+            <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">{(opportunity.jobPosting?.title || 'Job check').replace(/\s*\(MANUAL\)/i,'')}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="px-3 py-1 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 rounded-full text-xs font-semibold">{opportunity.status}</span>
+            <span className="px-3 py-1 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 rounded-full text-xs font-semibold">{opportunity.status === 'DECIDED' ? 'Checked' : opportunity.status === 'PROPOSAL_DRAFTED' ? 'Proposal ready' : 'Checked'}</span>
             {opportunity.decision && (
               <span className={`px-3 py-1 rounded-full text-xs font-bold ${
                 opportunity.decision.recommendation === 'APPLY' ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800' :
                 opportunity.decision.recommendation === 'MAYBE' ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800' :
                 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-800'
               }`}>
-                {opportunity.decision.recommendation} ({Math.round((opportunity.decision.confidence || 0) * 100)}% Conf)
+                {opportunity.decision.recommendation === 'APPLY' ? 'Apply' : opportunity.decision.recommendation === 'MAYBE' ? 'Maybe' : 'Skip'} — {Math.round((opportunity.decision.confidence || 0) * 100)}% sure
               </span>
             )}
             {opportunity.decision?.evidenceSufficiency && (
@@ -196,7 +196,7 @@ export default async function TraceDetailPage({ params }: { params: { id: string
                 opportunity.decision.evidenceSufficiency === 'PARTIAL' ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-900' :
                 'bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-900'
               }`}>
-                Evidence: {opportunity.decision.evidenceSufficiency}
+                {opportunity.decision.evidenceSufficiency === 'SUFFICIENT' ? 'Enough proof' : opportunity.decision.evidenceSufficiency === 'PARTIAL' ? 'Some proof missing' : 'Little proof yet'}
               </span>
             )}
           </div>
@@ -208,79 +208,82 @@ export default async function TraceDetailPage({ params }: { params: { id: string
           const { totalTokens, totalCost } = summarizeUsage(opportunity.agentRuns);
           
           return (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 pt-4 mt-4 border-t border-slate-100 dark:border-slate-800 text-xs">
+            <details className="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800"><summary className="cursor-pointer min-h-[44px] flex items-center text-sm font-semibold text-slate-600 dark:text-slate-300">Advanced details</summary><div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 pt-3 text-xs">
               <div>
-                <span className="text-slate-400 dark:text-slate-500 block uppercase font-medium">Policy Engine</span>
+                <span className="text-slate-400 dark:text-slate-500 block uppercase font-medium">Rule version</span>
                 <span className="font-mono font-semibold text-slate-800 dark:text-slate-200 break-words">{opportunity.decision?.policyVersion || 'decision-policy@v1.1'}</span>
               </div>
               <div>
-                <span className="text-slate-400 dark:text-slate-500 block uppercase font-medium">Profile Snapshot</span>
+                <span className="text-slate-400 dark:text-slate-500 block uppercase font-medium">Profile version</span>
                 <span className="font-mono font-semibold text-slate-800 dark:text-slate-200 break-words">
                   {opportunity.profileVersion ? `v${opportunity.profileVersion}` : 'v1.0 (Default)'}
                 </span>
               </div>
               <div>
-                <span className="text-slate-400 dark:text-slate-500 block uppercase font-medium">Total Latency</span>
+                <span className="text-slate-400 dark:text-slate-500 block uppercase font-medium">Time taken</span>
                 <span className="font-mono font-semibold text-slate-800 dark:text-slate-200 break-words">{totalDuration > 0 ? `${(totalDuration / 1000).toFixed(2)}s` : 'Clear-rule check (very fast)'}</span>
               </div>
               <div>
-                <span className="text-slate-400 dark:text-slate-500 block uppercase font-medium">Total Tokens</span>
+                <span className="text-slate-400 dark:text-slate-500 block uppercase font-medium">AI words used</span>
                 <span className="font-mono font-semibold text-slate-800 dark:text-slate-200 break-words">{totalTokens == null ? 'Unknown' : `${totalTokens.toLocaleString()} tokens`}</span>
               </div>
               <div>
-                <span className="text-slate-400 dark:text-slate-500 block uppercase font-medium">Estimated Cost</span>
+                <span className="text-slate-400 dark:text-slate-500 block uppercase font-medium">AI cost</span>
                 <span className="font-mono font-semibold text-success break-words">{totalCost == null ? 'Unknown' : `$${totalCost.toFixed(4)} USD`}</span>
               </div>
-            </div>
+            </div></details>
           );
         })()}
       </div>
 
-      {/* Structured Evidence & 4-Tier Taxonomy Card */}
+      {/* Proof, in easy words: grouped, no scary repeat cards */}
       {opportunity.decision?.evidenceTaxonomyJson && (() => {
         try {
           const items = JSON.parse(opportunity.decision.evidenceTaxonomyJson);
           if (Array.isArray(items) && items.length > 0) {
+            const unknown = items.filter((i:any)=>i.state==='UNKNOWN');
+            const verified = items.filter((i:any)=>i.state==='VERIFIED');
+            const other = items.filter((i:any)=>i.state!=='UNKNOWN' && i.state!=='VERIFIED');
+            const clean=(t:string)=>String(t||'').replace(/Not listed in your profile, so unverified — not a proven gap/i,'Not in your profile yet. Add it if you have it.').replace(/Variable unstated or unverified in job description/i,'The job post does not say this clearly.');
             return (
-              <div className="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 mb-8">
-                <h2 className="text-lg font-bold mb-3 text-slate-900 dark:text-white flex items-center gap-2">
-                  <span>🔬</span> 4-Tier Evidence Taxonomy & Claim Verification
-                </h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {items.map((item: any, idx: number) => {
-                    const badgeColor = 
-                      item.state === 'VERIFIED' ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800' :
-                      item.state === 'INFERRED' ? 'bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800' :
-                      item.state === 'UNKNOWN' ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800' :
-                      'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800';
-
-                    return (
-                      <div key={idx} className={`p-3 rounded-lg border text-xs flex items-start justify-between gap-3 ${badgeColor}`}>
-                        <div>
-                          <div className="font-semibold">{item.claim}</div>
-                          {item.notes && <div className="text-[11px] opacity-80 mt-1">{item.notes}</div>}
-                          {item.source && <div className="text-[10px] opacity-70 mt-0.5">Source: {item.source}</div>}
-                        </div>
-                        <span className="font-mono font-bold uppercase tracking-wider text-[10px] shrink-0 px-1.5 py-0.5 rounded bg-white/60 dark:bg-slate-900/60">
-                          {item.state}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
+              <div className="bg-white dark:bg-slate-900 p-4 sm:p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 mb-8 space-y-4">
+                <h2 className="text-lg font-bold text-slate-900 dark:text-white">Why this answer?</h2>
+                {verified.length>0 && (
+                  <div className="p-4 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40">
+                    <h3 className="font-bold text-sm text-emerald-800 dark:text-emerald-200 mb-2">What matches your profile</h3>
+                    <ul className="list-disc pl-5 space-y-1.5 text-sm text-emerald-900 dark:text-emerald-100">
+                      {verified.map((item:any,idx:number)=><li key={idx}>{item.claim}</li>)}
+                    </ul>
+                  </div>
+                )}
+                {unknown.length>0 && (
+                  <div className="p-4 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40">
+                    <h3 className="font-bold text-sm text-amber-800 dark:text-amber-200 mb-1">What we could not prove yet</h3>
+                    <p className="text-xs text-amber-700 dark:text-amber-300 mb-2">Not in your profile yet, or the job post does not say it. This does not mean you cannot do it.</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {unknown.map((item:any,idx:number)=><span key={idx} className="px-2.5 py-1 rounded-full bg-white/70 dark:bg-slate-900/60 border border-amber-200 dark:border-amber-800 text-xs font-semibold text-amber-900 dark:text-amber-100">{item.claim}</span>)}
+                    </div>
+                  </div>
+                )}
+                {other.length>0 && (
+                  <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+                    <h3 className="font-bold text-sm mb-2">Other notes</h3>
+                    <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-700 dark:text-slate-300">
+                      {other.map((item:any,idx:number)=><li key={idx}>{item.claim}{item.notes?` — ${clean(item.notes)}`:''}</li>)}
+                    </ul>
+                  </div>
+                )}
               </div>
             );
           }
-        } catch {
-          return null;
-        }
+        } catch { return null; }
         return null;
       })()}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Pipeline Execution Trace */}
+        {/* How we checked */}
         <div>
-          <h2 className="text-xl font-bold mb-4 text-slate-900 dark:text-white">Pipeline Execution Trace</h2>
+          <h2 className="text-xl font-bold mb-4 text-slate-900 dark:text-white">How we checked</h2>
           <div className="space-y-4 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-slate-300 dark:before:via-slate-700 before:to-transparent">
             {opportunity.pipelineRuns.map((run: any, i: number) => (
               <div key={run.id} className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
@@ -305,9 +308,9 @@ export default async function TraceDetailPage({ params }: { params: { id: string
           </div>
         </div>
 
-        {/* Agent Telemetry Details */}
+        {/* Advanced check steps Details */}
         <div>
-          <h2 className="text-xl font-bold mb-4 text-slate-900 dark:text-white">Agent Telemetry</h2>
+          <h2 className="text-xl font-bold mb-4 text-slate-900 dark:text-white">Advanced check steps</h2>
           <div className="space-y-4">
             {opportunity.agentRuns.map((agent: any) => (
               <div key={agent.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm overflow-hidden">
@@ -354,7 +357,7 @@ export default async function TraceDetailPage({ params }: { params: { id: string
       {/* AI Score & Proposal Section */}
       <div className="space-y-8 mt-8">
         <div>
-          <h2 className="text-xl font-bold mb-4 text-slate-900 dark:text-white">AI Score Breakdown</h2>
+          <h2 className="text-xl font-bold mb-4 text-slate-900 dark:text-white">Score in easy words</h2>
           {opportunity.score ? (
             <div className="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
