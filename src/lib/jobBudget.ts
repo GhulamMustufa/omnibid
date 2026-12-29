@@ -63,7 +63,13 @@ function withCurrency<T extends ParsedJobBudget>(result: T, currency?: string): 
  */
 export function parseJobBudget(text: string): ParsedJobBudget {
   if (!text) return {};
-  const t = cleanText(text);
+  // Scam fees are money the freelancer is asked to SEND, never a budget:
+  // "$50 gift card fee", "pay $50 fee", "activation fee is $75".
+  // Remove those amounts first so a real stated budget can still win.
+  const t = cleanText(text)
+    .replace(/(?:gift\s*card|activation|registration|security\s*deposit|training|processing|application|equipment|deposit)\s*fee\s*(?:is|:|of|=)?\s*(?:USD|EUR|GBP|\$|€|£)?\s*[\d,]+(?:\.\d+)?/gi, ' fee ')
+    .replace(/(?:USD|EUR|GBP|\$|€|£)\s*[\d,]+(?:\.\d+)?\s*(?:gift\s*card|activation|registration|training|processing|application)?\s*fee\b/gi, ' fee ')
+    .replace(/\b(?:pay|send|deposit)\s+(?:USD|EUR|GBP|\$|€|£)?\s*[\d,]+(?:\.\d+)?\s*(?:gift\s*card)?\s*fee\b/gi, ' fee ');
   if (!t) return {};
 
   // Hourly range: "$40-$60/hr", "€40 to €60 per hour"

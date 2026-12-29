@@ -139,3 +139,26 @@ export function unknownsToQuestions(
     .slice(0, limit)
     .map(unknownToQuestion);
 }
+
+/** Dedupe WHY/reason lines: exact copies and near copies (same key words). */
+export function dedupeReasons(items: string[] | undefined | null): string[] {
+  const out: string[] = [];
+  const seenNorm: string[] = [];
+  const seenTokens: Set<string>[] = [];
+  const STOP = new Set(['the','a','an','is','are','for','to','of','by','client','asks','asked','requested','request','this','that','with','on','in']);
+  for (const raw of items || []) {
+    const item = (raw || '').trim();
+    if (!item) continue;
+    const norm = normalize(item);
+    if (seenNorm.includes(norm)) continue;
+    const tokens = new Set(norm.split(' ').filter((w) => w && !STOP.has(w)));
+    const near = seenTokens.some((prev) => {
+      if (!tokens.size || !prev.size) return false;
+      const inter = [...tokens].filter((w) => prev.has(w)).length;
+      return inter / Math.min(tokens.size, prev.size) >= 0.8;
+    });
+    if (near) continue;
+    seenNorm.push(norm); seenTokens.push(tokens); out.push(item);
+  }
+  return out;
+}

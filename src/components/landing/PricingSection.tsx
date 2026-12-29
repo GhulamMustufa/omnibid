@@ -1,4 +1,7 @@
+'use client';
+
 import Link from 'next/link';
+import { useAuth } from '@clerk/nextjs';
 
 const freeFeatures = [
   'See a sample result, no account',
@@ -24,6 +27,7 @@ const paidPlans = [
 ];
 
 export default function PricingSection() {
+  const { isLoaded, isSignedIn } = useAuth();
   return (
     <section className="py-10 sm:py-14 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800" id="pricing">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -42,8 +46,8 @@ export default function PricingSection() {
                 <li key={f} className="flex gap-2"><span className="text-success shrink-0">✓</span><span>{f}</span></li>
               ))}
             </ul>
-            <Link href="/sign-in" className="btn-main mt-5 inline-flex justify-center px-5 py-3 rounded-xl font-bold text-sm transition-all hover:-translate-y-px">
-              Sign in — 5 free checks a day
+            <Link href={isLoaded && !isSignedIn ? '/sign-in' : '/analyzer'} className="btn-main mt-5 inline-flex min-h-[44px] items-center justify-center px-5 py-3 rounded-xl font-bold text-sm transition-all hover:-translate-y-px">
+              {!isLoaded ? 'Check a job' : isSignedIn ? 'Check a job — 5 free checks a day' : 'Sign in — 5 free checks a day'}
             </Link>
           </div>
 

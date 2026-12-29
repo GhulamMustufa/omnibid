@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import Navigation from '@/components/Navigation';
-import { dedupeUnknowns, dedupeAcrossSections, unknownsToQuestions } from '@/lib/resultText';
+import { dedupeUnknowns, dedupeAcrossSections, unknownsToQuestions, dedupeReasons } from '@/lib/resultText';
 import { profileNudgeText } from '@/lib/profileCompleteness';
 import { guestSampleOutcome } from '@/lib/guestSample';
 import { useAuth, SignInButton } from '@clerk/nextjs';
@@ -487,6 +487,18 @@ export default function ManualJobAnalyzer() {
   };
 
   const recommendation = result?.recommendation;
+
+  if (!isLoaded) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+        <Navigation />
+        <main className="mx-auto max-w-3xl px-4 py-16 text-center" aria-live="polite">
+          <p className="text-lg font-bold">Loading your checker…</p>
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">One moment while we check your sign-in.</p>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 selection:bg-amber-300 selection:text-slate-900 transition-colors duration-200">
@@ -1005,20 +1017,20 @@ export default function ManualJobAnalyzer() {
                           <span className="text-xs text-slate-400 dark:text-slate-500 font-normal"> / 100</span>
                         </div>
                         <div className="text-xs text-slate-600 dark:text-slate-400">
-                          {result.scores?.technicalFit > 75 ? 'Strong match' : (result.scores?.technicalFit > 40 ? 'Okay match' : 'Weak match')}
+                          {result.scores?.technicalFit > 75 ? 'Strong match' : (result.scores?.technicalFit > 40 ? 'Okay match' : result.scores?.technicalFit > 0 ? 'Weak match' : 'Not enough signal')}
                         </div>
                       </div>
 
                       {/* Economic Quality */}
                       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-xl space-y-1 shadow-sm">
                         <div className="text-xs uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">Pay</div>
-                        <div className="text-xl font-black text-success">
+                        <div className={`text-xl font-black ${recommendation === 'SKIP' ? 'text-danger' : 'text-success'}`}>
                           {result.economics?.budget
                             ? `${result.economics.currency ? result.economics.currency + ' ' : '$'}${Number(result.economics.budget).toLocaleString()}`
                             : result.economics?.status === 'OBSERVED' ? 'Rate stated' : 'Estimate'}
                         </div>
                         <div className="text-xs text-slate-600 dark:text-slate-400">
-                          {result.economics?.effectiveHourlyRate ? `~$${result.economics.effectiveHourlyRate}/hr` : 'Pay not stated'}
+                          {result.economics?.effectiveHourlyRate ? `~$${result.economics.effectiveHourlyRate}/hr` : result.economics?.budget ? 'Budget stated' : 'Pay not stated'}
                           {result.economics?.rateBasis && (
                             <span className="block mt-0.5">{result.economics.rateBasis}</span>
                           )}
@@ -1059,7 +1071,7 @@ export default function ManualJobAnalyzer() {
                           <span>✓</span> Why:
                         </h4>
                         <ul className="space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
-                          {(result.positiveEvidence?.length > 0 ? result.positiveEvidence : result.reasons || [result.reason]).map((r: string, idx: number) => (
+                          {dedupeReasons(result.positiveEvidence?.length > 0 ? result.positiveEvidence : result.reasons || [result.reason]).map((r: string, idx: number) => (
                             <li key={idx} className="flex items-start gap-2">
                               <span className="text-success font-bold">•</span>
                               <span>{r}</span>

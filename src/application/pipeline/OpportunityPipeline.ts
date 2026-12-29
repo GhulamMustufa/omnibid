@@ -1,6 +1,7 @@
 import { resolveSkills } from '@/lib/profile';
 import { parseJobBudget } from '@/lib/jobBudget';
 import { quickVerdict } from '@/lib/quickVerdict';
+import { calibrateFitScore } from '@/lib/fitScore';
 import { prisma } from '../../lib/prisma';
 import { 
   OpportunityStatus, 
@@ -523,6 +524,15 @@ export class OpportunityPipeline {
           }
         )
       ]);
+
+      // Code guardrails: gibberish cannot score strong, exact fit not undersold.
+      fitAnalysis.matchScore = calibrateFitScore({
+        aiScore: fitAnalysis.matchScore,
+        requirements: jobAnalysis.technicalRequirements,
+        skills: profile.skills,
+        missing: fitAnalysis.missingRequirements,
+        jobText: `${opp.jobPosting.title} ${opp.jobPosting.description}`,
+      });
 
       await this.logRun(id, PipelineStage.SCORE, PipelineStatus.COMPLETED);
 
