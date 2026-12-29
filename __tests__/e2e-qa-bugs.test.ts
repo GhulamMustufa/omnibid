@@ -46,7 +46,7 @@ test('signed-in pricing CTA, header account/theme, analyzer loading, empty new p
   assert.match(analyzer, /!isLoaded/);
   assert.match(analyzer, /Loading your checker/);
   assert.match(analyzer, /Budget stated/);
-  assert.match(analyzer, /dedupeReasons/);
+  assert.match(analyzer, /dedupeWhyAgainstRisks/);
   const profile = read('src/app/(dashboard)/profile/ProfileClient.tsx');
   assert.match(profile, /isFallback \? ''/);
   assert.match(profile, /fields are empty/);

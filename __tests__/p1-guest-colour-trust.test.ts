@@ -62,7 +62,7 @@ test('P1-4 guest home: See a sample result is the one main button, sign-in quiet
   const signInAt = hero.indexOf('Sign in — 5 free checks a day');
   assert.ok(sampleAt > -1 && signInAt > -1 && sampleAt < signInAt, 'sample CTA first');
   assert.match(hero, /href="\/analyzer"[\s\S]{0,200}btn-main/);
-  assert.match(hero, /href="\/sign-in"[\s\S]{0,200}btn-quiet/);
+  assert.match(hero, /'\/sign-in'[\s\S]{0,200}btn-quiet/); // guest quiet; signed-in goes to /analyzer
 });
 
 test('P1-5 small colour text readable: no green on brown, navy on light amber tint', () => {

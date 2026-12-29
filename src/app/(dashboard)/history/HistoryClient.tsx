@@ -41,7 +41,7 @@ export default function HistoryClient({ initialData }: { initialData: Opportunit
   useEffect(() => {
     if (isLoaded && !isSignedIn) {
       setOpportunities([]);
-      router.replace('/');
+      router.replace('/sign-in?redirect_url=%2Fhistory');
     }
   }, [isLoaded, isSignedIn, router]);
   const [isLoading] = useState(false);
@@ -84,6 +84,8 @@ export default function HistoryClient({ initialData }: { initialData: Opportunit
     }
   };
 
+  // Never show private rows while auth is loading or after sign-out.
+  if (!isLoaded) return <div className="min-h-screen bg-slate-50 dark:bg-slate-950 p-6 text-slate-600 dark:text-slate-300">Loading your checks…</div>;
   if (isLoaded && !isSignedIn) return null;
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 selection:bg-amber-300 selection:text-slate-900 transition-colors duration-200">
