@@ -900,14 +900,20 @@ export default function ManualJobAnalyzer() {
                     <div className="flex items-center gap-3">
                       <span className="text-2xl"></span>
                       <p className="text-sm text-amber-800 dark:text-amber-300 font-medium">
-                        <strong>Sample only. Not a result for your job.</strong> Sample profile. Not saved — sign in to save and check your own job.
+                        <strong>Sample only. Not a result for your job.</strong> Sample profile. Not saved{isSignedIn ? ' — check your own job to save a real result.' : ' — sign in to save and check your own job.'}
                       </p>
                     </div>
-                    <SignInButton mode="modal" fallbackRedirectUrl="/analyzer">
-                      <button className="btn-main whitespace-nowrap px-4 py-2 font-bold text-sm rounded-lg transition-all">
-                        Sign In Now
-                      </button>
-                    </SignInButton>
+                    {isSignedIn ? (
+                      <Link href="/analyzer" className="btn-main whitespace-nowrap px-4 py-2 font-bold text-sm rounded-lg transition-all inline-flex items-center min-h-[44px]">
+                        Check a job
+                      </Link>
+                    ) : (
+                      <SignInButton mode="modal" fallbackRedirectUrl="/analyzer">
+                        <button className="btn-main whitespace-nowrap px-4 py-2 font-bold text-sm rounded-lg transition-all min-h-[44px]">
+                          Sign In Now
+                        </button>
+                      </SignInButton>
+                    )}
                   </div>
                 )}
 
@@ -1006,7 +1012,7 @@ export default function ManualJobAnalyzer() {
                     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-2 shadow-sm">
                       <h4 className="text-sm font-bold text-slate-900 dark:text-white">Your next step</h4>
                       {recommendation === 'APPLY' && result.isDemo && (
-                        <p className="text-sm text-slate-700 dark:text-slate-300">This is a sample answer for a sample job. Sign in to check your own job before you apply.</p>
+                        <p className="text-sm text-slate-700 dark:text-slate-300">This is a sample answer for a sample job. {isSignedIn ? 'Check your own job before you apply.' : 'Sign in to check your own job before you apply.'}</p>
                       )}
                       {recommendation === 'APPLY' && !result.isDemo && (
                         <p className="text-sm text-slate-700 dark:text-slate-300">This job looks worth it. {result.proposal ? 'Open the Proposal tab, make it yours, copy it, and apply.' : 'Apply soon — good jobs fill fast.'}</p>
