@@ -27,6 +27,8 @@ import { generateOpportunityFingerprint } from '../../lib/fingerprint';
 import { UpworkMCPClient } from '../../integrations/upwork/mcpClient';
 
 export class OpportunityPipeline {
+  /** Set when deferProposal: verdict is ready, proposal still to write. */
+  pendingProposal: { opportunityId: string; payload: NormalizedOpportunity; jobAnalysis: JobAnalysis; profile: FreelancerProfile } | null = null;
   private executor: AgentExecutor;
   
   private jobAgent: JobIntelligenceAgent;
@@ -57,7 +59,7 @@ export class OpportunityPipeline {
 
   async processJob(
     payload: NormalizedOpportunity, 
-    options?: { profile?: FreelancerProfile; forceProposal?: boolean; userId?: string }
+    options?: { profile?: FreelancerProfile; forceProposal?: boolean; userId?: string; deferProposal?: boolean }
   ) {
     // 1. Resolve Profile: Prefer explicit profile -> Authenticated user's profile -> Default global profile
     let activeProfile = options?.profile;
@@ -137,7 +139,7 @@ export class OpportunityPipeline {
           proposal: true,
           client: { include: { profile: true } },
           pipelineRuns: { orderBy: { createdAt: 'asc' } },
-          agentRuns: { orderBy: { createdAt: 'asc' } },
+          agentRuns: { select: { id: true, agentName: true, model: true, durationMs: true }, orderBy: { createdAt: 'asc' } },
         }
       });
       return completedOpp;
@@ -153,7 +155,13 @@ export class OpportunityPipeline {
       // 5. Proposal draft for APPLY and MAYBE (MAYBE users still need a
       // draft ready if the client answers well), or when forced.
       if (decision?.recommendation === 'APPLY' || decision?.recommendation === 'MAYBE' || options?.forceProposal) {
-        await this.generateProposal(opp.id, payload, jobAnalysis, activeProfile);
+        if (options?.deferProposal) {
+          // Verdict first: user sees APPLY/MAYBE in seconds; the proposal
+          // draft (3+ more AI calls) is written in the background.
+          this.pendingProposal = { opportunityId: opp.id, payload, jobAnalysis, profile: activeProfile };
+        } else {
+          await this.generateProposal(opp.id, payload, jobAnalysis, activeProfile);
+        }
       }
 
       // 6. Return Completed Opportunity
@@ -166,7 +174,7 @@ export class OpportunityPipeline {
           proposal: true,
           client: { include: { profile: true } },
           pipelineRuns: { orderBy: { createdAt: 'asc' } },
-          agentRuns: { orderBy: { createdAt: 'asc' } },
+          agentRuns: { select: { id: true, agentName: true, model: true, durationMs: true }, orderBy: { createdAt: 'asc' } },
         }
       });
 
@@ -666,8 +674,9 @@ export class OpportunityPipeline {
       const query = `Problem: ${jobAnalysis.actualProblem}. Tech: ${jobAnalysis.technicalRequirements.join(', ')}`;
       const retrieved = await this.semanticRetriever.retrieve(query, 5, profile.id);
 
-      // 2. Evidence Ranking
-      const rankedEvidence = await this.evidenceRanker.rank(jobAnalysis, retrieved);
+      // 2. Evidence is already ranked by similarity in the retriever;
+      // a second AI ranking call only added seconds.
+      const rankedEvidence = retrieved.slice(0, 5);
 
       // 3. Draft -> Verify Loop (Anti-Hallucination, max 3 attempts)
       let finalContent = '';

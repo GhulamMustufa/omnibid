@@ -128,6 +128,7 @@ export interface ExecuteOptions<T> {
   schemaDescription?: string;
   promptVersion?: string;
   timeoutMs?: number;
+  maxOutputTokens?: number;
 
   // Routing hints
   // Canonical post-processed output for the telemetry trace, so the trace
@@ -146,7 +147,7 @@ export class AgentExecutor {
     private defaultConfig: AIProviderConfig = { provider: 'google', model: 'gemini-3.5-flash-lite' },
     timeoutMs?: number
   ) {
-    this.defaultTimeoutMs = timeoutMs || parseInt(process.env.AI_TIMEOUT_MS || '15000', 10);
+    this.defaultTimeoutMs = timeoutMs || parseInt(process.env.AI_TIMEOUT_MS || '10000', 10);
   }
 
   setOpportunityContext(id: string) {
@@ -211,7 +212,8 @@ export class AgentExecutor {
             prompt,
             schema,
             systemPrompt,
-            controller.signal
+            controller.signal,
+            options.maxOutputTokens
           );
           result = response.result;
           usage = response.usage;
