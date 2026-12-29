@@ -5,6 +5,8 @@
  * and punctuation handling (e.g. C vs C++, C vs CSS, Go vs Django).
  */
 
+import { hasNonNegatedMatch } from './negation';
+
 export interface TechnologyMatch {
   matched: boolean;
   technology: string;
@@ -168,25 +170,25 @@ export function matchesTechnologyText(text: string, excludedTech: string): boole
   if (normExcluded === 'java') {
     // Must NOT match JavaScript
     const javaRegex = /\bjava\b(?!\s*script)/i;
-    return javaRegex.test(text);
+    return hasNonNegatedMatch(text, javaRegex);
   }
 
   // 4. Special Handling: 'Ruby'
   if (normExcluded === 'ruby') {
-    return /\b(?:ruby|ruby\s*on\s*rails|rails)\b/i.test(text);
+    return hasNonNegatedMatch(text, /\b(?:ruby|ruby\s*on\s*rails|rails)\b/i);
   }
 
   // 5. Special Handling: 'Rust'
   if (normExcluded === 'rust') {
     // Must NOT match trust, crust, frustrated
-    return /\b(?:rust|rustlang)\b/i.test(text);
+    return hasNonNegatedMatch(text, /\b(?:rust|rustlang)\b/i);
   }
 
   // 6. Special Handling: 'Web3' / Crypto
   if (normExcluded === 'web3' || normExcluded === 'crypto') {
     for (const alias of aliases) {
       const regex = new RegExp(`\\b${escapeRegex(alias)}\\b`, 'i');
-      if (regex.test(text)) return true;
+      if (hasNonNegatedMatch(text, regex)) return true;
     }
     return false;
   }
@@ -195,7 +197,7 @@ export function matchesTechnologyText(text: string, excludedTech: string): boole
   for (const alias of aliases) {
     const escaped = escapeRegex(alias);
     const regex = new RegExp(`(?:^|[^a-zA-Z0-9_])${escaped}(?:$|[^a-zA-Z0-9_])`, 'i');
-    if (regex.test(text)) {
+    if (hasNonNegatedMatch(text, regex)) {
       return true;
     }
   }

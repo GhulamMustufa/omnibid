@@ -1,5 +1,6 @@
 import { parseJobBudget } from './jobBudget';
 import { ScamDetector } from './scamDetector';
+import { hasNonNegatedMatch } from './negation';
 
 /** Instant rules-only verdict (<2s, $0). Hard SKIP only when code is sure:
  * scam signs, unpaid work, USD budget far below minimum, excluded tech.
@@ -31,9 +32,9 @@ export function quickVerdict(title: string, text: string, profile: QuickProfile)
   if (isUsd && budget.budget !== undefined && budget.budget > 0 && budget.budget < min * 0.5) {
     reasons.push(`Budget $${budget.budget} is far below your $${min} minimum for one job.`);
   }
-  const lower = full.toLowerCase();
   for (const tech of profile.excludedTechnologies ?? []) {
-    if (tech && lower.includes(tech.toLowerCase())) {
+    const escaped = tech?.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (tech && hasNonNegatedMatch(full, new RegExp(`\\b${escaped}\\b`, 'i'))) {
       reasons.push(`${tech} is on your never-want list.`);
       break;
     }
