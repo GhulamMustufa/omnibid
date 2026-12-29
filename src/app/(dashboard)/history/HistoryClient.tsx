@@ -214,7 +214,24 @@ export default function HistoryClient({ initialData }: { initialData: Opportunit
                         )}
                         {opp.proposal?.content ? (
                           <div className="pt-2">
-                            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Proposal draft</span>
+                            <div className="flex items-center justify-between gap-3">
+                              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Proposal draft</span>
+                              <button
+                                type="button"
+                                onClick={async (e) => {
+                                  e.stopPropagation();
+                                  try {
+                                    await navigator.clipboard.writeText(opp.proposal?.content ?? '');
+                                    toast.success('Copied!');
+                                  } catch {
+                                    toast.error('Copy failed — select the text and copy it.');
+                                  }
+                                }}
+                                className="btn-main px-4 py-2 rounded-xl text-xs font-bold min-h-[44px]"
+                              >
+                                Copy proposal
+                              </button>
+                            </div>
                             <div className="mt-2 text-sm text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 whitespace-pre-wrap font-mono">
                               {opp.proposal.content}
                             </div>
