@@ -221,7 +221,7 @@ export default async function TraceDetailPage({ params }: { params: { id: string
               </div>
               <div>
                 <span className="text-slate-400 dark:text-slate-500 block uppercase font-medium">Total Latency</span>
-                <span className="font-mono font-semibold text-slate-800 dark:text-slate-200 break-words">{totalDuration > 0 ? `${(totalDuration / 1000).toFixed(2)}s` : 'Deterministic Gate (<5ms)'}</span>
+                <span className="font-mono font-semibold text-slate-800 dark:text-slate-200 break-words">{totalDuration > 0 ? `${(totalDuration / 1000).toFixed(2)}s` : 'Clear-rule check (very fast)'}</span>
               </div>
               <div>
                 <span className="text-slate-400 dark:text-slate-500 block uppercase font-medium">Total Tokens</span>
@@ -378,7 +378,7 @@ export default async function TraceDetailPage({ params }: { params: { id: string
               
               {opportunity.score.redFlags && JSON.parse(opportunity.score.redFlags).length > 0 && (
                 <div className="mt-4 p-3 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 border border-rose-200 dark:border-rose-900 rounded-xl">
-                  <span className="font-bold text-sm block mb-1">Red Flags</span>
+                  <span className="font-bold text-sm block mb-1">Warning signs</span>
                   <ul className="list-disc pl-5 text-sm space-y-1">
                     {JSON.parse(opportunity.score.redFlags).map((flag: string, i: number) => <li key={i}>{flag}</li>)}
                   </ul>

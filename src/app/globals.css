@@ -55,7 +55,7 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
+  --background: oklch(0.984 0.003 247.858);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
@@ -70,7 +70,7 @@
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
+  --border: oklch(0.869 0.022 252.894);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
   --chart-1: oklch(0.87 0 0);
@@ -177,3 +177,54 @@
 /* Mobile safety: decorative glows/tables must never push the page sideways. */
 html, body { overflow-x: clip; }
 img, video { max-width: 100%; }
+
+/* Brand buttons: navy main, bright amber accent only (small touches).
+   Dark mustard amber buttons looked old and not professional. */
+.btn-main {
+  background: #132f52;
+  color: #fff;
+  border: 1px solid #132f52;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.12);
+}
+.btn-main:hover { background: #0d2440; border-color: #0d2440; }
+.btn-main:active { background: #081a30; border-color: #081a30; }
+.btn-main:disabled { background: #e2e8f0; color: #64748b; border-color: #e2e8f0; cursor: not-allowed; box-shadow: none; }
+.btn-main:focus-visible { outline: 3px solid #f5b301; outline-offset: 2px; }
+.dark .btn-main {
+  background: #f8fafc;
+  color: #0f172a;
+  border-color: #f8fafc;
+}
+.dark .btn-main:hover { background: #e2e8f0; border-color: #e2e8f0; }
+.dark .btn-main:active { background: #cbd5e1; border-color: #cbd5e1; }
+.dark .btn-main:disabled { background: #334155; color: #94a3b8; border-color: #334155; }
+.btn-quiet {
+  background: #fff;
+  color: #132f52;
+  border: 1px solid #132f52;
+}
+.btn-quiet:hover { background: #f1f5f9; border-color: #0d2440; }
+.btn-quiet:active { background: #e2e8f0; border-color: #081a30; }
+.btn-quiet:disabled { background: #e2e8f0; color: #64748b; border-color: #e2e8f0; cursor: not-allowed; }
+.btn-quiet:focus-visible { outline: 3px solid #f5b301; outline-offset: 2px; }
+.dark .btn-quiet {
+  background: transparent;
+  color: #e2e8f0;
+  border-color: #334155;
+}
+.dark .btn-quiet:hover { background: #1e293b; border-color: #64748b; }
+.dark .btn-quiet:active { background: #334155; }
+.dark .btn-quiet:disabled { background: #1e293b; color: #64748b; border-color: #334155; }
+
+/* P2 cards: white surface, stronger border, one radius, clear shadow. */
+.surface-card {
+  background-color: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 1rem;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.08);
+}
+.dark .surface-card {
+  background-color: #0f172a;
+  border-color: #334155;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+}

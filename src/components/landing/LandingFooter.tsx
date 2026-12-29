@@ -14,7 +14,7 @@ export default function LandingFooter() {
               </div>
               <span className="font-bold text-slate-900 dark:text-white">OmniBid</span>
             </div>
-            <p className="text-sm text-slate-600 dark:text-slate-500 leading-relaxed">
+            <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
               Check a freelance job before you apply.
               <br />
               Know which jobs deserve your attention.
@@ -23,7 +23,7 @@ export default function LandingFooter() {
 
           {/* Product links */}
           <div className="space-y-3">
-            <div className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-600">Product</div>
+            <div className="text-xs font-bold uppercase tracking-widest text-slate-600 dark:text-slate-400">Product</div>
             <div className="space-y-2">
               {[
                 { label: 'Check a job', href: '/analyzer' },
@@ -33,7 +33,7 @@ export default function LandingFooter() {
                 { label: 'Test results', href: '/evals' },
               ].map((l) => (
                 <div key={l.label}>
-                  <Link href={l.href} className="text-sm text-slate-600 hover:text-slate-900 dark:text-slate-500 dark:hover:text-slate-300 transition-colors">
+                  <Link href={l.href} className="flex min-h-[44px] items-center text-sm font-medium text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors">
                     {l.label}
                   </Link>
                 </div>
@@ -43,7 +43,7 @@ export default function LandingFooter() {
 
           {/* Info links */}
           <div className="space-y-3">
-            <div className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-600">Info</div>
+            <div className="text-xs font-bold uppercase tracking-widest text-slate-600 dark:text-slate-400">Info</div>
             <div className="space-y-2">
               {[
                 { label: 'FAQ', href: '#faq' },
@@ -53,7 +53,7 @@ export default function LandingFooter() {
                 { label: 'GitHub Repository', href: 'https://github.com/GhulamMustufa/omnibid' },
               ].map((l) => (
                 <div key={l.label}>
-                  <a href={l.href} className="text-sm text-slate-600 hover:text-slate-900 dark:text-slate-500 dark:hover:text-slate-300 transition-colors" target={l.href.startsWith('http') ? '_blank' : undefined} rel={l.href.startsWith('http') ? 'noopener noreferrer' : undefined}>
+                  <a href={l.href} className="flex min-h-[44px] items-center text-sm font-medium text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors" target={l.href.startsWith('http') ? '_blank' : undefined} rel={l.href.startsWith('http') ? 'noopener noreferrer' : undefined}>
                     {l.label}
                   </a>
                 </div>
@@ -63,12 +63,12 @@ export default function LandingFooter() {
         </div>
 
         <div className="border-t border-slate-200 dark:border-slate-800 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-slate-600 dark:text-slate-600">
+          <p className="text-sm text-slate-700 dark:text-slate-300">
             © {new Date().getFullYear()} OmniBid. Built for freelancers who value their time.
           </p>
           <Link
             href="/analyzer"
-            className="text-xs px-4 py-2 bg-warning/10 border border-warning/30 text-slate-800 dark:text-warning hover:bg-warning/20 rounded-lg font-semibold transition-colors"
+            className="inline-flex min-h-[44px] items-center text-sm px-4 py-2 bg-warning/10 border border-warning/30 text-slate-800 dark:text-warning hover:bg-warning/20 rounded-lg font-semibold transition-colors"
           >
             Check a job →
           </Link>

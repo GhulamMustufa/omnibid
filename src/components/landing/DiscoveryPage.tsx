@@ -26,16 +26,16 @@ function CheckCta({ className = "" }: { className?: string }) {
   return (
     <span className={`inline-flex flex-col sm:flex-row items-center gap-2 ${className}`}>
       <Link
-        href="/sign-in"
-        className="inline-flex items-center justify-center min-h-[48px] px-6 py-3 rounded-xl bg-warning text-slate-950 font-black text-sm hover:opacity-90 transition-opacity"
-      >
-        Sign in — 5 free checks a day
-      </Link>
-      <Link
         href="/analyzer"
-        className="inline-flex items-center justify-center min-h-[48px] px-6 py-3 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-sm hover:bg-slate-100 dark:hover:bg-slate-800/40 transition-colors"
+        className="btn-main inline-flex items-center justify-center min-h-[48px] px-6 py-3 rounded-xl font-bold text-sm transition-colors"
       >
         See a sample
+      </Link>
+      <Link
+        href="/sign-in"
+        className="btn-quiet inline-flex items-center justify-center min-h-[48px] px-6 py-3 rounded-xl font-semibold text-sm transition-colors"
+      >
+        Sign in — 5 free checks a day
       </Link>
     </span>
   );
@@ -241,7 +241,7 @@ export default function DiscoveryPage({ data }: { data: DiscoveryPageData }) {
 
       <LandingFooter />
       <div className="fixed bottom-0 inset-x-0 z-40 sm:hidden bg-white/95 dark:bg-slate-950/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 p-3 pb-[env(safe-area-inset-bottom)]">
-        <Link href="/sign-in" className="flex items-center justify-center min-h-[48px] rounded-xl bg-warning text-slate-950 font-black text-sm">Sign in — 5 free checks a day</Link>
+        <Link href="/analyzer" className="btn-main flex items-center justify-center min-h-[48px] rounded-xl font-bold text-sm">See a sample result</Link>
       </div>
     </div>
   );

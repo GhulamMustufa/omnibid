@@ -73,7 +73,7 @@ export default function HistoryClient({ initialData }: { initialData: Opportunit
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 selection:bg-warning selection:text-slate-950 transition-colors duration-200">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 selection:bg-amber-300 selection:text-slate-900 transition-colors duration-200">
       <Navigation />
 
       <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
@@ -114,7 +114,7 @@ export default function HistoryClient({ initialData }: { initialData: Opportunit
                   key={v}
                   type="button"
                   onClick={() => { setVerdict(v); setVisibleCount(10); }}
-                  className={`px-3 py-2 rounded-xl text-xs font-bold border min-h-[40px] ${verdict === v ? 'bg-warning text-slate-950 border-warning' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800'}`}
+                  className={`px-3 py-2 rounded-xl text-xs font-bold border min-h-[40px] ${verdict === v ? 'btn-main' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800'}`}
                 >
                   {v === 'ALL' ? 'All' : v}
                 </button>

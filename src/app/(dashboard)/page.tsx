@@ -22,7 +22,7 @@ export default async function DashboardOverview() {
             <div className="pt-2">
               <Link
                 href="/sign-in"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-warning hover:bg-warning text-slate-950 font-semibold text-sm shadow-sm transition-all"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg btn-main font-semibold text-sm shadow-sm transition-all"
               >
                 Sign In to OmniBid
               </Link>
@@ -74,7 +74,7 @@ export default async function DashboardOverview() {
           <div className="flex items-center gap-3">
             <Link
               href="/analyzer"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-warning hover:bg-warning text-slate-950 font-semibold text-sm shadow-sm transition-all"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg btn-main font-semibold text-sm shadow-sm transition-all"
             >
               <span></span>
               <span>Analyze New Job</span>
@@ -132,7 +132,7 @@ export default async function DashboardOverview() {
                         </p>
                         <Link
                           href="/analyzer"
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-warning text-slate-950 font-semibold text-xs shadow-sm hover:bg-warning transition"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg btn-main font-semibold text-xs shadow-sm transition"
                         >
                           <span></span> Try Manual Job Analyzer
                         </Link>

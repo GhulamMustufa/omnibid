@@ -4,19 +4,19 @@ export default function DeterministicSection() {
       trigger: 'Excluded technology detected',
       example: 'PHP/WordPress — excluded from your profile',
       outcome: 'SKIP',
-      type: 'deterministic',
+      type: 'clear-rule',
     },
     {
       trigger: 'Obvious scam pattern',
       example: '"$30 budget. Finish by tomorrow. No bids higher."',
       outcome: 'SKIP',
-      type: 'deterministic',
+      type: 'clear-rule',
     },
     {
       trigger: 'Budget below your minimum',
       example: 'Project budget < your configured floor',
       outcome: 'SKIP',
-      type: 'deterministic',
+      type: 'clear-rule',
     },
   ];
 
@@ -26,7 +26,7 @@ export default function DeterministicSection() {
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           <div className="space-y-6">
             <div className="inline-block px-3 py-1.5 rounded-full bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
-              Deterministic Protection
+              Clear rules protection
             </div>
             <h2 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
               AI reasoning where it helps.{' '}
@@ -41,7 +41,7 @@ export default function DeterministicSection() {
                 LLMs reason about ambiguous opportunities.
               </p>
               <p className="text-warning/70 text-sm">
-                Deterministic gates enforce your explicit constraints.
+                Clear rules always follow the limits you set.
               </p>
             </div>
           </div>
@@ -62,14 +62,14 @@ export default function DeterministicSection() {
                 </div>
                 <div className="mt-2.5 flex items-center gap-1.5 text-[10px] text-slate-600 dark:text-slate-600">
                   <span className="w-1.5 h-1.5 rounded-full bg-slate-500 dark:bg-slate-600" />
-                  Deterministic — no LLM call required
+                  Clear rule — no AI call needed
                 </div>
               </div>
             ))}
 
             <div className="bg-white dark:bg-slate-900 border border-success/20 rounded-xl p-4">
               <div className="text-sm font-semibold text-success mb-1">All other opportunities</div>
-              <div className="text-xs text-slate-600 dark:text-slate-400">Pass through full multi-agent AI analysis → APPLY / MAYBE / SKIP</div>
+              <div className="text-xs text-slate-600 dark:text-slate-400">Get the full AI check → APPLY / MAYBE / SKIP</div>
             </div>
           </div>
         </div>
