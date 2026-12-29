@@ -1,5 +1,6 @@
 'use client';
 
+import { formatRatingOutOfFive } from '@/lib/formatRating';
 import React, { useState } from 'react';
 import Navigation from '@/components/Navigation';
 import { useRouter } from 'next/navigation';
@@ -534,7 +535,7 @@ export default function EvalsClient({ initialSummary, initialCases }: { initialS
                   <div>
                     <span className="text-slate-500 dark:text-slate-400 block text-xs uppercase font-semibold">Client rating</span>
                     <span className="text-sm font-bold text-warning">
-                      {activeModalCase.client?.feedbackScore !== undefined ? `★ ${activeModalCase.client.feedbackScore.toFixed(1)} / 5.0` : 'No reviews'}
+                      {activeModalCase.client?.feedbackScore !== undefined ? `★ ${formatRatingOutOfFive(activeModalCase.client.feedbackScore)}` : 'No reviews'}
                     </span>
                   </div>
                 </div>

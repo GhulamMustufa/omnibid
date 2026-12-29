@@ -5,7 +5,7 @@ import LandingFooter from "@/components/landing/LandingFooter";
 
 export const metadata: Metadata = {
   title: "Terms",
-  description: "Simple terms for using OmniBid, the freelance job analyzer.",
+  description: "Simple terms for using OmniBid, the freelance job checker.",
   alternates: { canonical: "/terms" },
 };
 
@@ -22,7 +22,7 @@ export default function TermsPage() {
         </section>
         <section>
           <h2 className="text-xl font-bold">Sample results</h2>
-          <p className="mt-2">Without an account, the analyzer shows a labelled sample result. It is not a check of the job you pasted. Sign in for a real check against your own profile.</p>
+          <p className="mt-2">Without an account, the job checker shows a labelled sample result. It is not a check of the job you pasted. Sign in for a real check against your own profile.</p>
         </section>
         <section>
           <h2 className="text-xl font-bold">Paid plans</h2>

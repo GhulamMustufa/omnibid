@@ -7,6 +7,7 @@ import { dedupeUnknowns, dedupeAcrossSections, unknownsToQuestions } from '@/lib
 import { profileNudgeText } from '@/lib/profileCompleteness';
 import { guestSampleOutcome } from '@/lib/guestSample';
 import { useAuth, SignInButton } from '@clerk/nextjs';
+import { JOB_TEXT_MAX_CHARS, JOB_TEXT_FULL_READ_CHARS } from '@/lib/jobTextLimit';
 
 interface Preset {
   label: string;
@@ -632,8 +633,17 @@ export default function ManualJobAnalyzer() {
                   value={description}
                   onChange={e => setDescription(e.target.value)}
                   placeholder="Paste the full job post here — text only, not a link."
+                  aria-describedby="job-text-count"
                   className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl p-3.5 text-base sm:text-sm text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:border-warning font-mono leading-relaxed"
                 />
+                <p id="job-text-count" aria-live="polite" className={`mt-1.5 text-xs ${description.length > JOB_TEXT_MAX_CHARS ? 'font-bold text-danger dark:text-rose-300' : 'text-slate-500 dark:text-slate-400'}`}>
+                  {description.length.toLocaleString()} / 50,000 letters.
+                  {description.length > JOB_TEXT_MAX_CHARS
+                    ? ' Too long — please shorten it before checking.'
+                    : description.length > JOB_TEXT_FULL_READ_CHARS
+                      ? ' Over 20,000 letters, the end may not be fully read. Shorter is better.'
+                      : ' Keep it under 20,000 letters so the full job is read.'}
+                </p>
               </div>
 
 

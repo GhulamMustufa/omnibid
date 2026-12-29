@@ -1,5 +1,6 @@
 'use client';
 import { useState, useTransition, useEffect } from 'react';
+import { formatRatingOutOfFive } from '@/lib/formatRating';
 import { updateClientStatus, updateProposalDraft } from '@/app/actions';
 
 export default function Dashboard({ initialJobs }: { initialJobs: any[] }) {
@@ -341,7 +342,7 @@ export default function Dashboard({ initialJobs }: { initialJobs: any[] }) {
                             {client.rating !== undefined && (
                               <div className="flex items-center text-sm text-slate-300">
                                 <svg className="w-4 h-4 mr-1 text-warning" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
-                                {client.rating.toFixed(1)} / 5.0
+                                {formatRatingOutOfFive(client.rating)}
                               </div>
                             )}
                             {client.total_hires !== undefined && (
@@ -372,7 +373,7 @@ export default function Dashboard({ initialJobs }: { initialJobs: any[] }) {
                     {selectedJob.clientFeedbackScore !== null && selectedJob.clientFeedbackScore !== undefined && (
                       <div className="flex items-center text-sm text-slate-300">
                         <svg className="w-4 h-4 mr-1 text-warning" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
-                        {selectedJob.clientFeedbackScore.toFixed(1)} / 5.0 ({selectedJob.clientFeedbackCount} reviews)
+                        {formatRatingOutOfFive(selectedJob.clientFeedbackScore)} ({selectedJob.clientFeedbackCount} reviews)
                       </div>
                     )}
                     

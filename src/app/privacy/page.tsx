@@ -20,7 +20,7 @@ export default function PrivacyPage() {
           <h2 className="text-xl font-bold">What we collect</h2>
           <p className="mt-2">If you create an account, our sign-in provider (Clerk) holds your account details, such as your name and email. If you sign in with Google, Google shares basic account details with Clerk so you can log in.</p>
           <p className="mt-2">When you check a job while signed in, we store the job text you paste, your profile details (skills, rates and preferences), the result, and any proposal draft, so you can see your past checks. Job text may be sent to AI model providers to produce the result.</p>
-          <p className="mt-2">Without an account, the analyzer only shows a sample result. Your pasted text is not sent for a real check.</p>
+          <p className="mt-2">Without an account, the job checker only shows a sample result. Your pasted text is not sent for a real check.</p>
         </section>
         <section>
           <h2 className="text-xl font-bold">What we do not do</h2>

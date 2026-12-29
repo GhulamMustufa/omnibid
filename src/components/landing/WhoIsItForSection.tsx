@@ -59,7 +59,7 @@ export default function WhoIsItForSection() {
           <div className="space-y-3">
             {notForItems.map((item) => (
               <div key={item} className="flex items-start gap-3 text-sm text-slate-600 dark:text-slate-500">
-                <span className="text-danger mt-0.5 font-bold shrink-0">✗</span>
+                <span className="text-[#132f52] dark:text-amber-300 mt-0.5 font-bold shrink-0">•</span>
                 <span>{item}</span>
               </div>
             ))}
