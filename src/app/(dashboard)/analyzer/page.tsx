@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Navigation from '@/components/Navigation';
 import { dedupeUnknowns, dedupeAcrossSections, unknownsToQuestions } from '@/lib/resultText';
 import { profileNudgeText } from '@/lib/profileCompleteness';
+import { guestSampleOutcome } from '@/lib/guestSample';
 import { useAuth, SignInButton } from '@clerk/nextjs';
 
 interface Preset {
@@ -50,7 +51,7 @@ Budget: $4,500 fixed. Please share examples of AI tools you built.`,
   {
     label: 'Sample job 2 — React dashboard',
     badge: 'Sample',
-    badgeColor: 'bg-warning/10 text-warning border-warning/30',
+    badgeColor: 'bg-amber-100 text-slate-900 border-amber-300 dark:bg-amber-400/15 dark:text-amber-200 dark:border-amber-400/30',
     data: {
       title: '',
       description: `Need a frontend developer to connect our dashboard to live data.
@@ -81,14 +82,14 @@ const DEMO_RESULT = {
   success: true,
   isDemo: true,
   confidence: 0.92,
-  summary: 'Sample result only — this is not a check of the job you pasted. Sign in for a real check against your own profile.',
+  summary: 'Sample only. Not a result for your job. Sign in for a real check against your own profile.',
   scores: { technicalFit: 85, clientRisk: 'LOW', scopeClarity: 'HIGH' },
   opportunityId: 'demo',
   recommendation: 'APPLY',
   score: 85,
   decision: {
     status: 'APPLY',
-    rationale: 'Good match: the job needs Next.js, TypeScript, and AI tools — your main skills. The client has a strong history and pay is fair.',
+    rationale: 'Sample match: the sample job needs Next.js, TypeScript, and AI tools, which match the sample profile. The sample client has a strong history and pay is fair.',
     risks: ['Timeline is not explicitly stated', 'May require managing multiple AI providers'],
     missingSkills: [],
     redFlags: [],
@@ -120,8 +121,8 @@ Best,
   trace: {
     logs: [
       { step: 'INGEST', timestamp: new Date().toISOString(), message: 'Parsed job description and client data' },
-      { step: 'EVALUATE', timestamp: new Date().toISOString(), message: 'Evaluated skills against user profile' },
-      { step: 'PROPOSE', timestamp: new Date().toISOString(), message: 'Drafted highly tailored proposal using past projects' },
+      { step: 'EVALUATE', timestamp: new Date().toISOString(), message: 'Compared sample job with sample profile' },
+      { step: 'PROPOSE', timestamp: new Date().toISOString(), message: 'Sample draft only — not saved' },
     ]
   }
 };
@@ -155,6 +156,7 @@ export default function ManualJobAnalyzer() {
   const [setupError, setSetupError] = useState<string | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const [proposalText, setProposalText] = useState('');
+  const [guestBlocked, setGuestBlocked] = useState(false);
   const resultRef = useRef<HTMLDivElement>(null);
   const setupRef = useRef<HTMLDivElement>(null);
 
@@ -248,11 +250,16 @@ export default function ManualJobAnalyzer() {
           setCopied(false);
 
           if (!isSignedIn) {
+            const outcome = guestSampleOutcome(targetDesc, PRESETS.map((x) => x.data.description));
             setTimeout(() => {
-              setResult(DEMO_RESULT);
-              setActiveTab('decision');
+              if (outcome === 'sample') {
+                setResult(DEMO_RESULT);
+                setActiveTab('decision');
+              } else {
+                setGuestBlocked(true);
+              }
               setIsAnalyzing(false);
-            }, 1500);
+            }, 600);
             return;
           }
 
@@ -327,6 +334,7 @@ export default function ManualJobAnalyzer() {
     }
     setResult(null);
     setError(null);
+    setGuestBlocked(false);
   };
 
   const needsSetup = Boolean(isSignedIn && profileLoaded && (!profile || profile.isDefault));
@@ -383,14 +391,21 @@ export default function ManualJobAnalyzer() {
     setError(null);
     setResult(null);
     setCopied(false);
+    setGuestBlocked(false);
 
     if (!isSignedIn) {
+      const outcome = guestSampleOutcome(targetDesc, PRESETS.map((x) => x.data.description));
       setTimeout(() => {
-        setResult(DEMO_RESULT);
-        setActiveTab('decision');
+        if (outcome === 'sample') {
+          setResult(DEMO_RESULT);
+          setActiveTab('decision');
+        } else {
+          // Guest pasted/edited own text: never show sample APPLY next to it.
+          setGuestBlocked(true);
+        }
         analyzingRef.current = false;
         setIsAnalyzing(false);
-      }, 1500);
+      }, 600);
       return;
     }
 
@@ -447,7 +462,7 @@ export default function ManualJobAnalyzer() {
   const recommendation = result?.recommendation;
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 selection:bg-warning selection:text-slate-950 transition-colors duration-200">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 selection:bg-amber-300 selection:text-slate-900 transition-colors duration-200">
       <Navigation />
 
       <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col gap-6 sm:gap-8">
@@ -519,7 +534,7 @@ export default function ManualJobAnalyzer() {
             {setupError && <p className="text-xs text-danger dark:text-rose-300">{setupError}</p>}
             <div className="flex flex-col sm:flex-row gap-2">
               <button type="button" disabled={savingSetup} onClick={() => saveSetup(true)}
-                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-warning text-slate-950 font-bold text-sm disabled:opacity-50">
+                className="btn-main min-h-[44px] px-5 py-2.5 rounded-xl font-bold text-sm">
                 {savingSetup ? 'Saving…' : description.trim() ? 'Save and check this job' : 'Save my answers'}
               </button>
               <button type="button" onClick={() => setSetupSkipped(true)}
@@ -563,7 +578,7 @@ export default function ManualJobAnalyzer() {
                     {p.data.description.substring(0, 100)}...
                   </p>
                 </div>
-                <span className="text-xs text-warning/80 font-medium mt-2 flex items-center gap-1">
+                <span className="text-xs text-amber-800 dark:text-amber-300 font-semibold mt-2 flex items-center gap-1">
                   Use this sample →
                 </span>
               </button>
@@ -722,15 +737,15 @@ export default function ManualJobAnalyzer() {
               <button
                 type="submit"
                 disabled={isAnalyzing || (isSignedIn && freeLeft === 0)}
-                className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-extrabold text-sm disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
+                className="btn-main w-full py-3.5 px-4 rounded-xl font-extrabold text-sm transition-all flex items-center justify-center gap-2"
               >
                 {isAnalyzing ? (
                   <>
-                    <svg className="animate-spin h-4 w-4 text-slate-950" viewBox="0 0 24 24">
+                    <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                     </svg>
-                    <span>Checking… about 10–30 seconds. Saved in My checks when done.</span>
+                    <span>{isSignedIn ? 'Checking… about 10–30 seconds. Saved in My checks when done.' : 'Loading sample result…'}</span>
                   </>
                 ) : (
                   <>
@@ -746,7 +761,7 @@ export default function ManualJobAnalyzer() {
           <div className="lg:col-span-7 space-y-6">
             
             {/* Empty State when no analysis has run */}
-            {!result && !isAnalyzing && (
+            {!result && !isAnalyzing && !guestBlocked && (
               <div className="bg-white/60 dark:bg-slate-900/40 border border-dashed border-slate-300 dark:border-slate-800 rounded-2xl p-12 text-center space-y-4 shadow-sm dark:shadow-none">
                 <div className="w-14 h-14 mx-auto rounded-2xl bg-warning/10 border border-warning/20 text-warning flex items-center justify-center text-2xl font-bold shadow-inner">
                   
@@ -762,12 +777,28 @@ export default function ManualJobAnalyzer() {
               </div>
             )}
 
+            {/* Guest pasted own text: plain notice, no sample verdict */}
+            {guestBlocked && !isAnalyzing && (
+              <div ref={resultRef} className="bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-800 rounded-2xl p-6 sm:p-8 space-y-4 shadow-sm" role="status">
+                <span className="inline-block text-xs font-bold uppercase tracking-wider bg-amber-100 text-slate-900 dark:bg-amber-400/15 dark:text-amber-200 border border-amber-300 dark:border-amber-400/30 px-2.5 py-1 rounded-full">Sample only</span>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white">Sample only. Not a result for your job.</h3>
+                <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                  We did not check the text you pasted, so we will not show an Apply, Maybe, or Skip answer for it.
+                  Not saved — sign in to save and get a real check of this job.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <Link href="/sign-in" className="btn-main inline-flex items-center justify-center min-h-[48px] px-5 py-3 rounded-xl font-bold text-sm">Sign in — 5 free checks a day</Link>
+                  <button type="button" onClick={() => { setGuestBlocked(false); loadPreset(PRESETS[0]); }} className="btn-quiet inline-flex items-center justify-center min-h-[48px] px-5 py-3 rounded-xl font-semibold text-sm">See a sample job instead</button>
+                </div>
+              </div>
+            )}
+
             {/* Progress steps */}
             {isAnalyzing && (
               <div ref={resultRef} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4 shadow-sm" aria-live="polite">
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">Checking this job…</h3>
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">{isSignedIn ? 'Checking this job…' : 'Loading sample result…'}</h3>
                 <ol className="space-y-2.5 text-sm">
-                  {['Reading the job', 'Checking fit with your skills', 'Checking client and pay', 'Writing your answer'].map((step, i) => {
+                  {(isSignedIn ? ['Reading the job', 'Checking fit with your skills', 'Checking client and pay', 'Writing your answer'] : ['Loading sample job', 'Loading sample profile', 'Loading sample answer', 'Loading sample draft']).map((step, i) => {
                     const active = Math.min(3, Math.floor(elapsed / 3));
                     return (
                       <li key={step} className={i < active ? 'text-success font-semibold' : i === active ? 'text-slate-900 dark:text-white font-semibold' : 'text-slate-400 dark:text-slate-500'}>
@@ -801,11 +832,11 @@ export default function ManualJobAnalyzer() {
                     <div className="flex items-center gap-3">
                       <span className="text-2xl"></span>
                       <p className="text-sm text-amber-800 dark:text-amber-300 font-medium">
-                        <strong>Sample result — not your job.</strong> This example does not use the text you pasted or your profile. Sign in, then run the check again for a real result.
+                        <strong>Sample only. Not a result for your job.</strong> Sample profile. Not saved — sign in to save and check your own job.
                       </p>
                     </div>
                     <SignInButton mode="modal" fallbackRedirectUrl="/analyzer">
-                      <button className="whitespace-nowrap px-4 py-2 bg-warning hover:bg-warning text-slate-950 font-bold text-sm rounded-lg shadow-sm transition-all">
+                      <button className="btn-main whitespace-nowrap px-4 py-2 font-bold text-sm rounded-lg transition-all">
                         Sign In Now
                       </button>
                     </SignInButton>
@@ -818,7 +849,7 @@ export default function ManualJobAnalyzer() {
                     onClick={() => setActiveTab('decision')}
                     className={`whitespace-nowrap px-3.5 sm:px-4 py-2 rounded-lg text-xs font-bold transition-all shrink-0 min-h-[40px] flex items-center justify-center ${
                       activeTab === 'decision'
-                        ? 'bg-warning text-slate-950 shadow-md shadow-warning/20'
+                        ? 'btn-main shadow-md'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
@@ -830,14 +861,14 @@ export default function ManualJobAnalyzer() {
                       onClick={() => setActiveTab('proposal')}
                       className={`whitespace-nowrap px-3.5 sm:px-4 py-2 rounded-lg text-xs font-bold transition-all shrink-0 min-h-[40px] flex items-center gap-1.5 ${
                         activeTab === 'proposal'
-                          ? 'bg-warning text-slate-950 shadow-md shadow-warning/20'
+                          ? 'btn-main shadow-md'
                           : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
                       }`}
                     >
                       <span>2. Proposal</span>
                       {result.proposal && (
-                        <span className="text-xs bg-success/20 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.2 rounded border border-success/30">
-                          Draft ready
+                        <span className="text-xs font-bold bg-amber-100 text-slate-900 dark:bg-amber-400/15 dark:text-amber-200 px-1.5 py-0.5 rounded border border-amber-300 dark:border-amber-400/30">
+                          {result.isDemo ? 'Sample draft' : 'Draft ready'}
                         </span>
                       )}
                     </button>
@@ -847,7 +878,7 @@ export default function ManualJobAnalyzer() {
                     onClick={() => setActiveTab('trace')}
                     className={`whitespace-nowrap px-3.5 sm:px-4 py-2 rounded-lg text-xs font-bold transition-all shrink-0 min-h-[40px] flex items-center justify-center ${
                       activeTab === 'trace'
-                        ? 'bg-warning text-slate-950 shadow-md shadow-warning/20'
+                        ? 'btn-main shadow-md'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
@@ -872,7 +903,7 @@ export default function ManualJobAnalyzer() {
                             recommendation === 'APPLY'
                               ? 'bg-success text-slate-950 border-success shadow-lg shadow-success/20'
                               : recommendation === 'MAYBE'
-                              ? 'bg-warning text-slate-950 border-warning shadow-lg shadow-warning/20'
+                              ? 'bg-amber-400 text-slate-900 border-amber-400 shadow-lg shadow-amber-400/20'
                               : 'bg-danger text-white border-danger shadow-lg shadow-danger/20'
                           }`}>
                             {recommendation}
@@ -892,7 +923,7 @@ export default function ManualJobAnalyzer() {
                             onClick={() => setActiveTab('proposal')}
                             className="px-4 py-2 bg-success hover:bg-success text-slate-950 rounded-xl text-xs font-bold transition-all shadow-md shadow-success/20"
                           >
-                            See your proposal →
+                            {result.isDemo ? 'See sample proposal →' : 'See your proposal →'}
                           </button>
                         )}
                       </div>
@@ -906,7 +937,10 @@ export default function ManualJobAnalyzer() {
                     {/* Clear next step */}
                     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-2 shadow-sm">
                       <h4 className="text-sm font-bold text-slate-900 dark:text-white">Your next step</h4>
-                      {recommendation === 'APPLY' && (
+                      {recommendation === 'APPLY' && result.isDemo && (
+                        <p className="text-sm text-slate-700 dark:text-slate-300">This is a sample answer for a sample job. Sign in to check your own job before you apply.</p>
+                      )}
+                      {recommendation === 'APPLY' && !result.isDemo && (
                         <p className="text-sm text-slate-700 dark:text-slate-300">This job looks worth it. {result.proposal ? 'Open the Proposal tab, make it yours, copy it, and apply.' : 'Apply soon — good jobs fill fast.'}</p>
                       )}
                       {recommendation === 'MAYBE' && (
@@ -930,7 +964,7 @@ export default function ManualJobAnalyzer() {
                       {/* Skills match */}
                       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-xl space-y-1 shadow-sm">
                         <div className="text-xs uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">Skills match</div>
-                        <div className="text-2xl font-black text-warning">
+                        <div className="text-2xl font-black text-slate-900 dark:text-amber-300">
                           {result.scores?.technicalFit ?? 0}
                           <span className="text-xs text-slate-400 dark:text-slate-500 font-normal"> / 100</span>
                         </div>
@@ -1054,21 +1088,21 @@ export default function ManualJobAnalyzer() {
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold text-emerald-700 dark:text-success bg-success/10 px-2.5 py-0.5 rounded border border-success/20">
-                            Checked against your profile
+                          <span className="text-xs font-bold bg-amber-100 text-slate-900 dark:bg-amber-400/15 dark:text-amber-200 px-2.5 py-0.5 rounded border border-amber-300 dark:border-amber-400/30">
+                            {result.isDemo ? 'Sample profile — not saved' : result.usedSampleProfile ? 'Sample profile' : 'Checked against your profile'}
                           </span>
-                          <span className="text-xs text-slate-500 dark:text-slate-400">Only claims we can support</span>
+                          <span className="text-xs text-slate-500 dark:text-slate-400">{result.isDemo ? 'Not saved — sign in to save' : 'Only claims we can support'}</span>
                         </div>
                         <h3 className="text-lg font-bold text-slate-900 dark:text-white mt-1">
-                          Your proposal
+                          {result.isDemo ? 'Sample proposal draft' : 'Your proposal'}
                         </h3>
                       </div>
 
                       <button
                         onClick={copyProposalToClipboard}
-                        className="px-4 py-2 bg-warning hover:bg-warning text-slate-950 font-bold text-xs rounded-xl transition-all shadow-md shadow-warning/10 flex items-center gap-1.5 self-start sm:self-auto"
+                        className="btn-main px-4 py-2 font-bold text-xs rounded-xl transition-all flex items-center gap-1.5 self-start sm:self-auto"
                       >
-                        {copied ? '✓ Copied!' : 'Copy proposal'}
+                        {copied ? '✓ Copied!' : result.isDemo ? 'Copy sample draft' : 'Copy proposal'}
                       </button>
                     </div>
 

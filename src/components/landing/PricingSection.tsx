@@ -42,7 +42,7 @@ export default function PricingSection() {
                 <li key={f} className="flex gap-2"><span className="text-success shrink-0">✓</span><span>{f}</span></li>
               ))}
             </ul>
-            <Link href="/sign-in" className="mt-5 inline-flex justify-center px-5 py-3 rounded-xl font-bold text-sm bg-warning text-slate-950 shadow-lg shadow-warning/25 transition-all hover:-translate-y-px">
+            <Link href="/sign-in" className="btn-main mt-5 inline-flex justify-center px-5 py-3 rounded-xl font-bold text-sm transition-all hover:-translate-y-px">
               Sign in — 5 free checks a day
             </Link>
           </div>

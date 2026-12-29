@@ -67,7 +67,7 @@ export default function HeroSection() {
           {/* Left: Copy */}
           <div className="text-center lg:text-left space-y-6">
             {/* Eyebrow */}
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-warning/30 bg-warning/8 text-warning text-xs font-semibold tracking-wide">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-amber-300 dark:border-warning/30 bg-amber-100 dark:bg-warning/8 text-amber-800 dark:text-warning text-xs font-semibold tracking-wide">
               <span className="relative flex h-1.5 w-1.5">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-warning opacity-75" />
                 <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-warning" />
@@ -78,7 +78,7 @@ export default function HeroSection() {
             {/* Headline */}
             <h1 className="text-4xl sm:text-5xl lg:text-5xl xl:text-6xl font-black text-slate-900 dark:text-white leading-[1.05] tracking-tight">
               Stop applying to freelance jobs that{' '}
-              <span className="text-warning">aren&apos;t worth</span>{' '}
+              <span className="text-amber-700 dark:text-warning">aren&apos;t worth</span>{' '}
               your time.
             </h1>
 
@@ -87,26 +87,26 @@ export default function HeroSection() {
               Paste a job. OmniBid checks your skills, the pay, and if the client looks real —
               then tells you whether to{' '}
               <span className="text-success font-semibold">APPLY</span>,{' '}
-              <span className="text-warning font-semibold">MAYBE</span>, or{' '}
+              <span className="text-amber-800 dark:text-warning font-semibold">MAYBE</span>, or{' '}
               <span className="text-danger font-semibold">SKIP</span>.
             </p>
 
             {/* CTAs */}
             <div className="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
               <Link
-                href="/sign-in"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-warning hover:bg-warning text-slate-950 font-bold text-base rounded-xl transition-all hover:-translate-y-px"
+                href="/analyzer"
+                className="btn-main inline-flex items-center justify-center gap-2 px-6 py-3.5 font-bold text-base rounded-xl transition-all hover:-translate-y-px"
               >
-                Sign in — 5 free checks a day
+                See a sample result
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                 </svg>
               </Link>
               <Link
-                href="/analyzer"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 border border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white font-semibold text-base rounded-xl transition-all hover:bg-slate-100 dark:hover:bg-slate-800/40"
+                href="/sign-in"
+                className="btn-quiet inline-flex items-center justify-center gap-2 px-6 py-3.5 font-semibold text-base rounded-xl transition-all"
               >
-                See a sample result
+                Sign in — 5 free checks a day
               </Link>
             </div>
 

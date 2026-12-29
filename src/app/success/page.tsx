@@ -34,7 +34,7 @@ function SuccessContent() {
         <div className="space-y-3 pt-2">
           <Link
             href="/analyzer"
-            className="w-full inline-flex items-center justify-center px-5 py-3 rounded-xl bg-warning hover:bg-warning/90 text-slate-950 font-bold transition-all shadow-lg shadow-warning/10"
+            className="w-full inline-flex items-center justify-center px-5 py-3 rounded-xl btn-main font-bold transition-all shadow-lg shadow-warning/10"
           >
             Start Analyzing Jobs →
           </Link>

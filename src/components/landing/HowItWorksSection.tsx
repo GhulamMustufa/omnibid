@@ -44,7 +44,7 @@ export default function HowItWorksSection() {
         <div className="text-center mt-8">
           <Link
             href="/analyzer"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-warning text-slate-950 font-bold text-base rounded-xl shadow-lg shadow-warning/25 hover:-translate-y-px transition-all"
+            className="btn-main inline-flex items-center gap-2 px-6 py-3 font-bold text-base rounded-xl hover:-translate-y-px transition-all"
           >
             Check a job
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>

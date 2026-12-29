@@ -214,7 +214,7 @@ export default function ProfileClient({ initialProfile, isFallback }: { initialP
               <button
                 type="submit"
                 disabled={saving}
-                className="w-full sm:w-auto min-h-[44px] justify-center px-6 py-3 rounded-xl bg-warning hover:bg-warning text-slate-950 font-bold transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full sm:w-auto min-h-[44px] justify-center px-6 py-3 rounded-xl btn-main font-bold transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : <Save className="w-5 h-5" />}
                 Save my answers

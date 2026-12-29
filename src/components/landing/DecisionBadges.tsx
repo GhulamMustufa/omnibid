@@ -16,7 +16,7 @@ export default function DecisionBadges() {
       label: 'MAYBE',
       bg: 'bg-warning/10',
       border: 'border-warning/20 hover:border-warning/30',
-      badge: 'bg-warning text-slate-900 shadow-warning/20',
+      badge: 'bg-amber-400 text-slate-900 shadow-amber-400/20',
       text: 'text-slate-700 dark:text-slate-200',
       signalsText: 'text-slate-600 dark:text-slate-400',
       bullet: 'bg-warning',

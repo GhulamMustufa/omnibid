@@ -96,7 +96,7 @@ export default function EvalsClient({ initialSummary, initialCases }: { initialS
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 selection:bg-warning selection:text-slate-950 transition-colors duration-200">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 selection:bg-amber-300 selection:text-slate-900 transition-colors duration-200">
       <Navigation />
 
       <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
@@ -199,7 +199,7 @@ export default function EvalsClient({ initialSummary, initialCases }: { initialS
                     onClick={() => { setSelectedCategory(key); setShowCount(6); }}
                     className={`text-xs font-bold px-3 py-1.5 rounded-xl border transition-all shrink-0 whitespace-nowrap min-h-[38px] flex items-center justify-center ${
                       isActive
-                        ? 'bg-warning text-slate-950 border-warning shadow-md shadow-warning/20'
+                        ? 'btn-main shadow-md'
                         : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
@@ -346,7 +346,7 @@ export default function EvalsClient({ initialSummary, initialCases }: { initialS
                             testCase.actualRecommendation === 'APPLY'
                               ? 'bg-success text-slate-950 border-success font-black shadow-sm'
                               : testCase.actualRecommendation === 'MAYBE'
-                              ? 'bg-warning text-slate-950 border-warning font-black shadow-sm'
+                              ? 'btn-main font-black shadow-sm'
                               : 'bg-danger text-white border-danger font-black shadow-sm'
                           }`}>
                             {testCase.actualRecommendation}
@@ -465,7 +465,7 @@ export default function EvalsClient({ initialSummary, initialCases }: { initialS
                         activeModalCase.actualRecommendation === 'APPLY'
                           ? 'bg-success text-slate-950 border-success'
                           : activeModalCase.actualRecommendation === 'MAYBE'
-                          ? 'bg-warning text-slate-950 border-warning'
+                          ? 'btn-main'
                           : 'bg-danger text-white border-danger'
                       }`}>
                         {activeModalCase.actualRecommendation}
@@ -599,7 +599,7 @@ export default function EvalsClient({ initialSummary, initialCases }: { initialS
                   <button
                     type="button"
                     onClick={() => handleInspectInAnalyzer(activeModalCase)}
-                    className="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-extrabold text-xs shadow-lg shadow-warning/20 transition-all flex items-center justify-center gap-1.5"
+                    className="flex-1 sm:flex-none px-5 py-2.5 rounded-xl btn-main font-extrabold text-xs shadow-lg shadow-warning/20 transition-all flex items-center justify-center gap-1.5"
                   >
                     <span> Check this job</span>
                     <span>→</span>

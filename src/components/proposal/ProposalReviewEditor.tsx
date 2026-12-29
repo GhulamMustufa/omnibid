@@ -352,7 +352,7 @@ export default function ProposalReviewEditor({
                 </span>
                 <button
                   onClick={() => handleRestoreVersion(comparisonRevision.version)}
-                  className="px-2.5 py-1 bg-warning hover:bg-warning/80 text-slate-950 font-bold text-[11px] rounded transition-all"
+                  className="px-2.5 py-1 btn-main font-bold text-[11px] rounded transition-all"
                 >
                   Restore this version
                 </button>
@@ -422,7 +422,7 @@ export default function ProposalReviewEditor({
             <button
               onClick={handleRegenerate}
               disabled={regenerating}
-              className="px-3.5 py-1.5 bg-warning hover:bg-warning/80 text-slate-950 font-bold text-xs rounded-lg transition-all shadow-sm disabled:opacity-50 flex items-center gap-1.5"
+              className="px-3.5 py-1.5 btn-main font-bold text-xs rounded-lg transition-all shadow-sm disabled:opacity-50 flex items-center gap-1.5"
             >
               {regenerating ? (
                 <>

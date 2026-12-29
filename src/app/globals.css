@@ -177,3 +177,32 @@
 /* Mobile safety: decorative glows/tables must never push the page sideways. */
 html, body { overflow-x: clip; }
 img, video { max-width: 100%; }
+
+/* Brand buttons: navy main, bright amber accent only (small touches).
+   Dark mustard amber buttons looked old and not professional. */
+.btn-main {
+  background: #132f52;
+  color: #fff;
+  border: 1px solid #132f52;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.12);
+}
+.btn-main:hover { background: #0d2440; border-color: #0d2440; }
+.btn-main:disabled { opacity: 0.5; cursor: not-allowed; }
+.dark .btn-main {
+  background: #f8fafc;
+  color: #0f172a;
+  border-color: #f8fafc;
+}
+.dark .btn-main:hover { background: #e2e8f0; border-color: #e2e8f0; }
+.btn-quiet {
+  background: #fff;
+  color: #132f52;
+  border: 1px solid #cbd5e1;
+}
+.btn-quiet:hover { background: #f1f5f9; border-color: #94a3b8; }
+.dark .btn-quiet {
+  background: transparent;
+  color: #e2e8f0;
+  border-color: #334155;
+}
+.dark .btn-quiet:hover { background: #1e293b; border-color: #475569; }
