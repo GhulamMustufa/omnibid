@@ -73,6 +73,7 @@ export class EconomicAgent {
       schemaDescription: 'Structured analysis of economic viability',
       taskType: TaskType.REASONING,
       complexity: 'LOW',
+      maxOutputTokens: 512,
       // Trace payload carries canonical hours/rate, matching the UI.
       telemetryOutput: (raw) => canonicalEconomics(raw as Record<string, unknown>, canonicalInput),
     });

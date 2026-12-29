@@ -54,7 +54,8 @@ export class JobIntelligenceAgent {
       schemaName: 'JobIntelligenceAnalysis',
       schemaDescription: 'Structured analysis of a job posting with security boundaries',
       taskType: TaskType.EXTRACTION,
-      complexity: 'LOW'
+      complexity: 'LOW',
+      maxOutputTokens: 512
     });
 
     return { ...result, technicalRequirements: filterNonSkills(result.technicalRequirements) } as JobAnalysis;

@@ -44,7 +44,8 @@ export class CompetitionAgent {
       schemaName: 'CompetitionAnalysis',
       schemaDescription: 'Analysis of market competition',
       taskType: TaskType.EXTRACTION,
-      complexity: 'LOW'
+      complexity: 'LOW',
+      maxOutputTokens: 512
     });
 
     return result as CompetitionAnalysis;

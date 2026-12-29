@@ -67,7 +67,8 @@ export class AIProvider {
     prompt: string,
     schema: z.ZodSchema<T>,
     system?: string,
-    abortSignal?: AbortSignal
+    abortSignal?: AbortSignal,
+    maxOutputTokens = 1024
   ): Promise<{ result: T; usage: any }> {
     const model = this.getModel(config);
     
@@ -79,7 +80,7 @@ export class AIProvider {
       abortSignal,
       // Low-token cap (Ghulam: cheap models only). Structured results are
       // small; 2048 is ample headroom without paying for runaway output.
-      maxOutputTokens: 1024,
+      maxOutputTokens,
       // Thinking minimal on Gemini: structured extraction does not need it,
       // and thinking tokens are the slow part.
       ...(config.provider === 'google'

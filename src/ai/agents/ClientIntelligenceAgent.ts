@@ -72,7 +72,8 @@ export class ClientIntelligenceAgent {
       schemaName: 'ClientIntelligenceAnalysis',
       schemaDescription: 'Structured analysis of client reliability with security boundaries',
       taskType: TaskType.EXTRACTION,
-      complexity: 'LOW'
+      complexity: 'LOW',
+      maxOutputTokens: 512
     });
 
     const parsedResult = result as ClientAnalysis;

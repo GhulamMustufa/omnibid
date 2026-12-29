@@ -238,6 +238,26 @@ export default function ManualJobAnalyzer() {
     return () => clearInterval(t);
   }, [isAnalyzing]);
 
+  // Verdict arrives first; proposal draft is written in the background.
+  // Poll until it lands (about 90 seconds max), then stop quietly.
+  useEffect(() => {
+    if (!result?.proposalPending || result?.proposal || !result?.opportunityId) return;
+    let tries = 0;
+    const t = setInterval(async () => {
+      tries++;
+      if (tries > 30) { clearInterval(t); return; }
+      try {
+        const res = await fetch(`/api/opportunities/proposal?id=${result.opportunityId}`);
+        const data = await res.json();
+        if (data?.proposal) {
+          clearInterval(t);
+          setResult((r: any) => (r ? { ...r, proposal: data.proposal, proposalPending: false } : r));
+        }
+      } catch { /* keep polling */ }
+    }, 3000);
+    return () => clearInterval(t);
+  }, [result?.proposalPending, result?.proposal, result?.opportunityId]);
+
   // Bring the answer into view, especially on mobile.
   useEffect(() => {
     if (result && !isAnalyzing) {
@@ -793,7 +813,7 @@ export default function ManualJobAnalyzer() {
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                     </svg>
-                    <span>{isSignedIn ? 'Checking… about 10–30 seconds. Saved in My checks when done.' : 'Loading sample result…'}</span>
+                    <span>{isSignedIn ? 'Checking… verdict in a few seconds. Saved in My checks when done.' : 'Loading sample result…'}</span>
                   </>
                 ) : (
                   <>
@@ -1122,7 +1142,9 @@ export default function ManualJobAnalyzer() {
                   <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4 shadow-sm">
                     <h3 className="text-lg font-bold text-slate-900 dark:text-white">Your proposal</h3>
                     <p className="text-sm text-slate-700 dark:text-slate-300">
-                      No draft yet for this check. Ask the client these first — if answers look good, run the check again and your draft will be here.
+{result.proposalPending
+                        ? 'Writing your proposal now — your verdict is ready in the first tab. This draft will appear here in a few seconds.'
+                        : 'No draft yet for this check. Ask the client these first — if answers look good, run the check again and your draft will be here.'}
                     </p>
                     <ul className="list-disc pl-5 space-y-1 text-sm text-slate-700 dark:text-slate-300">
                       {unknownsToQuestions(result.unknowns, 3, description).map((q: string, i: number) => (
