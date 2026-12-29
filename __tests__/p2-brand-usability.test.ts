@@ -5,11 +5,13 @@ const read = (p: string) => readFileSync(p, 'utf8');
 
 test('P2-6 sign-in box uses navy brand appearance', () => {
   const a = read('src/lib/clerkAppearance.ts');
-  assert.match(a, /colorPrimary:\s*'#132f52'/);
+  assert.match(a, /primary: '#132f52'/); // light theme navy; dark theme follows btn-main
   assert.match(a, /formButtonPrimary/);
   assert.match(a, /card:/);
-  for (const f of ['src/app/sign-in/[[...sign-in]]/page.tsx','src/app/sign-up/[[...sign-up]]/page.tsx','src/app/layout.tsx'])
-    assert.match(read(f), /clerkAppearance/, f);
+  // Appearance now comes from theme-aware provider in layout, so auth
+  // pages must NOT force a fixed appearance.
+  assert.match(read('src/app/layout.tsx'), /ClerkThemeProvider/);
+  assert.match(read('src/components/ClerkThemeProvider.tsx'), /getClerkAppearance/);
 });
 
 test('P2-7 404 page has logo, easy words, Go to home', () => {

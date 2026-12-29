@@ -1,6 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useAuth } from '@clerk/nextjs';
+import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import Navigation from '@/components/Navigation';
 import Link from 'next/link';
@@ -31,7 +33,17 @@ interface Opportunity {
 }
 
 export default function HistoryClient({ initialData }: { initialData: Opportunity[] }) {
+  const { isLoaded, isSignedIn } = useAuth();
+  const router = useRouter();
   const [opportunities, setOpportunities] = useState<Opportunity[]>(initialData);
+  // Privacy: the moment sign-out lands, clear private rows and leave.
+  // Before this, history stayed on screen until a manual reload.
+  useEffect(() => {
+    if (isLoaded && !isSignedIn) {
+      setOpportunities([]);
+      router.replace('/');
+    }
+  }, [isLoaded, isSignedIn, router]);
   const [isLoading] = useState(false);
   const [error] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -72,6 +84,7 @@ export default function HistoryClient({ initialData }: { initialData: Opportunit
     }
   };
 
+  if (isLoaded && !isSignedIn) return null;
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 selection:bg-amber-300 selection:text-slate-900 transition-colors duration-200">
       <Navigation />

@@ -1,7 +1,6 @@
 import { SignIn } from "@clerk/nextjs";
 import type { Metadata } from "next";
 import Logo from "@/components/Logo";
-import { clerkAppearance } from "@/lib/clerkAppearance";
 
 export const metadata: Metadata = {
   title: "Sign in",
@@ -16,7 +15,11 @@ export default function SignInPage() {
         <p className="flex items-center justify-center gap-2.5 text-2xl font-black tracking-tight text-slate-900 dark:text-white"><Logo size={36} /> OmniBid</p>
         <p className="text-sm text-slate-600 dark:text-slate-400">Check a freelance job before you apply. 5 free checks a day.</p>
       </div>
-      <SignIn appearance={clerkAppearance} fallbackRedirectUrl="/analyzer" signUpFallbackRedirectUrl="/analyzer" />
+      <SignIn fallbackRedirectUrl="/analyzer" signUpFallbackRedirectUrl="/analyzer" />
+      <p className="max-w-sm text-center text-sm text-slate-600 dark:text-slate-400">
+        <span className="font-bold text-slate-900 dark:text-slate-100">Forgot password?</span>{' '}
+        Type your email, tap Continue, then tap Forgot password on the password step. We email you a reset code.
+      </p>
       <p className="text-sm text-slate-600 dark:text-slate-400">Your checks stay private. <a className="underline" href="/privacy">Privacy</a></p>
     </div>
   );

@@ -13,6 +13,8 @@
  * INVARIANT: Missing client history alone (0 spend, new account) is NEVER a scam signal.
  */
 
+import { hasNonNegatedMatch } from './negation';
+
 export interface ScamSignal {
   category: 
     | 'OFF_PLATFORM_COMMUNICATION'
@@ -54,7 +56,7 @@ export class ScamDetector {
 
     // 1. Off-Platform Communication
     // Telegram
-    if (/\b(?:telegram|tg\b|t\.me\/)/i.test(text) || (text.includes('@') && /telegram|message me at/i.test(text))) {
+    if (hasNonNegatedMatch(text, /\b(?:telegram|tg\b|t\.me\/)/i) || (text.includes('@') && hasNonNegatedMatch(text, /telegram|message me at/i))) {
       signals.push({
         category: 'OFF_PLATFORM_COMMUNICATION',
         severity: 'CRITICAL',
@@ -64,7 +66,7 @@ export class ScamDetector {
     }
 
     // WhatsApp
-    if (/\b(?:whatsapp|wa\.me\/)/i.test(text) || (/\b\+?[0-9]{10,14}\b/.test(text) && /whatsapp/i.test(text))) {
+    if (hasNonNegatedMatch(text, /\b(?:whatsapp|wa\.me\/)/i) || (/\b\+?[0-9]{10,14}\b/.test(text) && hasNonNegatedMatch(text, /whatsapp/i))) {
       signals.push({
         category: 'OFF_PLATFORM_COMMUNICATION',
         severity: 'CRITICAL',
@@ -74,8 +76,8 @@ export class ScamDetector {
     }
 
     // Skype, Discord, Signal, Google Hangouts / Google Chat
-    if (/\b(?:signal messenger|google hangouts|google chat)\b/i.test(lower) || 
-        (/\b(?:contact me on skype|message on discord|ping discord)\b/i.test(lower))) {
+    if (hasNonNegatedMatch(lower, /\b(?:signal messenger|google hangouts|google chat)\b/i) || 
+        (hasNonNegatedMatch(lower, /\b(?:contact me on skype|message on discord|ping discord)\b/i))) {
       signals.push({
         category: 'OFF_PLATFORM_COMMUNICATION',
         severity: 'HIGH',
@@ -85,7 +87,7 @@ export class ScamDetector {
     }
 
     // Generic off-platform contact
-    if (/\b(?:contact me outside|message me directly at|reach me outside the platform|interview outside of upwork)\b/i.test(lower)) {
+    if (hasNonNegatedMatch(lower, /\b(?:contact me outside|message me directly at|reach me outside the platform|interview outside of upwork)\b/i)) {
       signals.push({
         category: 'OFF_PLATFORM_COMMUNICATION',
         severity: 'CRITICAL',
@@ -95,7 +97,7 @@ export class ScamDetector {
     }
 
     // 2. Off-Platform Payment Requests
-    if (/\b(?:pay.*outside.*(?:platform|upwork|site)|direct.*wire transfer|pay.*via.*(?:paypal|zelle|venmo|cashapp|western union|crypto wallet|bank transfer instead))\b/i.test(lower)) {
+    if (hasNonNegatedMatch(lower, /\b(?:pay.*outside.*(?:platform|upwork|site)|direct.*wire transfer|pay.*via.*(?:paypal|zelle|venmo|cashapp|western union|crypto wallet|bank transfer instead))\b/i)) {
       signals.push({
         category: 'OFF_PLATFORM_PAYMENT',
         severity: 'CRITICAL',
@@ -105,7 +107,7 @@ export class ScamDetector {
     }
 
     // 3. Advance-Fee & Check Cashing Scams
-    if (/\b(?:cashier'?s?\s*check|paper\s*check|deposit.*check|send.*check.*(?:equipment|funds|office|software)|funds\s*will\s*be\s*provided\s*via\s*check)\b/i.test(lower)) {
+    if (hasNonNegatedMatch(lower, /\b(?:cashier'?s?\s*check|paper\s*check|deposit.*check|send.*check.*(?:equipment|funds|office|software)|funds\s*will\s*be\s*provided\s*via\s*check)\b/i)) {
       signals.push({
         category: 'ADVANCE_FEE_OR_CHECK_FRAUD',
         severity: 'CRITICAL',
@@ -115,8 +117,8 @@ export class ScamDetector {
     }
 
     // Fake equipment vendor / supplier purchase
-    if (/\b(?:approved\s*vendor|our\s*vendor|certified\s*supplier|buy\s*(?:equipment|software|laptop)\s*from\s*(?:our|approved)\s*(?:supplier|vendor))\b/i.test(lower) && 
-        /\b(?:check|reimburse|reimbursement|funds|allowance)\b/i.test(lower)) {
+    if (hasNonNegatedMatch(lower, /\b(?:approved\s*vendor|our\s*vendor|certified\s*supplier|buy\s*(?:equipment|software|laptop)\s*from\s*(?:our|approved)\s*(?:supplier|vendor))\b/i) && 
+        hasNonNegatedMatch(lower, /\b(?:check|reimburse|reimbursement|funds|allowance)\b/i)) {
       signals.push({
         category: 'ADVANCE_FEE_OR_CHECK_FRAUD',
         severity: 'CRITICAL',
@@ -126,7 +128,7 @@ export class ScamDetector {
     }
 
     // 4. Application / Verification / Background Check Fees
-    if (/\b(?:verification\s*fee|registration\s*fee|training\s*fee|background\s*check\s*fee|pay\s*(?:a\s*)?\$?[\d,]+\s*(?:registration|training|verification|application)?\s*fee|security\s*deposit|pay.*(?:fee|deposit).*before.*(?:interview|start|job|hire)|refundable\s*deposit)\b/i.test(lower)) {
+    if (hasNonNegatedMatch(lower, /\b(?:verification\s*fee|registration\s*fee|training\s*fee|background\s*check\s*fee|pay\s*(?:a\s*)?\$?[\d,]+\s*(?:registration|training|verification|application)?\s*fee|security\s*deposit|pay.*(?:fee|deposit).*before.*(?:interview|start|job|hire)|refundable\s*deposit)\b/i)) {
       signals.push({
         category: 'APPLICATION_OR_VERIFICATION_FEE',
         severity: 'CRITICAL',
@@ -136,7 +138,7 @@ export class ScamDetector {
     }
 
     // 5. Credential Harvesting & Security Extraction
-    if (/\b(?:send.*(?:ssh\s*key|aws\s*root|private\s*key|login\s*credentials|passwords?|seed\s*phrase|passport|bank\s*login|id\s*card\s*(?:front|back|photo))|harvest.*credential|webhook.*ingest.*credential)\b/i.test(lower)) {
+    if (hasNonNegatedMatch(lower, /\b(?:send.*(?:ssh\s*key|aws\s*root|private\s*key|login\s*credentials|passwords?|seed\s*phrase|passport|bank\s*login|id\s*card\s*(?:front|back|photo))|harvest.*credential|webhook.*ingest.*credential)\b/i)) {
       signals.push({
         category: 'CREDENTIAL_HARVESTING',
         severity: 'CRITICAL',
@@ -146,7 +148,7 @@ export class ScamDetector {
     }
 
     // 5b. Gift-card / money-mule scams
-    if (/\b(?:buy|purchase)\s+gift\s*cards?\b|\bgift\s*card\s*codes?\b|\breimburse\s+double\b/i.test(lower)) {
+    if (hasNonNegatedMatch(lower, /\b(?:buy|purchase)\s+gift\s*cards?\b|\bgift\s*card\s*codes?\b|\breimburse\s+double\b/i)) {
       signals.push({
         category: 'ADVANCE_FEE_OR_CHECK_FRAUD',
         severity: 'CRITICAL',
@@ -156,7 +158,7 @@ export class ScamDetector {
     }
 
     // 6. Exploitative Unpaid Work
-    if (/\b(?:unpaid\s*(?:trial|sample|test|task|internship)|free\s*(?:sample|trial|test\s*task|work)|complete\s*this\s*test\s*(?:without\s*pay|unpaid)|spec\s*work\s*required|work\s*for\s*free\s*first)\b/i.test(lower)) {
+    if (hasNonNegatedMatch(lower, /\b(?:unpaid\s*(?:trial|sample|test|task|internship)|free\s*(?:sample|trial|test\s*task|work)|complete\s*this\s*test\s*(?:without\s*pay|unpaid)|spec\s*work\s*required|work\s*for\s*free\s*first)\b/i)) {
       signals.push({
         category: 'EXPLOITATIVE_UNPAID_WORK',
         severity: 'HIGH',
@@ -166,7 +168,7 @@ export class ScamDetector {
     }
 
     // 7. Unrealistic Compensation Anomaly (e.g. $10,000 for simple copying/typing)
-    const isTrivialTask = /\b(?:copy.*paste|simple\s*typing|type\s*word\s*documents?|retype\s*pages?|basic\s*data\s*entry|re-type\s*scanned)\b/i.test(lower);
+    const isTrivialTask = hasNonNegatedMatch(lower, /\b(?:copy.*paste|simple\s*typing|type\s*word\s*documents?|retype\s*pages?|basic\s*data\s*entry|re-type\s*scanned)\b/i);
     if (isTrivialTask && budget && budget >= 2500) {
       signals.push({
         category: 'UNREALISTIC_COMPENSATION',
@@ -177,8 +179,8 @@ export class ScamDetector {
     }
 
     // 7b. Too-good-to-be-true: no experience + guaranteed high pay
-    if (/\bno\s+experience\s+(?:needed|required)\b/i.test(lower) &&
-        /\bguaranteed\b/i.test(lower) &&
+    if (hasNonNegatedMatch(lower, /\bno\s+experience\s+(?:needed|required)\b/i) &&
+        hasNonNegatedMatch(lower, /\bguaranteed\b/i) &&
         /\$\s?[\d,]{4,}/.test(lower)) {
       signals.push({
         category: 'UNREALISTIC_COMPENSATION',
