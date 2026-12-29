@@ -28,7 +28,7 @@ export default function Navigation() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14">
           <div className="flex items-center space-x-6">
-            <Link href="/" className="flex items-center space-x-2 group">
+            <Link href="/" className="flex min-h-[44px] items-center space-x-2 group">
               <Logo size={28} />
               <span className="text-[15px] font-bold tracking-tight text-slate-900 dark:text-white group-hover:text-warning transition-colors">
                 OmniBid

@@ -294,7 +294,7 @@ export default function EvalsClient({ initialSummary, initialCases }: { initialS
                             {testCase.id}
                           </span>
                           <div>
-                            <span className="text-xs font-semibold px-2 py-0.5 rounded-full border bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700">
+                            <span className="inline-block whitespace-nowrap text-xs font-semibold px-2 py-0.5 rounded-full border bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700">
                               {CATEGORY_LABELS[testCase.category]?.name || testCase.category}
                             </span>
                           </div>
@@ -390,7 +390,7 @@ export default function EvalsClient({ initialSummary, initialCases }: { initialS
                             e.stopPropagation();
                             handleInspectInAnalyzer(testCase);
                           }}
-                          className="text-xs font-bold text-amber-700 dark:text-warning hover:text-amber-800 dark:hover:text-amber-300 bg-warning/10 hover:bg-warning/20 border border-warning/30 px-3.5 py-1.5 rounded-xl transition-all shadow-sm flex items-center gap-1.5 ml-auto group-hover:border-warning/60"
+                          className="text-xs font-bold text-amber-700 dark:text-warning hover:text-amber-800 dark:hover:text-amber-300 bg-warning/10 hover:bg-warning/20 border border-warning/30 min-h-[44px] px-3.5 py-1.5 rounded-xl transition-all shadow-sm flex items-center gap-1.5 ml-auto group-hover:border-warning/60"
                         >
                           <span>Try this job</span>
                           <span>→</span>
