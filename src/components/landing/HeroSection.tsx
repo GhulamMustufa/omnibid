@@ -86,9 +86,9 @@ export default function HeroSection() {
             <p className="text-lg text-slate-600 dark:text-slate-400 leading-relaxed max-w-lg mx-auto lg:mx-0">
               Paste a job. OmniBid checks your skills, the pay, and if the client looks real —
               then tells you whether to{' '}
-              <span className="text-success font-semibold">APPLY</span>,{' '}
+              <span className="text-emerald-700 dark:text-emerald-300 font-bold">APPLY</span>,{' '}
               <span className="text-amber-800 dark:text-warning font-semibold">MAYBE</span>, or{' '}
-              <span className="text-danger font-semibold">SKIP</span>.
+              <span className="text-rose-700 dark:text-rose-300 font-bold">SKIP</span>.
             </p>
 
             {/* CTAs */}

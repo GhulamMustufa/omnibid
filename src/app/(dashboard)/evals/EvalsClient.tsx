@@ -188,7 +188,7 @@ export default function EvalsClient({ initialSummary, initialCases }: { initialS
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             {/* Category Filter Pills (horizontally scrollable on small screens) */}
-            <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-2 scrollbar-thin max-w-full">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 max-w-full">
               {Object.entries(CATEGORY_LABELS).map(([key, item]) => {
                 const count = key === 'all' ? cases.length : cases.filter(c => c.category === key).length;
                 const isActive = selectedCategory === key;
@@ -197,7 +197,7 @@ export default function EvalsClient({ initialSummary, initialCases }: { initialS
                     key={key}
                     type="button"
                     onClick={() => { setSelectedCategory(key); setShowCount(6); }}
-                    className={`text-xs font-bold px-3 py-1.5 rounded-xl border transition-all shrink-0 whitespace-nowrap min-h-[38px] flex items-center justify-center ${
+                    className={`text-xs font-bold px-3 py-1.5 rounded-xl border transition-all shrink-0 whitespace-nowrap min-h-[44px] flex items-center justify-center ${
                       isActive
                         ? 'btn-main shadow-md'
                         : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:text-slate-900 dark:hover:text-white'

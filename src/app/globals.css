@@ -55,7 +55,7 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
+  --background: oklch(0.984 0.003 247.858);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
@@ -70,7 +70,7 @@
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
+  --border: oklch(0.869 0.022 252.894);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
   --chart-1: oklch(0.87 0 0);
@@ -206,3 +206,16 @@ img, video { max-width: 100%; }
   border-color: #334155;
 }
 .dark .btn-quiet:hover { background: #1e293b; border-color: #475569; }
+
+/* P2 cards: white surface, stronger border, one radius, clear shadow. */
+.surface-card {
+  background-color: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 1rem;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.08);
+}
+.dark .surface-card {
+  background-color: #0f172a;
+  border-color: #334155;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+}

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import LandingNav from "@/components/landing/LandingNav";
+import LandingFooter from "@/components/landing/LandingFooter";
 
 export const metadata: Metadata = {
   title: "Terms",
@@ -9,10 +11,10 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-      <Link href="/" className="text-sm underline">← OmniBid home</Link>
+    <><LandingNav /><main className="mx-auto max-w-3xl px-4 pb-16 pt-28 sm:px-6">
+      <Link href="/" className="inline-flex min-h-[44px] items-center font-semibold text-[#132f52] underline decoration-amber-400 decoration-2 dark:text-white">← OmniBid home</Link>
       <h1 className="mt-6 text-3xl font-black">Terms</h1>
-      <p className="mt-2 text-sm text-slate-500">Last updated: 17 December 2026</p>
+      <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">Last updated: 17 December 2026</p>
       <div className="mt-8 space-y-6 leading-relaxed">
         <section>
           <h2 className="text-xl font-bold">What OmniBid is</h2>
@@ -35,6 +37,6 @@ export default function TermsPage() {
           <p className="mt-2">Questions about these terms: <a className="underline" href="mailto:ghulammustafa.mf@gmail.com">ghulammustafa.mf@gmail.com</a></p>
         </section>
       </div>
-    </main>
+    </main><LandingFooter /></>
   );
 }

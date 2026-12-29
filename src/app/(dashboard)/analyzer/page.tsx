@@ -161,7 +161,7 @@ export default function ManualJobAnalyzer() {
   const setupRef = useRef<HTMLDivElement>(null);
 
   // Paywall state
-  const { isSignedIn } = useAuth();
+  const { isSignedIn, isLoaded } = useAuth();
   // Free checks left today (5 a day, resets midnight UTC). Null = not loaded.
   const [freeLeft, setFreeLeft] = useState<number | null>(null);
   const [freeLabel, setFreeLabel] = useState<string | null>(null);
@@ -181,6 +181,32 @@ export default function ManualJobAnalyzer() {
       .then(applyFreeChecks)
       .catch(() => {});
   }, [isSignedIn, applyFreeChecks]);
+
+  // Guest draft: keep pasted text after refresh/back. Browser only, never sent to server.
+  const draftRestoredRef = useRef(false);
+  useEffect(() => {
+    if (!isLoaded || isSignedIn || draftRestoredRef.current) return;
+    draftRestoredRef.current = true;
+    try {
+      if (sessionStorage.getItem('omnibid_inspect_job')) return;
+      const raw = sessionStorage.getItem('omnibid_guest_draft');
+      if (!raw) return;
+      const draft = JSON.parse(raw) as { title?: string; description?: string };
+      if (draft.title) setTitle(draft.title);
+      if (draft.description) setDescription(draft.description);
+    } catch { /* bad draft: ignore, start clean */ }
+  }, [isLoaded, isSignedIn]);
+
+  useEffect(() => {
+    if (!isLoaded || isSignedIn || !draftRestoredRef.current) return;
+    try {
+      if (!title.trim() && !description.trim()) {
+        sessionStorage.removeItem('omnibid_guest_draft');
+      } else {
+        sessionStorage.setItem('omnibid_guest_draft', JSON.stringify({ title, description }));
+      }
+    } catch { /* storage full/blocked: typing still works */ }
+  }, [isLoaded, isSignedIn, title, description]);
 
   const fetchProfile = useCallback(async () => {
     try {

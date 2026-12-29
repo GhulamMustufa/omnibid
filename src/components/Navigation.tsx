@@ -11,7 +11,7 @@ export default function Navigation() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const navItemClass = (isActive: boolean) => `flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-all ${
+  const navItemClass = (isActive: boolean) => `flex min-h-[44px] items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-all ${
     isActive
       ? 'text-slate-900 dark:text-white bg-slate-100 dark:bg-slate-800'
       : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/50'
@@ -60,12 +60,12 @@ export default function Navigation() {
             <Show when="signed-out">
               <div className="hidden sm:flex items-center gap-2 ml-2">
                 <SignInButton mode="modal">
-                  <button className="text-sm text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium px-2 py-1.5 transition-colors">
+                  <button className="text-sm text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium px-3 py-1.5 min-h-[44px] transition-colors">
                     Sign In
                   </button>
                 </SignInButton>
                 <SignUpButton mode="modal">
-                  <button className="text-sm bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-100 font-medium px-3 py-1.5 rounded-md transition-colors">
+                  <button className="text-sm bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-100 font-medium px-3 py-1.5 rounded-md min-h-[44px] transition-colors">
                     Sign Up
                   </button>
                 </SignUpButton>
