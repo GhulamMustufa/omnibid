@@ -162,3 +162,17 @@ export function dedupeReasons(items: string[] | undefined | null): string[] {
   }
   return out;
 }
+
+/** WHY lines that repeat a Watch-out warning show once — in Watch out. */
+export function dedupeWhyAgainstRisks(reasons: string[]|undefined|null, risks: string[]|undefined|null): string[] {
+  const STOP=new Set(['the','a','an','is','are','for','to','of','by','client','asks','asked','requested','request','this','that','with','on','in','only','contact']);
+  const toks=(t:string)=>new Set(normalize(t).replace(/\$?\d+/g,' ').split(' ').filter(w=>w&&!STOP.has(w)));
+  const riskToks=(risks||[]).map(toks).filter(t=>t.size);
+  return dedupeReasons(reasons).filter(r=>{
+    const t=toks(r); if(!t.size) return false;
+    return !riskToks.some(prev=>{
+      const inter=[...t].filter(w=>prev.has(w)).length;
+      return inter/Math.min(t.size,prev.size)>=0.6;
+    });
+  });
+}

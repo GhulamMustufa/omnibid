@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import Navigation from '@/components/Navigation';
-import { dedupeUnknowns, dedupeAcrossSections, unknownsToQuestions, dedupeReasons } from '@/lib/resultText';
+import { dedupeUnknowns, dedupeAcrossSections, unknownsToQuestions, dedupeWhyAgainstRisks } from '@/lib/resultText';
 import { profileNudgeText } from '@/lib/profileCompleteness';
 import { guestSampleOutcome } from '@/lib/guestSample';
 import { useAuth, SignInButton } from '@clerk/nextjs';
@@ -1071,7 +1071,7 @@ export default function ManualJobAnalyzer() {
                           <span>✓</span> Why:
                         </h4>
                         <ul className="space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
-                          {dedupeReasons(result.positiveEvidence?.length > 0 ? result.positiveEvidence : result.reasons || [result.reason]).map((r: string, idx: number) => (
+                          {dedupeWhyAgainstRisks(result.positiveEvidence?.length > 0 ? result.positiveEvidence : result.reasons || [result.reason], result.risks).map((r: string, idx: number) => (
                             <li key={idx} className="flex items-start gap-2">
                               <span className="text-success font-bold">•</span>
                               <span>{r}</span>

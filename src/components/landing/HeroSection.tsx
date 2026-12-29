@@ -1,4 +1,6 @@
+'use client';
 import Link from 'next/link';
+import { useAuth } from '@clerk/nextjs';
 
 function ProductMockup() {
   return (
@@ -46,6 +48,7 @@ function ProductMockup() {
 }
 
 export default function HeroSection() {
+  const { isLoaded, isSignedIn } = useAuth();
   return (
     <section className="relative pt-10 lg:pt-14 pb-10 overflow-hidden bg-slate-50 dark:bg-slate-950">
       {/* Background */}
@@ -103,16 +106,16 @@ export default function HeroSection() {
                 </svg>
               </Link>
               <Link
-                href="/sign-in"
+                href={isLoaded && isSignedIn ? '/analyzer' : '/sign-in'}
                 className="btn-quiet inline-flex items-center justify-center gap-2 px-6 py-3.5 font-semibold text-base rounded-xl transition-all"
               >
-                Sign in — 5 free checks a day
+                {isLoaded && isSignedIn ? 'Check a job — 5 free checks a day' : 'Sign in — 5 free checks a day'}
               </Link>
             </div>
 
             {/* Friction reducer */}
             <p className="text-sm text-slate-500">
-              No need to connect Upwork. Sign in, paste a job, get a clear answer.
+              {isLoaded && isSignedIn ? 'No need to connect Upwork. Paste a job, get a clear answer.' : 'No need to connect Upwork. Sign in, paste a job, get a clear answer.'}
             </p>
           </div>
 
