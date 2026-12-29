@@ -163,25 +163,28 @@ export default function ManualJobAnalyzer() {
 
   // Paywall state
   const { isSignedIn, isLoaded } = useAuth();
-  // Free checks left today (5 a day, resets midnight UTC). Null = not loaded.
+  // Free checks left today (5 a day, resets local midnight).
   const [freeLeft, setFreeLeft] = useState<number | null>(null);
   const [freeLabel, setFreeLabel] = useState<string | null>(null);
+  const [resetLabel, setResetLabel] = useState<string | null>(null);
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
   const analyzingRef = useRef(false);
 
   const applyFreeChecks = useCallback((data: any) => {
     if (data?.freeChecks) {
       setFreeLeft(data.freeChecks.remaining);
       setFreeLabel(data.freeChecksLabel || null);
+      setResetLabel(data.freeChecks.resetLabel || null);
     }
   }, []);
 
   useEffect(() => {
     if (!isSignedIn) return;
-    fetch('/api/opportunities/analyze')
+    fetch('/api/opportunities/analyze', { headers: { 'x-omnibid-timezone': timeZone } })
       .then((res) => res.json())
       .then(applyFreeChecks)
       .catch(() => {});
-  }, [isSignedIn, applyFreeChecks]);
+  }, [isSignedIn, applyFreeChecks, timeZone]);
 
   // Guest draft: keep pasted text after refresh/back. Browser only, never sent to server.
   const draftRestoredRef = useRef(false);
@@ -326,7 +329,7 @@ export default function ManualJobAnalyzer() {
 
           fetch('/api/opportunities/analyze', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'x-omnibid-timezone': timeZone },
             body: JSON.stringify(payload),
           })
             .then((res) => res.json())
@@ -360,6 +363,7 @@ export default function ManualJobAnalyzer() {
     hourlyMin,
     isSignedIn,
     profile,
+    timeZone,
     title,
   ]);
 
@@ -398,7 +402,7 @@ export default function ManualJobAnalyzer() {
     try {
       const res = await fetch('/api/profile', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'x-omnibid-timezone': timeZone },
         body: JSON.stringify({
           primarySkills: setupSkills.split(',').map((x) => x.trim()).filter(Boolean),
           minProjectBudget: setupMinPay ? parseFloat(setupMinPay) : null,
@@ -473,7 +477,7 @@ export default function ManualJobAnalyzer() {
 
       const res = await fetch('/api/opportunities/analyze', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'x-omnibid-timezone': timeZone },
         body: JSON.stringify(payload),
       });
 
@@ -791,7 +795,7 @@ export default function ManualJobAnalyzer() {
               )}
               {isSignedIn && freeLabel && (
                 <p className="text-center text-xs font-semibold text-slate-600 dark:text-slate-300" aria-live="polite">
-                  {freeLabel}
+                  {freeLabel}{resetLabel ? ` · ${resetLabel}` : ''}
                   {freeLeft === 0 && (
                     <>
                       {' — come back tomorrow, or '}

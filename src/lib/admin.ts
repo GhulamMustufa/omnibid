@@ -1,3 +1,4 @@
+import { localDateKey } from './freeLimit';
 /**
  * Small admin rules — pure functions, easy to test.
  * Who is admin? Only emails listed in the ADMIN_EMAILS setting
@@ -31,14 +32,14 @@ export function validateFreeLimit(value: unknown): number | null {
 
 export interface BonusState {
   bonusChecks: number;
-  /** UTC day the bonus was given, e.g. "2026-12-22". */
+  /** Local day the bonus was given, e.g. "2026-12-22". */
   bonusDate: string | null;
 }
 
-/** Bonus checks count only on the UTC day admin gave them. */
-export function bonusForToday(state: BonusState | null | undefined, now: Date = new Date()): number {
+/** Bonus checks count only on the local day admin gave them. */
+export function bonusForToday(state: BonusState | null | undefined, now: Date = new Date(), timeZone: unknown = 'UTC'): number {
   if (!state || !state.bonusDate) return 0;
-  const today = now.toISOString().slice(0, 10);
+  const today = localDateKey(now, timeZone);
   if (state.bonusDate !== today) return 0;
   return Math.max(0, Math.floor(state.bonusChecks) || 0);
 }
