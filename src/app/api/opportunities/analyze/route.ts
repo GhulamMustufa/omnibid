@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
 import { z } from 'zod';
 import { getAuthUser } from '@/lib/auth';
 import { OpportunityPipeline } from '@/application/pipeline/OpportunityPipeline';
@@ -136,11 +136,10 @@ export async function POST(req: NextRequest) {
 
     // 3b. Free plan: finished checks a day (resets midnight UTC).
     // Limit comes from admin setting (default 5) plus any bonus today.
-    const { limit, blocked } = await getUserLimitInfo(userId);
+    const [{ limit, blocked }, usedToday] = await Promise.all([getUserLimitInfo(userId), usedFreeChecksToday(userId)]);
     if (blocked) {
       return NextResponse.json({ success: false, error: BLOCKED_MESSAGE }, { status: 403 });
     }
-    const usedToday = await usedFreeChecksToday(userId);
     const before = freeChecksState(usedToday, new Date(), limit);
     if (before.limitReached) {
       return NextResponse.json(
@@ -232,11 +231,27 @@ export async function POST(req: NextRequest) {
     }
 
     const pipeline = new OpportunityPipeline();
-    const result = await pipeline.processJob(payload, { 
+    const result = await pipeline.processJob(payload, {
       profile: customProfile,
       forceProposal: data.forceProposal,
-      userId: userId
+      userId: userId,
+      // Verdict first; proposal draft is written after the response.
+      deferProposal: true
     });
+
+    // Background proposal: verdict already saved and returned. If this
+    // fails, the check still counts once and My checks shows the verdict;
+    // the user can regenerate the draft from the proposal tab.
+    const pending = pipeline.pendingProposal;
+    if (pending) {
+      after(async () => {
+        try {
+          await pipeline.generateProposal(pending.opportunityId, pending.payload, pending.jobAnalysis, pending.profile);
+        } catch (err) {
+          console.error('[analyze] background proposal failed:', err);
+        }
+      });
+    }
 
     // Parse structured JSON fields for clean client consumption
     let parsedScores = null;
@@ -269,6 +284,7 @@ export async function POST(req: NextRequest) {
       positiveEvidence: parsedPositive,
       negativeEvidence: parsedNegative,
       proposal: result?.proposal,
+      proposalPending: Boolean(pending) && !result?.proposal,
       opportunity: result,
       // This finished check counts; show what is left today.
       freeChecks: freeChecksState(usedToday + 1, new Date(), limit),

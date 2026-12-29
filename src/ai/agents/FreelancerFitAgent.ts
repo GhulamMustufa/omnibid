@@ -79,7 +79,8 @@ export class FreelancerFitAgent {
       schemaName: 'FreelancerFitAnalysis',
       schemaDescription: 'Structured analysis of freelancer fit for a job',
       taskType: TaskType.REASONING,
-      complexity: 'HIGH'
+      complexity: 'HIGH',
+      maxOutputTokens: 512
     });
 
     // Deterministic honesty: domain/industry experience was never asked in
