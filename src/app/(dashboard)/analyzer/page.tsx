@@ -546,7 +546,7 @@ export default function ManualJobAnalyzer() {
           {profileLoaded && !isSignedIn && (
             <div className="text-xs font-semibold text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/30 px-3 py-2 rounded-xl border border-amber-200 dark:border-amber-800 mt-3">
               You are not signed in, so this page shows a <strong>sample result</strong> — not a check of your job.{' '}
-              <Link href="/sign-in" className="underline font-bold">Sign in — 5 free checks a day</Link>
+              <Link href="/sign-in" className="inline-flex min-h-[44px] items-center underline font-bold">Sign in — 5 free checks a day</Link>
             </div>
           )}
           {profileLoaded && isSignedIn && (!profile || profile.isDefault) && (
@@ -779,14 +779,14 @@ export default function ManualJobAnalyzer() {
               {error && (
                 <div className="p-3 rounded-lg bg-danger/10 border border-danger/30 text-danger dark:text-rose-300 text-xs">
                   {error}{' '}
-                  <button type="submit" className="underline font-bold">Try again</button>
+                  <button type="submit" className="inline-flex min-h-[44px] items-center underline font-bold">Try again</button>
                 </div>
               )}
 
               {!isSignedIn && (
                 <p className="text-xs text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg px-3 py-2">
                   Sample only: without sign-in you will see an example result, not a check of this job.
-                  {description.trim() && <> <Link href="/sign-in" className="underline font-bold">Sign in to check THIS job</Link></>}
+                  {description.trim() && <> <Link href="/sign-in" className="inline-flex min-h-[44px] items-center underline font-bold">Sign in to check THIS job</Link></>}
                 </p>
               )}
               {isSignedIn && freeLabel && (
@@ -795,7 +795,7 @@ export default function ManualJobAnalyzer() {
                   {freeLeft === 0 && (
                     <>
                       {' — come back tomorrow, or '}
-                      <a href="mailto:ghulammustafa.mf@gmail.com?subject=OmniBid%20waitlist%3A%20more%20checks" className="underline font-bold">
+                      <a href="mailto:ghulammustafa.mf@gmail.com?subject=OmniBid%20waitlist%3A%20more%20checks" className="inline-flex min-h-[44px] items-center underline font-bold">
                         join the waitlist for more checks
                       </a>
                     </>
