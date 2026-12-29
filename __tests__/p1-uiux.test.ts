@@ -56,7 +56,7 @@ test('evals: show 6 + See more, honest timing copy', () => {
   assert.ok(slices.length >= 2, 'mobile cards and desktop table both limited');
   assert.match(evals, /See more test jobs/);
   assert.doesNotMatch(evals, /avgLatencyMs \/ 1000/);
-  assert.match(evals, /10–30 seconds, clear skips instant/);
+  assert.match(evals, /verdict in a few seconds, clear skips instant/);
   assert.doesNotMatch(evals, /Multi-Agent Triage|Benchmark Target|latency\)/);
 });
 

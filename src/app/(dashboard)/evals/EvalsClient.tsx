@@ -177,10 +177,10 @@ export default function EvalsClient({ initialSummary, initialCases }: { initialS
               <span className="text-blue-600 dark:text-blue-400 text-xs">Per job</span>
             </div>
             <div className="text-3xl font-black text-blue-600 dark:text-blue-400">
-              10–30s
+              few sec
             </div>
             <div className="text-xs text-slate-500 dark:text-slate-400">
-              10–30 seconds, clear skips instant
+              verdict in a few seconds, clear skips instant
             </div>
           </div>
         </div>

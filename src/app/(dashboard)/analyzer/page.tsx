@@ -230,7 +230,7 @@ export default function ManualJobAnalyzer() {
     fetchProfile();
   }, [fetchProfile]);
 
-  // Honest progress while checking (about 10–30 seconds on the lite model).
+  // Honest progress while checking (verdict first, proposal after).
   useEffect(() => {
     if (!isAnalyzing) return;
     setElapsed(0);
@@ -818,7 +818,7 @@ export default function ManualJobAnalyzer() {
                 ) : (
                   <>
                     <span></span>
-                    <span>{isSignedIn ? 'Check this job (about 10–30 seconds)' : 'See a sample result'}</span>
+                    <span>{isSignedIn ? 'Check this job — verdict in a few seconds' : 'See a sample result'}</span>
                   </>
                 )}
               </button>
@@ -875,7 +875,7 @@ export default function ManualJobAnalyzer() {
                     );
                   })}
                 </ol>
-                <p className="text-xs text-slate-500 dark:text-slate-400">Usually 10–30 seconds. Clear skip jobs answer instantly.</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Verdict in a few seconds. Clear skip jobs answer instantly. Proposal writes after.</p>
               </div>
             )}
 
@@ -918,10 +918,10 @@ export default function ManualJobAnalyzer() {
                 )}
 
                 {/* Tabs: Answer | Proposal | How we checked */}
-                <div className="flex items-center gap-1.5 sm:gap-2 border-b border-slate-200 dark:border-slate-800 pb-3 overflow-x-auto scrollbar-thin">
+                <div className="grid grid-cols-3 gap-1.5 sm:gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
                   <button
                     onClick={() => setActiveTab('decision')}
-                    className={`whitespace-nowrap px-3.5 sm:px-4 py-2 rounded-lg text-xs font-bold transition-all shrink-0 min-h-[40px] flex items-center justify-center ${
+                    className={`px-2 sm:px-4 py-2 rounded-lg text-xs font-bold transition-all min-h-[44px] text-center flex items-center justify-center ${
                       activeTab === 'decision'
                         ? 'btn-main shadow-md'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -933,7 +933,7 @@ export default function ManualJobAnalyzer() {
                   {(result.proposal || recommendation !== 'SKIP') && (
                     <button
                       onClick={() => setActiveTab('proposal')}
-                      className={`whitespace-nowrap px-3.5 sm:px-4 py-2 rounded-lg text-xs font-bold transition-all shrink-0 min-h-[40px] flex items-center gap-1.5 ${
+                      className={`px-2 sm:px-4 py-2 rounded-lg text-xs font-bold transition-all min-h-[44px] text-center flex items-center gap-1.5 ${
                         activeTab === 'proposal'
                           ? 'btn-main shadow-md'
                           : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -941,7 +941,7 @@ export default function ManualJobAnalyzer() {
                     >
                       <span>2. Proposal</span>
                       {result.proposal && (
-                        <span className="text-xs font-bold bg-amber-100 text-slate-900 dark:bg-amber-400/15 dark:text-amber-200 px-1.5 py-0.5 rounded border border-amber-300 dark:border-amber-400/30">
+                        <span className="hidden sm:inline text-xs font-bold bg-amber-100 text-slate-900 dark:bg-amber-400/15 dark:text-amber-200 px-1.5 py-0.5 rounded border border-amber-300 dark:border-amber-400/30">
                           {result.isDemo ? 'Sample draft' : 'Draft ready'}
                         </span>
                       )}
@@ -950,13 +950,13 @@ export default function ManualJobAnalyzer() {
 
                   <button
                     onClick={() => setActiveTab('trace')}
-                    className={`whitespace-nowrap px-3.5 sm:px-4 py-2 rounded-lg text-xs font-bold transition-all shrink-0 min-h-[40px] flex items-center justify-center ${
+                    className={`px-2 sm:px-4 py-2 rounded-lg text-xs font-bold transition-all min-h-[44px] text-center flex items-center justify-center ${
                       activeTab === 'trace'
                         ? 'btn-main shadow-md'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
-                    {result.proposal || recommendation !== 'SKIP' ? '3. How we checked' : '2. How we checked'}
+                    {result.proposal || recommendation !== 'SKIP' ? '3. How' : '2. How'}
                   </button>
                 </div>
 
@@ -1164,7 +1164,7 @@ export default function ManualJobAnalyzer() {
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold bg-amber-100 text-slate-900 dark:bg-amber-400/15 dark:text-amber-200 px-2.5 py-0.5 rounded border border-amber-300 dark:border-amber-400/30">
+                          <span className="hidden sm:inline text-xs font-bold bg-amber-100 text-slate-900 dark:bg-amber-400/15 dark:text-amber-200 px-2.5 py-0.5 rounded border border-amber-300 dark:border-amber-400/30">
                             {result.isDemo ? 'Sample profile — not saved' : result.usedSampleProfile ? 'Sample profile' : 'Checked against your profile'}
                           </span>
                           <span className="text-xs text-slate-500 dark:text-slate-400">{result.isDemo ? 'Not saved — sign in to save' : 'Only claims we can support'}</span>
