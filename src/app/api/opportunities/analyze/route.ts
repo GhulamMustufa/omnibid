@@ -10,7 +10,8 @@ import { prisma } from '@/lib/prisma';
 import { getUserLimitInfo } from '@/lib/appSettings';
 import { BLOCKED_MESSAGE } from '@/lib/admin';
 import {
-  startOfUtcDay,
+  startOfLocalDay,
+  validateTimeZone,
   freeChecksState,
   freeChecksLabel,
   limitReachedMessage,
@@ -20,20 +21,24 @@ import {
 } from '@/lib/freeLimit';
 
 /** Finished checks today (UTC). Failed checks never count. */
-async function usedFreeChecksToday(userId: string): Promise<number> {
+async function usedFreeChecksToday(userId: string, timeZone: string): Promise<number> {
   return prisma.opportunity.count({
-    where: { userId, status: 'DECIDED', createdAt: { gte: startOfUtcDay() } },
+    where: { userId, status: 'DECIDED', createdAt: { gte: startOfLocalDay(new Date(), timeZone) } },
   });
+}
+function requestTimeZone(req: NextRequest): string {
+  return validateTimeZone(req.headers.get('x-omnibid-timezone'));
 }
 
 /** How many free checks are left today — for the counter in the UI. */
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const timeZone = requestTimeZone(req);
   const { userId } = await getAuthUser();
   if (!userId) {
     return NextResponse.json({ success: false, error: 'Sign in for a real check.' }, { status: 401 });
   }
-  const { limit } = await getUserLimitInfo(userId);
-  const freeChecks = freeChecksState(await usedFreeChecksToday(userId), new Date(), limit);
+  const { limit } = await getUserLimitInfo(userId, timeZone);
+  const freeChecks = freeChecksState(await usedFreeChecksToday(userId, timeZone), new Date(), limit, timeZone);
   return NextResponse.json({
     success: true,
     freeChecks,
@@ -134,18 +139,19 @@ export async function POST(req: NextRequest) {
 
     const data = parsed.data;
 
-    // 3b. Free plan: finished checks a day (resets midnight UTC).
+    // 3b. Free plan: finished checks in browser local day.
     // Limit comes from admin setting (default 5) plus any bonus today.
-    const [{ limit, blocked }, usedToday] = await Promise.all([getUserLimitInfo(userId), usedFreeChecksToday(userId)]);
+    const timeZone = requestTimeZone(req);
+    const [{ limit, blocked }, usedToday] = await Promise.all([getUserLimitInfo(userId, timeZone), usedFreeChecksToday(userId, timeZone)]);
     if (blocked) {
       return NextResponse.json({ success: false, error: BLOCKED_MESSAGE }, { status: 403 });
     }
-    const before = freeChecksState(usedToday, new Date(), limit);
+    const before = freeChecksState(usedToday, new Date(), limit, timeZone);
     if (before.limitReached) {
       return NextResponse.json(
         {
           success: false,
-          error: limitReachedMessage(limit),
+          error: limitReachedMessage(limit, timeZone),
           freeChecks: before,
           freeChecksLabel: freeChecksLabel(0),
           waitlistHref: WAITLIST_HREF,
@@ -287,8 +293,8 @@ export async function POST(req: NextRequest) {
       proposalPending: Boolean(pending) && !result?.proposal,
       opportunity: result,
       // This finished check counts; show what is left today.
-      freeChecks: freeChecksState(usedToday + 1, new Date(), limit),
-      freeChecksLabel: freeChecksLabel(freeChecksState(usedToday + 1, new Date(), limit).remaining),
+      freeChecks: freeChecksState(usedToday + 1, new Date(), limit, timeZone),
+      freeChecksLabel: freeChecksLabel(freeChecksState(usedToday + 1, new Date(), limit, timeZone).remaining),
     }, {
       headers: {
         'X-RateLimit-Limit': String(rateLimit.limit),

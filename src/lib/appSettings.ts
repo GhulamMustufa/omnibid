@@ -55,12 +55,12 @@ export interface UserLimitInfo {
 }
 
 /** One user's limit today: base limit + today's bonus. Plus blocked flag. */
-export async function getUserLimitInfo(userId: string): Promise<UserLimitInfo> {
+export async function getUserLimitInfo(userId: string, timeZone: unknown = 'UTC'): Promise<UserLimitInfo> {
   const base = await getFreeDailyLimit();
   try {
     const state = await prisma.userAdminState.findUnique({ where: { userId } });
     return {
-      limit: effectiveDailyLimit(base, bonusForToday(state)),
+      limit: effectiveDailyLimit(base, bonusForToday(state, new Date(), timeZone)),
       blocked: state?.blocked ?? false,
     };
   } catch {

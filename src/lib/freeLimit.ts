@@ -1,7 +1,7 @@
 /**
  * Free plan limit: 5 real checks per day for signed-in users.
  * Guests only see the sample, so they never use a free check.
- * The day resets at midnight UTC — one simple rule for every country.
+ * The day resets at midnight in the user browser timezone.
  * Only finished checks count: a failed check never uses up a free check.
  */
 
@@ -19,16 +19,58 @@ export function nextUtcMidnight(now: Date = new Date()): Date {
   return new Date(start.getTime() + 24 * 60 * 60 * 1000);
 }
 
+/** Browser timezone is untrusted: only a real IANA name, else UTC. */
+export function validateTimeZone(value: unknown): string {
+  if (typeof value !== 'string' || value.length > 64 || !/^[A-Za-z0-9_+-]+(?:\/[A-Za-z0-9_+-]+)*$/.test(value)) return 'UTC';
+  try {
+    return new Intl.DateTimeFormat('en-US', { timeZone: value }).resolvedOptions().timeZone || 'UTC';
+  } catch { return 'UTC'; }
+}
+
+function localParts(now: Date, timeZone: string) {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23' }).formatToParts(now);
+  const get=(t:string)=>Number(parts.find(p=>p.type===t)?.value);
+  return { year:get('year'), month:get('month'), day:get('day'), hour:get('hour')%24, minute:get('minute'), second:get('second') };
+}
+function zonedMidnightUtc(year:number, month:number, day:number, timeZone:string): Date {
+  let guess = Date.UTC(year, month-1, day);
+  for (let i=0;i<3;i++) {
+    const p=localParts(new Date(guess), timeZone);
+    const shown=Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second);
+    const wanted=Date.UTC(year,month-1,day);
+    const next=guess+(wanted-shown);
+    if (next===guess) break;
+    guess=next;
+  }
+  return new Date(guess);
+}
+export function startOfLocalDay(now: Date = new Date(), timeZoneInput: unknown = 'UTC'): Date {
+  const timeZone=validateTimeZone(timeZoneInput); const p=localParts(now,timeZone);
+  return zonedMidnightUtc(p.year,p.month,p.day,timeZone);
+}
+export function nextLocalMidnight(now: Date = new Date(), timeZoneInput: unknown = 'UTC'): Date {
+  const timeZone=validateTimeZone(timeZoneInput); const p=localParts(now,timeZone);
+  const next=new Date(Date.UTC(p.year,p.month-1,p.day+1));
+  return zonedMidnightUtc(next.getUTCFullYear(),next.getUTCMonth()+1,next.getUTCDate(),timeZone);
+}
+export function localDateKey(now: Date = new Date(), timeZoneInput: unknown = 'UTC'): string { const p=localParts(now,validateTimeZone(timeZoneInput)); return `${p.year}-${String(p.month).padStart(2,'0')}-${String(p.day).padStart(2,'0')}`; }
+export function freeChecksResetLabel(_now: Date = new Date(), timeZoneInput: unknown = 'UTC'): string {
+  return `Resets at midnight (${validateTimeZone(timeZoneInput)})`;
+}
+
 export interface FreeChecksState {
   limit: number;
   used: number;
   remaining: number;
   limitReached: boolean;
-  /** ISO time when the count resets (next midnight UTC). */
+  /** ISO time when count resets (next local midnight). */
+  timeZone: string;
+  resetLabel: string;
   resetsAt: string;
 }
 
-export function freeChecksState(usedToday: number, now: Date = new Date(), limit: number = FREE_DAILY_LIMIT): FreeChecksState {
+export function freeChecksState(usedToday: number, now: Date = new Date(), limit: number = FREE_DAILY_LIMIT, timeZoneInput: unknown = 'UTC'): FreeChecksState {
+  const timeZone = validateTimeZone(timeZoneInput);
   const used = Math.max(0, Math.floor(usedToday) || 0);
   const safeLimit = Math.max(1, Math.floor(limit) || FREE_DAILY_LIMIT);
   const remaining = Math.max(0, safeLimit - used);
@@ -37,7 +79,9 @@ export function freeChecksState(usedToday: number, now: Date = new Date(), limit
     used,
     remaining,
     limitReached: remaining === 0,
-    resetsAt: nextUtcMidnight(now).toISOString(),
+    resetsAt: nextLocalMidnight(now, timeZone).toISOString(),
+    timeZone,
+    resetLabel: freeChecksResetLabel(now, timeZone),
   };
 }
 
@@ -48,8 +92,8 @@ export function freeChecksLabel(remaining: number): string {
   return `${remaining} free checks left today`;
 }
 
-export function limitReachedMessage(limit: number = FREE_DAILY_LIMIT): string {
-  return `You have used your ${limit} free checks for today. Come back tomorrow for ${limit} more, or join the waitlist for more checks.`;
+export function limitReachedMessage(limit: number = FREE_DAILY_LIMIT, timeZone: unknown = 'UTC'): string {
+  return `You have used your ${limit} free checks for today. They reset at midnight (${validateTimeZone(timeZone)}). Come back then for ${limit} more, or join the waitlist for more checks.`;
 }
 
 /** Only a finished check (DECIDED) uses up a free check. */

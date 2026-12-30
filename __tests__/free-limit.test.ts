@@ -51,7 +51,7 @@ test('easy-words label shows how many are left today', () => {
 test('limit message is friendly and points to waitlist, no jargon', () => {
   const msg = limitReachedMessage();
   assert.match(msg, /5 free checks/);
-  assert.match(msg, /tomorrow/i);
+  assert.match(msg, /midnight \(UTC\)/i);
   assert.match(msg, /waitlist/i);
   assert.doesNotMatch(msg, /429|quota|rate limit/i);
 });
@@ -74,4 +74,30 @@ test('double-tap: second check for same user is blocked until first finishes', (
   finishCheck('user-a');
   finishCheck('user-b');
   finishCheck('never-started'); // must not throw
+});
+
+import { validateTimeZone, startOfLocalDay, nextLocalMidnight, freeChecksResetLabel } from '../src/lib/freeLimit';
+
+test('KL local day resets at KL midnight, not UTC midnight', () => {
+  const now = new Date('2026-12-29T17:52:00.000Z'); // 30 Dec 01:52 KL
+  assert.equal(startOfLocalDay(now, 'Asia/Kuala_Lumpur').toISOString(), '2026-12-29T16:00:00.000Z');
+  assert.equal(nextLocalMidnight(now, 'Asia/Kuala_Lumpur').toISOString(), '2026-12-30T16:00:00.000Z');
+  assert.equal(freeChecksState(0, now, 5, 'Asia/Kuala_Lumpur').resetsAt, '2026-12-30T16:00:00.000Z');
+  assert.match(freeChecksResetLabel(now, 'Asia/Kuala_Lumpur'), /midnight.*Asia\/Kuala_Lumpur/);
+});
+
+test('invalid timezone safely falls back to UTC', () => {
+  assert.equal(validateTimeZone('Asia/Kuala_Lumpur'), 'Asia/Kuala_Lumpur');
+  assert.equal(validateTimeZone('Not/AZone'), 'UTC');
+  assert.equal(validateTimeZone('../../etc/passwd'), 'UTC');
+  assert.equal(validateTimeZone(null), 'UTC');
+});
+
+test('DST local days can be 23 or 25 hours', () => {
+  const spring = new Date('2026-03-08T12:00:00.000Z');
+  assert.equal(startOfLocalDay(spring, 'America/New_York').toISOString(), '2026-03-08T05:00:00.000Z');
+  assert.equal(nextLocalMidnight(spring, 'America/New_York').toISOString(), '2026-03-09T04:00:00.000Z');
+  const fall = new Date('2026-11-01T12:00:00.000Z');
+  assert.equal(startOfLocalDay(fall, 'America/New_York').toISOString(), '2026-11-01T04:00:00.000Z');
+  assert.equal(nextLocalMidnight(fall, 'America/New_York').toISOString(), '2026-11-02T05:00:00.000Z');
 });
