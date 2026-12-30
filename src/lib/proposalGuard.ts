@@ -87,6 +87,8 @@ export function sanitizeProposalDetailed(text: string, ctx: ProposalGuardContext
   const kept = sentences.filter((s) => {
     const lower = s.toLowerCase();
     const reject = () => { removedClaims.push(s); return false; };
+    // Meta sentences about the proposal itself never reach the client.
+    if (/^(this proposal|in this proposal|my proposal|as an ai|i am writing to (apply|express)|i would like to apply for this)/i.test(s)) return reject();
     for (const tech of GUARDED_TECH) {
       if (mentions(lower, tech) && !mentions(job, tech) && !mentions(profile, tech)) return reject();
     }
@@ -111,6 +113,15 @@ export function sanitizeProposalDetailed(text: string, ctx: ProposalGuardContext
   });
 
   let body = kept.join(' ').trim();
+  // Cover job specifics the draft ignored (charts/a11y/tests/timeline).
+  const specifics: string[] = [];
+  if (/chart|graph|kpi|dashboard/i.test(job) && !/chart|kpi/i.test(body)) specifics.push('the charts and KPI views');
+  if (/accessib|wcag|a11y/i.test(job) && !/accessib|wcag/i.test(body)) specifics.push('accessibility');
+  if (/\btests?\b|testing/i.test(job) && !/\btests?\b|testing/i.test(body)) specifics.push('automated tests for the key flows');
+  if (specifics.length) body += `${body ? ' ' : ''}I would cover ${specifics.join(', ')} as part of the build.`;
+  if (/\d+\s*(weeks?|days?)|timeline/i.test(job) && !/timeline|milestone/i.test(body)) {
+    body += ' Happy to agree clear milestones against your timeline before starting.';
+  }
   if (!body) {
     const skills = (ctx.profileSkills || []).slice(0, 3).join(', ');
     body = skills

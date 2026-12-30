@@ -33,6 +33,10 @@ export function calibrateFitScore(input: {
   const ratio = matched.length / reqs.length;
   const missing = (input.missing || []).filter(Boolean).length;
 
+  // Exact core stack named in job and all in profile: soft items the AI
+  // lists as missing (charts, accessibility) must not undersell it.
+  const coreInText = skills.filter((sk) => sk.length > 1 && text.includes(sk));
+  if (coreInText.length >= 3 && ratio >= 0.6) return Math.max(ai, 85);
   if (reqs.length >= 2 && ratio === 1 && missing === 0) return Math.max(ai, 85);
   if (ratio >= 0.8 && missing === 0) return Math.max(ai, 80);
   if (ratio < 0.5) return Math.min(ai, 60);

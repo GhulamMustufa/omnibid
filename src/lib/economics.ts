@@ -86,3 +86,17 @@ export function canonicalEconomics<T extends Record<string, unknown>>(
     rateBasis: 'No budget stated, so pay cannot be worked out yet.',
   } as never;
 }
+
+/** Budget vs user's minimum: $2,400 vs $500 min is strong, not 55. */
+export function budgetFitScore(budget?: number, minProjectBudget?: number): number | undefined {
+  if (!budget || budget <= 0) return undefined;
+  const min = minProjectBudget && minProjectBudget > 0 ? minProjectBudget : 1000;
+  const r = budget / min;
+  if (r >= 3) return 95;
+  if (r >= 2) return 90;
+  if (r >= 1.5) return 85;
+  if (r >= 1) return 80;
+  if (r >= 0.8) return 55;
+  if (r >= 0.5) return 45;
+  return 25;
+}

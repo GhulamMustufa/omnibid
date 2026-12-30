@@ -139,6 +139,8 @@ export default function ManualJobAnalyzer() {
   const [clientLocation, setClientLocation] = useState('');
   const [clientSpend, setClientSpend] = useState('');
   const [clientRating, setClientRating] = useState('');
+  const [clientHires, setClientHires] = useState('');
+  const [clientVerified, setClientVerified] = useState(false);
 
   const [profile, setProfile] = useState<any>(null);
   const [profileLoaded, setProfileLoaded] = useState(false);
@@ -320,9 +322,12 @@ export default function ManualJobAnalyzer() {
             budget: job?.budget !== undefined ? (job.budget ? parseFloat(job.budget) : undefined) : (budget ? parseFloat(budget) : undefined),
             hourlyMin: job?.hourlyMin !== undefined ? (job.hourlyMin ? parseFloat(job.hourlyMin) : undefined) : (hourlyMin ? parseFloat(hourlyMin) : undefined),
             hourlyMax: job?.hourlyMax !== undefined ? (job.hourlyMax ? parseFloat(job.hourlyMax) : undefined) : (hourlyMax ? parseFloat(hourlyMax) : undefined),
-            client: clientSpend || clientRating ? {
+            client: clientSpend || clientRating || clientHires || clientVerified || clientLocation ? {
+              location: clientLocation || undefined,
               totalSpend: clientSpend ? Number(clientSpend) : undefined,
-              feedbackScore: clientRating ? Number(clientRating) : undefined
+              feedbackScore: clientRating ? Number(clientRating) : undefined,
+              hires: clientHires ? Number(clientHires) : undefined,
+              paymentVerified: clientVerified || undefined
             } : undefined,
             profile: profile ? profile : undefined,
           };
@@ -358,6 +363,8 @@ export default function ManualJobAnalyzer() {
     clientLocation,
     clientRating,
     clientSpend,
+    clientHires,
+    clientVerified,
     description,
     hourlyMax,
     hourlyMin,
@@ -468,9 +475,12 @@ export default function ManualJobAnalyzer() {
         budget: customPayload?.budget !== undefined ? (customPayload.budget ? parseFloat(customPayload.budget) : undefined) : (budget ? parseFloat(budget) : undefined),
         hourlyMin: customPayload?.hourlyMin !== undefined ? (customPayload.hourlyMin ? parseFloat(customPayload.hourlyMin) : undefined) : (hourlyMin ? parseFloat(hourlyMin) : undefined),
         hourlyMax: customPayload?.hourlyMax !== undefined ? (customPayload.hourlyMax ? parseFloat(customPayload.hourlyMax) : undefined) : (hourlyMax ? parseFloat(hourlyMax) : undefined),
-        client: clientSpend || clientRating ? {
+        client: clientSpend || clientRating || clientHires || clientVerified || clientLocation ? {
+          location: clientLocation || undefined,
           totalSpend: clientSpend ? Number(clientSpend) : undefined,
-          feedbackScore: clientRating ? Number(clientRating) : undefined
+          feedbackScore: clientRating ? Number(clientRating) : undefined,
+          hires: clientHires ? Number(clientHires) : undefined,
+          paymentVerified: clientVerified || undefined
         } : undefined,
         profile: profileOverride || profile || undefined,
       };
@@ -750,7 +760,7 @@ export default function ManualJobAnalyzer() {
                           type="text"
                           value={clientLocation}
                           onChange={e => setClientLocation(e.target.value)}
-                          placeholder="USA"
+                          placeholder="e.g. USA"
                           className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg px-2.5 py-2 text-base sm:text-sm text-slate-900 dark:text-slate-200"
                         />
                       </div>
@@ -760,7 +770,7 @@ export default function ManualJobAnalyzer() {
                           type="number"
                           value={clientSpend}
                           onChange={e => setClientSpend(e.target.value)}
-                          placeholder="25000"
+                          placeholder="e.g. 25000"
                           className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg px-2.5 py-2 text-base sm:text-sm text-slate-900 dark:text-slate-200"
                         />
                       </div>
@@ -771,10 +781,17 @@ export default function ManualJobAnalyzer() {
                           step="0.1"
                           value={clientRating}
                           onChange={e => setClientRating(e.target.value)}
-                          placeholder="4.9"
+                          placeholder="e.g. 4.9"
                           className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg px-2.5 py-2 text-base sm:text-sm text-slate-900 dark:text-slate-200"
                         />
                       </div>
+                      <div>
+                        <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Client hires</label>
+                        <input type="number" value={clientHires} onChange={e => setClientHires(e.target.value)} placeholder="e.g. 18" className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg px-2.5 py-2 text-base sm:text-sm text-slate-900 dark:text-slate-200" />
+                      </div>
+                      <label className="flex min-h-[44px] items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+                        <input type="checkbox" checked={clientVerified} onChange={e => setClientVerified(e.target.checked)} /> Payment verified
+                      </label>
                     </div>
                   </div>
                 )}

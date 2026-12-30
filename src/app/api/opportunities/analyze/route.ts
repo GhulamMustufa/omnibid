@@ -6,6 +6,7 @@ import { Platform, NormalizedOpportunity, FreelancerProfile } from '@/domain/mod
 import { checkRateLimit } from '@/lib/rateLimit';
 import { resolveSkills } from '@/lib/profile';
 import { parseJobBudget } from '@/lib/jobBudget';
+import { parseClientSignals, mergeClientSignals } from '@/lib/clientSignals';
 import { prisma } from '@/lib/prisma';
 import { getUserLimitInfo } from '@/lib/appSettings';
 import { BLOCKED_MESSAGE } from '@/lib/admin';
@@ -64,6 +65,7 @@ const requestSchema = z.object({
     avgHourlyRate: z.number().min(0).max(10000).optional(),
     hires: z.number().min(0).max(100000).optional(),
     feedbackScore: z.number().min(0).max(5).optional(),
+    paymentVerified: z.boolean().optional(),
   }).optional(),
   profile: z.object({
     id: z.string().max(100).optional(),
@@ -207,15 +209,11 @@ export async function POST(req: NextRequest) {
       budget: data.budget ?? parsedBudget.budget,
       hourlyMin: data.hourlyMin ?? parsedBudget.hourlyMin,
       hourlyMax: data.hourlyMax ?? parsedBudget.hourlyMax,
-      client: data.client ? {
-        platformId: `client-${platformId}`,
-        name: data.client.name,
-        location: data.client.location,
-        totalSpend: data.client.totalSpend,
-        avgHourlyRate: data.client.avgHourlyRate,
-        hires: data.client.hires,
-        feedbackScore: data.client.feedbackScore,
-      } : undefined,
+      // Structured fields win; signals stated in job text fill gaps.
+      client: (() => { const m = mergeClientSignals(data.client, parseClientSignals(data.description));
+        return (m.totalSpend || m.hires || m.feedbackScore || m.paymentVerified || m.location || m.name)
+          ? { platformId: `client-${platformId}`, name: m.name, location: m.location, totalSpend: m.totalSpend, avgHourlyRate: m.avgHourlyRate, hires: m.hires, feedbackScore: m.feedbackScore, paymentVerified: m.paymentVerified }
+          : undefined; })(),
     };
 
     let customProfile: FreelancerProfile | undefined = undefined;

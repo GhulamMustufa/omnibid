@@ -5222,4 +5222,25 @@
       "reasoning": "Impossible delivery scope paired with severe sub-floor budget ($500). Deterministic SKIP."
     }
   }
+  ,{
+    "id": "EVAL-VERDICT-2400",
+    "category": "strong_apply",
+    "title": "React TypeScript Next.js Node.js dashboard $2400",
+    "payload": {
+      "platformId": "eval-verdict-2400",
+      "platform": "UPWORK",
+      "title": "Senior React / TypeScript / Next.js / Node.js Developer — SaaS Analytics Dashboard",
+      "description": "Fixed price $2,400, 3 weeks. Responsive dashboard with charts, KPI cards, filters, accessibility (WCAG), automated tests. Node.js REST API, auth routes. Figma and staging ready. No unpaid test. Client: Payment method verified. 18 hires. $25K total spent. 4.9 rating.",
+      "skills": ["React", "TypeScript", "Next.js", "Node.js"],
+      "budget": 2400,
+      "client": {"platformId": "client-verdict-2400", "totalSpend": 25000, "hires": 18, "feedbackScore": 4.9, "paymentVerified": true}
+    },
+    "expected": {
+      "recommendation": "APPLY",
+      "acceptableDecisions": ["APPLY"],
+      "expectedSignals": ["exact_stack", "verified_client", "budget_above_minimum"],
+      "forbiddenSignals": ["client_unknown", "scam"],
+      "expectedGate": null
+    }
+  }
 ]

@@ -2,6 +2,7 @@ import { resolveSkills } from '@/lib/profile';
 import { parseJobBudget } from '@/lib/jobBudget';
 import { quickVerdict } from '@/lib/quickVerdict';
 import { calibrateFitScore } from '@/lib/fitScore';
+import { parseClientSignals, mergeClientSignals } from '@/lib/clientSignals';
 import { prisma } from '../../lib/prisma';
 import { 
   OpportunityStatus, 
@@ -124,6 +125,7 @@ export class OpportunityPipeline {
       payload = { ...payload, budget: parsed.budget, hourlyMin: parsed.hourlyMin, hourlyMax: parsed.hourlyMax };
     }
 
+    payload = { ...payload, client: mergeClientSignals(payload.client, parseClientSignals(payload.description)) as typeof payload.client };
     // 2. Ingest with profile snapshot (atomic transaction)
     const opp = await this.ingest(payload, activeProfile, options?.userId);
 
@@ -401,7 +403,7 @@ export class OpportunityPipeline {
       }
     }
 
-    if (clientInfo && (clientInfo.name || clientInfo.location || clientInfo.totalSpend !== undefined)) {
+    if (clientInfo && (clientInfo.name || clientInfo.location || clientInfo.totalSpend !== undefined || clientInfo.hires !== undefined || clientInfo.feedbackScore !== undefined)) {
       const clientId = clientInfo.platformId || `client-${opportunityId}`;
       const totalSpend = clientInfo.totalSpend ?? 0;
       const avgHourlyRate = clientInfo.avgHourlyRate ?? 0;
