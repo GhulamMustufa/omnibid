@@ -113,6 +113,21 @@ export function sanitizeProposalDetailed(text: string, ctx: ProposalGuardContext
   });
 
   let body = kept.join(' ').trim();
+  // One sign-off only: AI drafts often repeat Best regards / [Your name]
+  // (and the similar-apps placeholder). Strip every copy here; the single
+  // uniform sign-off is added at the end below.
+  body = body
+    .replace(/\b(best|kind)\s+regards,?\s*(\[(your\s+)?name\])?/gi, ' ')
+    .replace(/\b(thanks|thank you|sincerely|regards|cheers),?\s+\[(your\s+)?name\]/gi, ' ')
+    .replace(/\[(your\s+)?name\]/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  let addSeen = false;
+  body = body.replace(/\[add[^\]]*\]/gi, (m) => {
+    if (addSeen) return '';
+    addSeen = true;
+    return m;
+  }).replace(/\s+/g, ' ').trim();
   // Cover job specifics the draft ignored (charts/a11y/tests/timeline).
   const specifics: string[] = [];
   if (/chart|graph|kpi|dashboard/i.test(job) && !/chart|kpi/i.test(body)) specifics.push('the charts and KPI views');

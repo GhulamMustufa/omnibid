@@ -17,6 +17,11 @@ import { claimsBudgetUnstated } from '../../lib/jobBudget';
 import { budgetFitScore } from '../../lib/economics';
 import { buildEvidenceTaxonomy } from '../../lib/evidenceTaxonomy';
 
+/** Client quality is trust: HIGH trust means LOW risk. Never copy it across. */
+export function clientRiskFromQuality(quality: ClientAnalysis['quality']): 'LOW' | 'MEDIUM' | 'HIGH' | 'UNKNOWN' {
+  return quality === 'HIGH' ? 'LOW' : quality === 'LOW' ? 'HIGH' : quality;
+}
+
 export const DECISION_POLICY_VERSION = 'decision-policy@v1.1';
 export const PROMPT_SET_VERSION = 'omni-prompts@v1.1';
 export const RETRIEVER_VERSION = 'evidence-retriever@v1.1';
@@ -87,7 +92,7 @@ export class DecisionEngine {
         scores: {
           technicalFit: 0,
           economicQuality: economicAnalysis.status === 'OBSERVED' ? 50 : 20,
-          clientRisk: clientAnalysis.quality === 'UNKNOWN' ? 'UNKNOWN' : (clientAnalysis.quality === 'LOW' ? 'HIGH' : 'LOW'),
+          clientRisk: clientRiskFromQuality(clientAnalysis.quality),
           scopeClarity: jobAnalysis.ambiguity === 'HIGH' ? 'LOW' : (jobAnalysis.ambiguity === 'LOW' ? 'HIGH' : 'MEDIUM'),
         },
         economics: {
@@ -348,7 +353,7 @@ export class DecisionEngine {
       scores: {
         technicalFit,
         economicQuality,
-        clientRisk: clientAnalysis.quality,
+        clientRisk: clientRiskFromQuality(clientAnalysis.quality),
         scopeClarity,
         clientCredibility: clientAnalysis.quality,
         scopeComplexity: jobAnalysis.scopeComplexity,

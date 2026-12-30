@@ -1094,7 +1094,10 @@ export default function ManualJobAnalyzer() {
                           {result.scores?.clientRisk || 'UNKNOWN'}
                         </div>
                         <div className="text-xs text-slate-600 dark:text-slate-400">
-                          {result.scores?.clientRisk === 'UNKNOWN' ? 'No history provided' : 'From client history'}
+                          {result.scores?.clientRisk === 'UNKNOWN' ? 'No history provided'
+                            : result.scores?.clientRisk === 'LOW' ? 'Low risk — high trust'
+                            : result.scores?.clientRisk === 'HIGH' ? 'High risk — check carefully'
+                            : 'Some history — check first'}
                         </div>
                       </div>
 
