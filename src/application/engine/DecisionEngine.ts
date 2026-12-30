@@ -14,6 +14,7 @@ import {
 import { TaskType } from '../../ai/router';
 import { dedupeUnknowns, dedupeAcrossSections, scrubPayClaims, dedupeReasons } from '../../lib/resultText';
 import { claimsBudgetUnstated } from '../../lib/jobBudget';
+import { budgetFitScore } from '../../lib/economics';
 import { buildEvidenceTaxonomy } from '../../lib/evidenceTaxonomy';
 
 export const DECISION_POLICY_VERSION = 'decision-policy@v1.1';
@@ -250,6 +251,7 @@ export class DecisionEngine {
     const allUnknowns = dedupeUnknowns(
       [...deterministicUnknowns, ...(result.unknowns || [])].filter(
         (u) => !(budgetKnown && claimsBudgetUnstated(u))
+          && !(clientAnalysis.quality !== 'UNKNOWN' && /client (hiring history|history|reviews).*unavailable|no client history/i.test(u))
       )
     );
 
@@ -296,12 +298,23 @@ export class DecisionEngine {
       finalSummary = `Calibrated to MAYBE: Compensation is below market rates (${economicAnalysis.rationale}).`;
     }
 
+    // Strong exact case must not stay MAYBE: fit 85+, budget at/above
+    // minimum, known-good client, scope not highly ambiguous.
+    const budgetScore = budgetFitScore(budget ?? economicAnalysis.budget, profile?.minProjectBudget);
+    if (finalRecommendation === 'MAYBE' && fitAnalysis.matchScore >= 85
+      && (budgetScore ?? 0) >= 80
+      && (clientAnalysis.quality === 'HIGH' || clientAnalysis.quality === 'MEDIUM')
+      && jobAnalysis.ambiguity !== 'HIGH') {
+      finalRecommendation = 'APPLY';
+      finalConfidence = Math.max(finalConfidence, 0.8);
+      finalSummary = 'Strong exact fit, budget above your minimum, and a proven client — apply.';
+    }
     // Map scores
     const technicalFit = fitAnalysis.matchScore;
-    const economicQuality = economicAnalysis.budgetQuality === 'EXCELLENT' ? 95 :
+    const economicQuality = budgetScore ?? (economicAnalysis.budgetQuality === 'EXCELLENT' ? 95 :
                             economicAnalysis.budgetQuality === 'GOOD' ? 80 :
                             economicAnalysis.budgetQuality === 'FAIR' ? 60 :
-                            economicAnalysis.budgetQuality === 'LOW' ? 25 : 50;
+                            economicAnalysis.budgetQuality === 'LOW' ? 25 : 50);
 
     const scopeClarity = jobAnalysis.ambiguity === 'LOW' ? 'HIGH' :
                          jobAnalysis.ambiguity === 'MEDIUM' ? 'MEDIUM' : 'LOW';

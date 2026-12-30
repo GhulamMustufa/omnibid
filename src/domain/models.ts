@@ -72,6 +72,7 @@ export interface NormalizedOpportunity {
     avgHourlyRate?: number;
     hires?: number;
     feedbackScore?: number;
+    paymentVerified?: boolean;
   };
   rawMetrics?: Record<string, any>;
   sourceUrl?: string;
