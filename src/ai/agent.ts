@@ -147,7 +147,8 @@ export class AgentExecutor {
     private defaultConfig: AIProviderConfig = { provider: 'google', model: 'gemini-3.5-flash-lite' },
     timeoutMs?: number
   ) {
-    this.defaultTimeoutMs = timeoutMs || parseInt(process.env.AI_TIMEOUT_MS || '10000', 10);
+    // Gemini structured calls need >10s (live 30 Dec 2026: 10s aborted every check).
+    this.defaultTimeoutMs = timeoutMs || parseInt(process.env.AI_TIMEOUT_MS || '20000', 10);
   }
 
   setOpportunityContext(id: string) {
@@ -185,9 +186,17 @@ export class AgentExecutor {
         };
 
     // Never attempt a provider whose API key is not configured.
+    // Dedupe: default route listed google twice, wasting a full timeout.
+    const seen = new Set<string>();
     const configsToTry = filterConfiguredConfigs(
       [routeDecision.primary, ...routeDecision.fallbacks].filter(
-        (c): c is AIProviderConfig => c !== null
+        (c): c is AIProviderConfig => {
+          if (c === null) return false;
+          const key = `${c.provider}:${c.model}`;
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        }
       )
     );
     if (configsToTry.length === 0) {

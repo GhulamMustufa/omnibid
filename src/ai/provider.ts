@@ -50,13 +50,15 @@ export class AIProvider {
         return google(config.model);
       case 'groq':
         // Free tier, OpenAI-compatible. Key added by Ghulam in Vercel.
-        return createOpenAI({ baseURL: 'https://api.groq.com/openai/v1', apiKey: process.env.GROQ_API_KEY })(config.model);
+        // .chat() required: createOpenAI()(model) uses the Responses API,
+        // which Groq/Cloudflare reject (live failure 30 Dec 2026).
+        return createOpenAI({ baseURL: 'https://api.groq.com/openai/v1', apiKey: process.env.GROQ_API_KEY }).chat(config.model);
       case 'cloudflare':
         // Workers AI free neurons, OpenAI-compatible endpoint.
         return createOpenAI({
           baseURL: `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/ai/v1`,
           apiKey: process.env.CLOUDFLARE_API_TOKEN,
-        })(config.model);
+        }).chat(config.model);
       default:
         throw new Error(`Unsupported AI Provider: ${config.provider}`);
     }
@@ -80,7 +82,10 @@ export class AIProvider {
       abortSignal,
       // Low-token cap (Ghulam: cheap models only). Structured results are
       // small; 2048 is ample headroom without paying for runaway output.
-      maxOutputTokens,
+      // Floor 1024: 512 truncated structured JSON (thinking counts too).
+      maxOutputTokens: Math.max(maxOutputTokens, 1024),
+      // Executor owns fallback; SDK retry tripled dead-provider time.
+      maxRetries: 0,
       // Thinking minimal on Gemini: structured extraction does not need it,
       // and thinking tokens are the slow part.
       ...(config.provider === 'google'
@@ -105,6 +110,7 @@ export class AIProvider {
       system,
       abortSignal,
       maxOutputTokens: 1024,
+      maxRetries: 0,
     });
     
     return { text, usage };
