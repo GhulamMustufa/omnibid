@@ -314,7 +314,7 @@ describe('Phase 3 Decision Intelligence & Calibration Engine', () => {
     assert.ok(decision.scores, 'Scores object must exist');
     assert.strictEqual(typeof decision.scores.technicalFit, 'number');
     assert.strictEqual(typeof decision.scores.economicQuality, 'number');
-    assert.strictEqual(decision.scores.clientRisk, 'HIGH'); // clientAnalysis.quality is HIGH, clientRisk maps quality
+    assert.strictEqual(decision.scores.clientRisk, 'LOW'); // HIGH trust quality means LOW client risk
     assert.strictEqual(decision.scores.clientCredibility, 'HIGH');
     assert.strictEqual(decision.scores.scopeComplexity, 'MEDIUM');
     assert.strictEqual(decision.scores.scopeClarity, 'HIGH'); // Low ambiguity -> High clarity
