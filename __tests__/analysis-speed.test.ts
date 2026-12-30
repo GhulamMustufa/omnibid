@@ -25,10 +25,10 @@ test('no redundant evidence-ranking AI call in proposal path', () => {
   assert.doesNotMatch(pipeline, /evidenceRanker\.rank/);
 });
 
-test('small agents cap output tokens, timeout is 10s not 15s', () => {
+test('small agents cap output tokens, timeout is 20s (10s aborted live checks)', () => {
   const agent = read('src/ai/agent.ts');
   assert.match(agent, /maxOutputTokens/);
-  assert.match(agent, /'10000'/);
+  assert.match(agent, /'20000'/);
   const provider = read('src/ai/provider.ts');
   assert.match(provider, /maxOutputTokens = 1024|maxOutputTokens\?: number/);
 });
